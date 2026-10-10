@@ -28,22 +28,36 @@ public sealed class HostedAiProposalWorkflowTests(AiMvp1ProposalFixture fixture)
         var created = await client.CreateAsync(result.Blueprint);
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var id = (await client.ReadJsonAsync(created)).GetProperty("id").GetGuid();
+        var reloaded = await client.ReadJsonAsync(await client.GetAsync(id));
+        Assert.Equal(JsonValueKind.Null, reloaded.GetProperty("validationSnapshot").ValueKind);
+        var recoveredBlueprint = reloaded.GetProperty("blueprint").Deserialize<ScenarioBlueprint>(new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+        Assert.True(JsonElement.DeepEquals(JsonSerializer.SerializeToElement(result.Blueprint, new JsonSerializerOptions(JsonSerializerDefaults.Web)), reloaded.GetProperty("blueprint")));
+        var edited = recoveredBlueprint with { InstructorNotes = recoveredBlueprint.InstructorNotes + " Professor reviewed this generated scenario." };
+        Assert.Equal(HttpStatusCode.OK, (await client.UpdateAsync(id, 1, edited)).StatusCode);
+        var editedReload = await client.ReadJsonAsync(await client.GetAsync(id));
+        Assert.True(JsonElement.DeepEquals(JsonSerializer.SerializeToElement(edited, new JsonSerializerOptions(JsonSerializerDefaults.Web)), editedReload.GetProperty("blueprint")));
         var validated = await client.ValidateAsync(id);
         Assert.True((await client.ReadJsonAsync(validated)).GetProperty("isValid").GetBoolean());
+        Assert.True((await client.ReadJsonAsync(await client.GetAsync(id))).GetProperty("validationSnapshot").GetProperty("isCurrent").GetBoolean());
         var key = Guid.NewGuid().ToString();
-        var approved = await client.ApproveAsync(id, 1, key);
+        var approved = await client.ApproveAsync(id, 2, key);
         Assert.Equal(HttpStatusCode.OK, approved.StatusCode);
         var body = await client.ReadJsonAsync(approved);
         var draftId = body.GetProperty("scenarioDraftId").GetGuid();
+        var terminal = await client.ReadJsonAsync(await client.GetAsync(id));
+        Assert.Equal("ConvertedToScenario", terminal.GetProperty("status").GetString());
+        Assert.Equal(draftId, terminal.GetProperty("linkedDraftId").GetGuid());
         var draft = model.Contains("Macro") ? await client.GetMacroDraftAsync(draftId) : await client.GetMarketDraftAsync(draftId);
         Assert.Equal(HttpStatusCode.OK, draft.StatusCode);
-        var content = (await client.ReadJsonAsync(draft)).GetProperty("content");
+        var draftBody = await client.ReadJsonAsync(draft);
+        Assert.Equal("Draft", draftBody.GetProperty("document").GetProperty("status").GetString());
+        var content = draftBody.GetProperty("content");
         var shocks = model.Contains("Macro") ? content.GetProperty("scheduledShocks") : content.GetProperty("configuration").GetProperty("scheduledShocks");
         Assert.Single(shocks.EnumerateArray());
         Assert.Equal(model.Contains("Macro") ? "supply_disruption" : "demand_increase", shocks[0].GetProperty("type").GetString());
         var draftValidation = model.Contains("Macro") ? await client.ValidateMacroDraftAsync(draftId) : await client.ValidateMarketDraftAsync(draftId);
         Assert.True((await client.ReadJsonAsync(draftValidation)).GetProperty("canPublish").GetBoolean());
-        var retry = await client.ApproveAsync(id, 1, key);
+        var retry = await client.ApproveAsync(id, 2, key);
         Assert.Equal(body.GetRawText(), (await client.ReadJsonAsync(retry)).GetRawText());
     }
 
@@ -80,7 +94,7 @@ public sealed class HostedAiProposalWorkflowTests(AiMvp1ProposalFixture fixture)
         Assert.Equal("NotReviewed", states.GetProperty("roles").GetString());
         Assert.Equal("Stale", states.GetProperty("decisions").GetString());
         var current = (await client.ReadJsonAsync(await client.GetAsync(id))).GetProperty("blueprint");
-        Assert.True(JsonElement.DeepEquals(JsonSerializer.SerializeToElement(original.Decisions), current.GetProperty("Decisions")));
+        Assert.True(JsonElement.DeepEquals(JsonSerializer.SerializeToElement(original.Decisions, new JsonSerializerOptions(JsonSerializerDefaults.Web)), current.GetProperty("decisions")));
     }
 
     private static HttpClient Instructor(HostedFactory factory, Guid actor)

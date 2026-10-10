@@ -120,7 +120,7 @@ public static class AiScenarioEndpoints
             currentRevisionNumber = row.CurrentRevisionNumber, approvedSections = Approved(states), sections = states });
     }
 
-    private static async Task<Dictionary<string, string>> CurrentStates(PlatformDbContext db, Guid id, CancellationToken ct)
+    internal static async Task<Dictionary<string, string>> CurrentStates(PlatformDbContext db, Guid id, CancellationToken ct)
     {
         var revisions = await db.ScenarioProposalRevisions.AsNoTracking().Where(x => x.ProposalId == id)
             .OrderBy(x => x.RevisionNumber).ToListAsync(ct);
@@ -134,7 +134,7 @@ public static class AiScenarioEndpoints
                 var changed = ScenarioSections.All.Where(s => !JsonElement.DeepEquals(ScenarioSections.Read(prior, s), ScenarioSections.Read(current, s))).ToArray();
                 foreach (var s in changed) states[s] = "NotReviewed";
                 foreach (var s in changed.SelectMany(ScenarioSections.Dependents).Distinct())
-                    if (states[s] == "Approved") states[s] = "Stale";
+                    if (!changed.Contains(s)) states[s] = "Stale";
             }
             if (revision.RevisionSource == "SectionApproval" && revision.Instruction is { } approved && ScenarioSections.All.Contains(approved)) states[approved] = "Approved";
             if (revision.RevisionSource == "SectionReview" && revision.Instruction is { } instruction)
