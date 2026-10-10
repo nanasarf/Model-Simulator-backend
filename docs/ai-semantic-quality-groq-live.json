@@ -1,0 +1,1097 @@
+{
+  "timestampUtc": "2026-10-10T04:51:44.260793+00:00",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "purpose": "Semantic quality and revision effectiveness regression; not a comparative provider benchmark",
+  "liveHttpRequests": 15,
+  "successfulStructuredCalls": 12,
+  "rejectedScenarioPlans": 2,
+  "providerQuotaFailures": 1,
+  "unsupportedCodesInValidOutputs": 0,
+  "finalSemanticWarningCounts": {
+    "A": 7,
+    "B": 7,
+    "C": 0
+  },
+  "finalRulesRevision": {
+    "stage": "verified",
+    "httpStatus": 200,
+    "status": "MaterialRevision",
+    "attempts": 1,
+    "changedBlueprintFields": [
+      "rules"
+    ],
+    "sectionIsolation": true,
+    "dependentSectionsAffected": [
+      "shocks",
+      "assessment"
+    ],
+    "revisionIssues": [],
+    "structuralValidation": {
+      "isValid": true,
+      "blockers": [],
+      "warnings": [],
+      "normalizedBlueprint": null
+    },
+    "semanticValidation": {
+      "blockers": [],
+      "warnings": [
+        {
+          "code": "semantic.movement_vs_shift",
+          "message": "An income/demand shock shifts the curve; distinguish that from a price-induced movement along an unchanged curve.",
+          "path": "instructorNotes",
+          "severity": "Warning"
+        },
+        {
+          "code": "semantic.ungrounded_deadweight_loss",
+          "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+          "path": "instructorNotes",
+          "severity": "Warning"
+        },
+        {
+          "code": "semantic.ungrounded_deadweight_loss",
+          "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+          "path": "learningObjectives/OBJ_4",
+          "severity": "Warning"
+        },
+        {
+          "code": "semantic.ungrounded_deadweight_loss",
+          "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+          "path": "rules/feaa7bd4-f054-7956-2185-0221a8ddc2e6",
+          "severity": "Warning"
+        },
+        {
+          "code": "semantic.ungrounded_deadweight_loss",
+          "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+          "path": "rules/b946db62-ab7a-2385-66fe-67a8d2a6c598",
+          "severity": "Warning"
+        },
+        {
+          "code": "semantic.ungrounded_deadweight_loss",
+          "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+          "path": "assessmentRubric/DemandSupplyReasoning",
+          "severity": "Warning"
+        },
+        {
+          "code": "semantic.ungrounded_deadweight_loss",
+          "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+          "path": "assessmentRubric/EquilibriumReasoning",
+          "severity": "Warning"
+        }
+      ]
+    },
+    "metadata": {
+      "provider": "groq",
+      "model": "openai/gpt-oss-20b",
+      "usedStructuredOutput": true,
+      "promptTokens": 2253,
+      "completionTokens": 1264,
+      "estimatedCostUsd": null,
+      "elapsed": "00:00:01.5415926"
+    },
+    "proposedRuleGuidance": "Assume a normal good: higher consumer income shifts demand right; compare equilibrium price and quantity before and after the scheduled shift. Before the shock, students will record the baseline equilibrium price and quantity. The income shock will shift the demand curve rightward; students should predict that both price and quantity will rise. After the shock, they will observe the new equilibrium and compare it to the baseline. They should calculate the changes in consumer and producer surplus and assess whether any deadweight loss appears. The large shift ensures the changes are easily measurable, aiding comprehension. Teaching emphasis: Understanding how income changes affect demand curves and market equilibrium"
+  },
+  "samples": [
+    {
+      "stage": "initial",
+      "prompt": "A",
+      "httpStatus": 200,
+      "plan": {
+        "schemaVersion": "1.0",
+        "title": "Income Increase and Demand Shift in a Competitive Market",
+        "overview": "Students will explore how a rise in consumer income shifts the demand curve, leading to a new equilibrium price and quantity in a perfectly competitive market.",
+        "teachingObjectives": [
+          "Identify the direction of the demand shift caused by an income increase.",
+          "Distinguish a shift of the demand curve from a movement along it.",
+          "Determine the new equilibrium price and quantity after the shift.",
+          "Analyze changes in consumer and producer surplus.",
+          "Discuss the welfare implications of the income-driven demand shift."
+        ],
+        "pedagogicalEmphasis": "DemandSupplyReasoning",
+        "suggestedRounds": 5,
+        "roleCodes": [
+          "BUYER",
+          "SELLER"
+        ],
+        "actionCodes": [
+          "SUBMIT_BUYER_BID",
+          "SUBMIT_SELLER_ASK"
+        ],
+        "shockCodes": [
+          "demand_shock"
+        ],
+        "focusVariables": [
+          "price",
+          "quantity",
+          "consumerSurplus",
+          "producerSurplus",
+          "totalSurplus"
+        ],
+        "rubricEmphasisCodes": [
+          "DemandSupplyReasoning",
+          "EquilibriumReasoning"
+        ],
+        "instructorExplanation": "Assume a perfectly competitive market with a single good. The income increase causes the demand curve to shift rightward, not just a movement along the curve. Students will calculate the new equilibrium by intersecting the new demand with the unchanged supply. They will then compare consumer and producer surplus before and after the shift, noting that total surplus rises due to the income effect.",
+        "shockIntensity": "Moderate",
+        "economicMechanism": "DemandIncrease"
+      },
+      "recommendation": {
+        "modelIdentifier": "Economics.CompetitiveMarket",
+        "modelVersion": "1.0.0",
+        "confidence": 2,
+        "rationale": "Prompt contains market-structure signals (2 matched keyword(s))."
+      },
+      "structuralValidation": {
+        "isValid": true,
+        "blockers": [],
+        "warnings": [],
+        "normalizedBlueprint": null
+      },
+      "semanticValidation": {
+        "blockers": [],
+        "warnings": []
+      },
+      "metadata": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "usedStructuredOutput": true,
+        "promptTokens": 877,
+        "completionTokens": 639,
+        "estimatedCostUsd": null,
+        "elapsed": "00:00:01.3126979"
+      },
+      "unsupportedCodes": 0
+    },
+    {
+      "stage": "initial",
+      "prompt": "B",
+      "httpStatus": 200,
+      "plan": {
+        "schemaVersion": "1.0",
+        "title": "Impact of Rising Production Costs on Supply and Market Equilibrium",
+        "overview": "Students will explore how higher production costs shift the supply curve leftward, leading to higher equilibrium prices and lower quantities, and analyze the resulting changes in consumer and producer surplus and deadweight loss.",
+        "teachingObjectives": [
+          "Identify the direction of supply shift due to increased production costs",
+          "Determine the new equilibrium price and quantity",
+          "Explain changes in consumer and producer surplus",
+          "Calculate the deadweight loss resulting from the supply shift",
+          "Apply the concept of movement along a curve versus shift"
+        ],
+        "pedagogicalEmphasis": "EquilibriumReasoning",
+        "suggestedRounds": 5,
+        "roleCodes": [
+          "BUYER",
+          "SELLER"
+        ],
+        "actionCodes": [
+          "SUBMIT_BUYER_BID",
+          "SUBMIT_SELLER_ASK"
+        ],
+        "shockCodes": [
+          "supply_shock"
+        ],
+        "focusVariables": [
+          "price",
+          "quantity",
+          "consumerSurplus",
+          "producerSurplus",
+          "deadweightLoss"
+        ],
+        "rubricEmphasisCodes": [
+          "EquilibriumReasoning"
+        ],
+        "instructorExplanation": "Assume a perfectly competitive market with no externalities. The shock represents a uniform increase in production costs across all firms, shifting the supply curve leftward. Students will observe the resulting movement along the demand curve to a new equilibrium, noting the higher price and lower quantity, and calculate the welfare changes.",
+        "shockIntensity": "Moderate",
+        "economicMechanism": "SupplyDecrease"
+      },
+      "recommendation": {
+        "modelIdentifier": "Economics.CompetitiveMarket",
+        "modelVersion": "1.0.0",
+        "confidence": 2,
+        "rationale": "Prompt contains market-structure signals (2 matched keyword(s))."
+      },
+      "structuralValidation": {
+        "isValid": true,
+        "blockers": [],
+        "warnings": [],
+        "normalizedBlueprint": null
+      },
+      "semanticValidation": {
+        "blockers": [],
+        "warnings": [
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive supply-cost shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "overview",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive supply-cost shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "learningObjectives/OBJ_4",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive supply-cost shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "assessmentRubric/EquilibriumReasoning",
+            "severity": "Warning"
+          }
+        ]
+      },
+      "metadata": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "usedStructuredOutput": true,
+        "promptTokens": 875,
+        "completionTokens": 901,
+        "estimatedCostUsd": null,
+        "elapsed": "00:00:01.2875732"
+      },
+      "unsupportedCodes": 0
+    },
+    {
+      "stage": "initial",
+      "prompt": "C",
+      "httpStatus": 200,
+      "plan": {
+        "schemaVersion": "1.0",
+        "title": "Stagflation: Policy Tradeoffs after a Negative Supply Shock",
+        "overview": "This scenario explores how a sudden, strong negative supply shock can simultaneously raise inflation and reduce output, creating the classic stagflation problem. Students will examine the resulting trade\u2011offs faced by monetary and fiscal authorities, and evaluate policy options that may mitigate inflation without worsening unemployment.",
+        "teachingObjectives": [
+          "Identify the key economic indicators that signal stagflation.",
+          "Analyze how a supply disruption shifts the short\u2011run aggregate supply curve and affects price and output.",
+          "Evaluate the trade\u2011offs between tightening monetary policy to curb inflation and the risk of higher unemployment.",
+          "Assess fiscal policy options that can support output while considering inflationary pressures.",
+          "Critically discuss the limitations and potential unintended consequences of policy responses."
+        ],
+        "pedagogicalEmphasis": "ConceptualUnderstanding",
+        "suggestedRounds": 10,
+        "roleCodes": [
+          "BUSINESS",
+          "CENTRAL_BANK",
+          "GOVERNMENT",
+          "HOUSEHOLD_LABOR"
+        ],
+        "actionCodes": [
+          "SET_BUSINESS_STRATEGY",
+          "SET_MONETARY_POLICY",
+          "SET_FISCAL_POLICY",
+          "SET_HOUSEHOLD_LABOR_STANCE"
+        ],
+        "shockCodes": [
+          "supply_disruption"
+        ],
+        "focusVariables": [
+          "inflation",
+          "outputGap",
+          "unemployment",
+          "policyRate"
+        ],
+        "rubricEmphasisCodes": [
+          "ConceptualUnderstanding",
+          "ObjectiveAchievement"
+        ],
+        "instructorExplanation": "Assume a sudden supply disruption (e.g., an oil shock) that shifts the short\u2011run aggregate supply curve leftward. Prices rise, output falls, and unemployment increases. Monetary policy can raise the policy rate to reduce inflation, but this may further depress output. Fiscal policy can target demand to support output, yet it risks adding to inflationary pressure. Students should weigh these trade\u2011offs and consider the role of expectations and credibility.",
+        "shockIntensity": "Strong",
+        "economicMechanism": "NegativeSupplyShock"
+      },
+      "recommendation": {
+        "modelIdentifier": "Economics.ShortRunMacro",
+        "modelVersion": "1.0.0",
+        "confidence": 2,
+        "rationale": "Prompt contains macroeconomic signals (2 matched keyword(s))."
+      },
+      "structuralValidation": {
+        "isValid": true,
+        "blockers": [],
+        "warnings": [],
+        "normalizedBlueprint": null
+      },
+      "semanticValidation": {
+        "blockers": [],
+        "warnings": []
+      },
+      "metadata": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "usedStructuredOutput": true,
+        "promptTokens": 909,
+        "completionTokens": 851,
+        "estimatedCostUsd": null,
+        "elapsed": "00:00:01.0930373"
+      },
+      "unsupportedCodes": 0
+    },
+    {
+      "stage": "grounding-fix",
+      "prompt": "A",
+      "httpStatus": 200,
+      "plan": {
+        "schemaVersion": "1.0",
+        "title": "Income Shock: Demand Shift in a Competitive Market",
+        "overview": "Simulate an increase in consumer income that shifts the demand curve to the right, leading to a higher equilibrium price and quantity in a competitive market.",
+        "teachingObjectives": [
+          "Identify the effect of an income increase on demand for a normal good.",
+          "Explain how the demand shift leads to a new equilibrium price and quantity.",
+          "Analyze changes in consumer and producer surplus.",
+          "Discuss potential deadweight loss from the shift.",
+          "Apply demand\u2011supply reasoning to predict market outcomes.",
+          "Evaluate the role of market participants in responding to the shock.",
+          "Interpret the impact on overall welfare.",
+          "Use the simulation to test predictions."
+        ],
+        "pedagogicalEmphasis": "Understanding how income changes affect demand curves and market equilibrium.",
+        "suggestedRounds": 5,
+        "roleCodes": [
+          "BUYER",
+          "SELLER"
+        ],
+        "actionCodes": [
+          "SUBMIT_BUYER_BID",
+          "SUBMIT_SELLER_ASK"
+        ],
+        "shockCodes": [
+          "demand_shock"
+        ],
+        "focusVariables": [
+          "price",
+          "quantity",
+          "consumerSurplus",
+          "producerSurplus",
+          "deadweightLoss"
+        ],
+        "rubricEmphasisCodes": [
+          "DemandSupplyReasoning",
+          "EquilibriumReasoning"
+        ],
+        "instructorExplanation": "Assume the good is a normal good; an increase in consumer income shifts the demand curve to the right while the supply curve remains unchanged. The new equilibrium has a higher price and quantity. Students will observe these changes and calculate surplus changes.",
+        "shockIntensity": "Moderate",
+        "economicMechanism": "DemandIncrease"
+      },
+      "recommendation": {
+        "modelIdentifier": "Economics.CompetitiveMarket",
+        "modelVersion": "1.0.0",
+        "confidence": 2,
+        "rationale": "Prompt contains market-structure signals (2 matched keyword(s))."
+      },
+      "structuralValidation": {
+        "isValid": true,
+        "blockers": [],
+        "warnings": [],
+        "normalizedBlueprint": null
+      },
+      "semanticValidation": {
+        "blockers": [],
+        "warnings": [
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive supply-cost shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "learningObjectives/OBJ_4",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive supply-cost shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "assessmentRubric/DemandSupplyReasoning",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive supply-cost shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "assessmentRubric/EquilibriumReasoning",
+            "severity": "Warning"
+          }
+        ]
+      },
+      "metadata": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "usedStructuredOutput": true,
+        "promptTokens": 877,
+        "completionTokens": 774,
+        "estimatedCostUsd": null,
+        "elapsed": "00:00:01.0685648"
+      },
+      "unsupportedCodes": 0
+    },
+    {
+      "stage": "grounding-fix",
+      "prompt": "B",
+      "httpStatus": 200,
+      "plan": {
+        "schemaVersion": "1.0",
+        "title": "Supply Shift Due to Higher Production Costs",
+        "overview": "Students will analyze how an increase in production costs shifts the supply curve leftward, leading to a higher equilibrium price and lower quantity, and assess impacts on consumer and producer surplus and the deadweight loss proxy.",
+        "teachingObjectives": [
+          "Identify the cause of a supply shift when production costs rise.",
+          "Determine the new equilibrium price and quantity after the supply shift.",
+          "Analyze changes in consumer and producer surplus.",
+          "Explain the concept of deadweight loss as a proxy for welfare loss in this context.",
+          "Distinguish between a movement along a fixed supply curve and a shift of the supply curve."
+        ],
+        "pedagogicalEmphasis": "EquilibriumReasoning",
+        "suggestedRounds": 5,
+        "roleCodes": [
+          "BUYER",
+          "SELLER"
+        ],
+        "actionCodes": [
+          "SUBMIT_BUYER_BID",
+          "SUBMIT_SELLER_ASK"
+        ],
+        "shockCodes": [
+          "supply_shock"
+        ],
+        "focusVariables": [
+          "price",
+          "quantity",
+          "consumerSurplus",
+          "producerSurplus",
+          "deadweightLoss"
+        ],
+        "rubricEmphasisCodes": [
+          "EquilibriumReasoning",
+          "SurplusReasoning"
+        ],
+        "instructorExplanation": "Assume an initial competitive market with a downward\u2011sloping demand curve and an upward\u2011sloping supply curve. A shock that raises production costs shifts the supply curve leftward (SupplyDecrease). Students will observe that the new equilibrium lies at a higher price and lower quantity. They will calculate the changes in consumer and producer surplus and note that the deadweight loss indicator represents a proxy for welfare loss, not a measured counterfactual. The scenario emphasizes the difference between a movement along a fixed curve and a shift of the curve, and encourages students to think critically about the welfare implications of cost\u2011induced supply changes.",
+        "shockIntensity": "Moderate",
+        "economicMechanism": "SupplyDecrease"
+      },
+      "recommendation": {
+        "modelIdentifier": "Economics.CompetitiveMarket",
+        "modelVersion": "1.0.0",
+        "confidence": 2,
+        "rationale": "Prompt contains market-structure signals (2 matched keyword(s))."
+      },
+      "structuralValidation": {
+        "isValid": true,
+        "blockers": [],
+        "warnings": [],
+        "normalizedBlueprint": null
+      },
+      "semanticValidation": {
+        "blockers": [],
+        "warnings": []
+      },
+      "metadata": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "usedStructuredOutput": true,
+        "promptTokens": 875,
+        "completionTokens": 971,
+        "estimatedCostUsd": null,
+        "elapsed": "00:00:01.5020590"
+      },
+      "unsupportedCodes": 0
+    },
+    {
+      "stage": "grounding-fix",
+      "prompt": "C",
+      "httpStatus": 200,
+      "plan": {
+        "schemaVersion": "1.0",
+        "title": "Stagflation: Policy Tradeoffs After a Negative Supply Shock",
+        "overview": "This scenario explores how a sudden supply disruption can simultaneously raise inflation and reduce output, creating stagflation. Students will examine the mechanics of a negative supply shock, its macroeconomic consequences, and the conflicting policy options available to central banks, governments, businesses, and households.",
+        "teachingObjectives": [
+          "Identify the primary causes of stagflation.",
+          "Explain how a negative supply shock shifts the short\u2011run aggregate supply curve.",
+          "Analyze the simultaneous rise in inflation, fall in output, and increase in unemployment.",
+          "Evaluate monetary tightening versus fiscal stimulus as policy responses.",
+          "Assess the tradeoffs and potential deadweight loss associated with each policy choice."
+        ],
+        "pedagogicalEmphasis": "ConceptualUnderstanding",
+        "suggestedRounds": 10,
+        "roleCodes": [
+          "BUSINESS",
+          "CENTRAL_BANK",
+          "GOVERNMENT",
+          "HOUSEHOLD_LABOR"
+        ],
+        "actionCodes": [
+          "SET_BUSINESS_STRATEGY",
+          "SET_MONETARY_POLICY",
+          "SET_FISCAL_POLICY",
+          "SET_HOUSEHOLD_LABOR_STANCE"
+        ],
+        "shockCodes": [
+          "supply_disruption"
+        ],
+        "focusVariables": [
+          "inflation",
+          "outputGap",
+          "unemployment",
+          "policyRate"
+        ],
+        "rubricEmphasisCodes": [
+          "ConceptualUnderstanding",
+          "ObjectiveAchievement"
+        ],
+        "instructorExplanation": "Assume a sudden, exogenous supply shock (e.g., a sharp rise in oil prices) that shifts the short\u2011run aggregate supply curve leftward. The shock is modeled as a one\u2011time disruption, not a permanent productivity decline. Students will see how this shift raises the price level while reducing real GDP and increasing unemployment. Policy responses are framed as tradeoffs: tighter monetary policy can curb inflation but may worsen unemployment, while fiscal stimulus can support output but may exacerbate inflation. The scenario does not claim that any policy eliminates all tradeoffs; rather, it highlights the inherent tension between price stability and output growth.",
+        "shockIntensity": "Moderate",
+        "economicMechanism": "NegativeSupplyShock"
+      },
+      "recommendation": {
+        "modelIdentifier": "Economics.ShortRunMacro",
+        "modelVersion": "1.0.0",
+        "confidence": 2,
+        "rationale": "Prompt contains macroeconomic signals (2 matched keyword(s))."
+      },
+      "structuralValidation": {
+        "isValid": true,
+        "blockers": [],
+        "warnings": [],
+        "normalizedBlueprint": null
+      },
+      "semanticValidation": {
+        "blockers": [],
+        "warnings": []
+      },
+      "metadata": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "usedStructuredOutput": true,
+        "promptTokens": 909,
+        "completionTokens": 804,
+        "estimatedCostUsd": null,
+        "elapsed": "00:00:01.0533513"
+      },
+      "unsupportedCodes": 0
+    },
+    {
+      "stage": "verified",
+      "prompt": "A",
+      "httpStatus": 200,
+      "plan": {
+        "schemaVersion": "1.0",
+        "title": "Income Shock and Market Equilibrium",
+        "overview": "Students will observe how an increase in consumer income shifts the demand curve to the right, leading to higher equilibrium price and quantity in a perfectly competitive market.",
+        "teachingObjectives": [
+          "Identify the shift in the demand curve caused by an increase in consumer income.",
+          "Determine the new equilibrium price and quantity after the demand shift.",
+          "Explain the changes in consumer and producer surplus resulting from the new equilibrium.",
+          "Analyze the impact on deadweight loss, if any, due to the income shock."
+        ],
+        "pedagogicalEmphasis": "Understanding how income changes affect demand curves and market equilibrium",
+        "suggestedRounds": 5,
+        "roleCodes": [
+          "BUYER",
+          "SELLER"
+        ],
+        "actionCodes": [
+          "SUBMIT_BUYER_BID",
+          "SUBMIT_SELLER_ASK"
+        ],
+        "shockCodes": [
+          "demand_shock"
+        ],
+        "focusVariables": [
+          "price",
+          "quantity",
+          "consumerSurplus",
+          "producerSurplus",
+          "deadweightLoss"
+        ],
+        "rubricEmphasisCodes": [
+          "DemandSupplyReasoning",
+          "EquilibriumReasoning"
+        ],
+        "instructorExplanation": "Assume a perfectly competitive market with no supply shock. The income increase causes a rightward shift of the demand curve (normal good). Students will observe the movement along the new demand curve and the resulting higher equilibrium price and quantity. The analysis will include changes in consumer and producer surplus and a discussion of any deadweight loss that may arise from the shift.",
+        "shockIntensity": "Moderate",
+        "economicMechanism": "DemandIncrease"
+      },
+      "recommendation": {
+        "modelIdentifier": "Economics.CompetitiveMarket",
+        "modelVersion": "1.0.0",
+        "confidence": 2,
+        "rationale": "Prompt contains market-structure signals (2 matched keyword(s))."
+      },
+      "structuralValidation": {
+        "isValid": true,
+        "blockers": [],
+        "warnings": [],
+        "normalizedBlueprint": null
+      },
+      "semanticValidation": {
+        "blockers": [],
+        "warnings": [
+          {
+            "code": "semantic.movement_vs_shift",
+            "message": "An income/demand shock shifts the curve; distinguish that from a price-induced movement along an unchanged curve.",
+            "path": "instructorNotes",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "instructorNotes",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "learningObjectives/OBJ_4",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "rules/feaa7bd4-f054-7956-2185-0221a8ddc2e6",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "rules/b946db62-ab7a-2385-66fe-67a8d2a6c598",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "assessmentRubric/DemandSupplyReasoning",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "assessmentRubric/EquilibriumReasoning",
+            "severity": "Warning"
+          }
+        ]
+      },
+      "metadata": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "usedStructuredOutput": true,
+        "promptTokens": 877,
+        "completionTokens": 801,
+        "estimatedCostUsd": null,
+        "elapsed": "00:00:01.3776121"
+      },
+      "unsupportedCodes": 0
+    },
+    {
+      "stage": "verified",
+      "prompt": "B",
+      "httpStatus": 200,
+      "plan": {
+        "schemaVersion": "1.0",
+        "title": "Supply Shift Due to Higher Production Costs",
+        "overview": "Students will explore how an increase in production costs causes the supply curve to shift leftward, leading to higher equilibrium prices and lower quantities. They will analyze the resulting changes in consumer and producer surplus and the emergence of deadweight loss.",
+        "teachingObjectives": [
+          "Understand the mechanics of a supply shift and its impact on equilibrium price and quantity.",
+          "Distinguish between a movement along the demand curve and a shift of the supply curve.",
+          "Calculate changes in consumer and producer surplus following a supply shift.",
+          "Identify and quantify the deadweight loss created by a leftward supply shift.",
+          "Apply the concept of supply shifts to real-world scenarios involving cost increases.",
+          "Interpret the role of market participants (buyers and sellers) in responding to supply changes.",
+          "Use market actions (bids and asks) to simulate equilibrium adjustments.",
+          "Evaluate the welfare implications of higher production costs for different stakeholders."
+        ],
+        "pedagogicalEmphasis": "EquilibriumReasoning",
+        "suggestedRounds": 5,
+        "roleCodes": [
+          "BUYER",
+          "SELLER"
+        ],
+        "actionCodes": [
+          "SUBMIT_BUYER_BID",
+          "SUBMIT_SELLER_ASK"
+        ],
+        "shockCodes": [
+          "supply_shock"
+        ],
+        "focusVariables": [
+          "price",
+          "quantity",
+          "consumerSurplus",
+          "producerSurplus",
+          "deadweightLoss"
+        ],
+        "rubricEmphasisCodes": [
+          "EquilibriumReasoning",
+          "SurplusReasoning"
+        ],
+        "instructorExplanation": "Assume a perfectly competitive market with a downward-sloping demand curve and an upward-sloping supply curve. An increase in production costs shifts the supply curve leftward (SupplyDecrease). This shift raises the equilibrium price and reduces the equilibrium quantity. The higher price reduces consumer surplus, while the lower quantity reduces producer surplus. The area between the original and new supply curves over the quantity range of the new equilibrium represents deadweight loss, reflecting the loss of total welfare due to the cost increase. Students will use bid and ask actions to simulate the market\u2019s adjustment to the new supply condition.",
+        "shockIntensity": "Moderate",
+        "economicMechanism": "SupplyDecrease"
+      },
+      "recommendation": {
+        "modelIdentifier": "Economics.CompetitiveMarket",
+        "modelVersion": "1.0.0",
+        "confidence": 2,
+        "rationale": "Prompt contains market-structure signals (2 matched keyword(s))."
+      },
+      "structuralValidation": {
+        "isValid": true,
+        "blockers": [],
+        "warnings": [],
+        "normalizedBlueprint": null
+      },
+      "semanticValidation": {
+        "blockers": [],
+        "warnings": [
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "overview",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "instructorNotes",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "learningObjectives/OBJ_4",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "rules/feaa7bd4-f054-7956-2185-0221a8ddc2e6",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "rules/b946db62-ab7a-2385-66fe-67a8d2a6c598",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "assessmentRubric/EquilibriumReasoning",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "assessmentRubric/SurplusReasoning",
+            "severity": "Warning"
+          }
+        ]
+      },
+      "metadata": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "usedStructuredOutput": true,
+        "promptTokens": 875,
+        "completionTokens": 773,
+        "estimatedCostUsd": null,
+        "elapsed": "00:00:01.5663685"
+      },
+      "unsupportedCodes": 0
+    },
+    {
+      "stage": "verified",
+      "prompt": "C",
+      "httpStatus": 200,
+      "plan": {
+        "schemaVersion": "1.0",
+        "title": "Stagflation and Policy Tradeoffs after a Negative Supply Shock",
+        "overview": "This scenario explores how a strong negative supply shock can simultaneously raise inflation and reduce output, creating stagflation. Students will examine the conflicting policy objectives of controlling inflation versus supporting employment and output, and evaluate the roles of monetary, fiscal, business, and household labor decisions.",
+        "teachingObjectives": [
+          "Understand the mechanics of a negative supply shock leading to stagflation.",
+          "Identify the trade\u2011off between inflation control and employment support.",
+          "Analyze the impact of monetary policy tightening on output and inflation.",
+          "Evaluate fiscal policy options to mitigate unemployment without exacerbating inflation.",
+          "Discuss how households adjust labor supply in response to higher prices and lower real wages."
+        ],
+        "pedagogicalEmphasis": "ConceptualUnderstanding",
+        "suggestedRounds": 10,
+        "roleCodes": [
+          "BUSINESS",
+          "CENTRAL_BANK",
+          "GOVERNMENT",
+          "HOUSEHOLD_LABOR"
+        ],
+        "actionCodes": [
+          "SET_BUSINESS_STRATEGY",
+          "SET_MONETARY_POLICY",
+          "SET_FISCAL_POLICY",
+          "SET_HOUSEHOLD_LABOR_STANCE"
+        ],
+        "shockCodes": [
+          "supply_disruption"
+        ],
+        "focusVariables": [
+          "inflation",
+          "outputGap",
+          "unemployment",
+          "policyRate"
+        ],
+        "rubricEmphasisCodes": [
+          "ConceptualUnderstanding",
+          "ObjectiveAchievement"
+        ],
+        "instructorExplanation": "Assume a sudden, strong supply disruption (e.g., an oil shock) that shifts the short\u2011run aggregate supply curve leftward. Prices rise while output falls, creating stagflation. Students should consider how monetary policy can raise rates to curb inflation but may worsen unemployment, while fiscal policy can support demand but risk higher inflation. Business strategies may involve cost\u2011cutting or price\u2011setting, and households may reduce labor supply or shift consumption. The scenario encourages discussion of policy trade\u2011offs rather than claiming a single optimal solution.",
+        "shockIntensity": "Strong",
+        "economicMechanism": "NegativeSupplyShock"
+      },
+      "recommendation": {
+        "modelIdentifier": "Economics.ShortRunMacro",
+        "modelVersion": "1.0.0",
+        "confidence": 2,
+        "rationale": "Prompt contains macroeconomic signals (2 matched keyword(s))."
+      },
+      "structuralValidation": {
+        "isValid": true,
+        "blockers": [],
+        "warnings": [],
+        "normalizedBlueprint": null
+      },
+      "semanticValidation": {
+        "blockers": [],
+        "warnings": []
+      },
+      "metadata": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "usedStructuredOutput": true,
+        "promptTokens": 909,
+        "completionTokens": 933,
+        "estimatedCostUsd": null,
+        "elapsed": "00:00:01.2622885"
+      },
+      "unsupportedCodes": 0
+    }
+  ],
+  "revisions": [
+    {
+      "stage": "initial",
+      "httpStatus": 200,
+      "status": "MaterialRevision",
+      "attempts": 1,
+      "changedBlueprintFields": [
+        "rules"
+      ],
+      "sectionIsolation": true,
+      "dependentSectionsAffected": [
+        "shocks",
+        "assessment"
+      ],
+      "revisionIssues": [],
+      "structuralValidation": {
+        "isValid": true,
+        "blockers": [],
+        "warnings": [],
+        "normalizedBlueprint": null
+      },
+      "semanticValidation": {
+        "blockers": [],
+        "warnings": []
+      },
+      "metadata": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "usedStructuredOutput": true,
+        "promptTokens": 2210,
+        "completionTokens": 1154,
+        "estimatedCostUsd": null,
+        "elapsed": "00:00:01.7534255"
+      },
+      "proposedRuleGuidance": "Assume a normal good: higher consumer income shifts demand right; compare equilibrium price and quantity before and after the scheduled shift. Assume a normal good. An income increase causes a rightward shift of the demand curve. With a strong shock, the shift is large enough that the new equilibrium price rises noticeably and quantity increases. Students calculate the new equilibrium by intersecting the new demand with the unchanged supply, then compare consumer and producer surplus before and after. Total surplus rises due to the income effect. This clear, large change helps beginners grasp the mechanics of demand shifts and welfare implications. Teaching emphasis: Simplify the magnitude of the demand shift to enhance visibility for introductory students."
+    },
+    {
+      "stage": "grounding-fix",
+      "httpStatus": 200,
+      "status": "MaterialRevision",
+      "attempts": 1,
+      "changedBlueprintFields": [
+        "rules"
+      ],
+      "sectionIsolation": true,
+      "dependentSectionsAffected": [
+        "shocks",
+        "assessment"
+      ],
+      "revisionIssues": [],
+      "structuralValidation": {
+        "isValid": true,
+        "blockers": [],
+        "warnings": [],
+        "normalizedBlueprint": null
+      },
+      "semanticValidation": {
+        "blockers": [],
+        "warnings": [
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive supply-cost shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "learningObjectives/OBJ_4",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive supply-cost shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "assessmentRubric/DemandSupplyReasoning",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive supply-cost shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "assessmentRubric/EquilibriumReasoning",
+            "severity": "Warning"
+          }
+        ]
+      },
+      "metadata": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "usedStructuredOutput": true,
+        "promptTokens": 2273,
+        "completionTokens": 1217,
+        "estimatedCostUsd": null,
+        "elapsed": "00:00:01.5934951"
+      },
+      "proposedRuleGuidance": "Assume a normal good: higher consumer income shifts demand right; compare equilibrium price and quantity before and after the scheduled shift. In the baseline round, students observe the market equilibrium with the initial demand and supply curves. At round 2, an income shock shifts the demand curve rightward (demand_shock). Students predict that price and quantity will rise, then submit bids and asks. After the shock, they compare the new equilibrium to the baseline, calculate changes in consumer and producer surplus, and discuss any deadweight loss. This step\u2011by\u2011step comparison helps beginners see the causal link between income, demand, and market outcomes. Teaching emphasis: Understanding how income changes affect demand curves and market equilibrium"
+    },
+    {
+      "stage": "verified",
+      "httpStatus": 200,
+      "status": "MaterialRevision",
+      "attempts": 1,
+      "changedBlueprintFields": [
+        "rules"
+      ],
+      "sectionIsolation": true,
+      "dependentSectionsAffected": [
+        "shocks",
+        "assessment"
+      ],
+      "revisionIssues": [],
+      "structuralValidation": {
+        "isValid": true,
+        "blockers": [],
+        "warnings": [],
+        "normalizedBlueprint": null
+      },
+      "semanticValidation": {
+        "blockers": [],
+        "warnings": [
+          {
+            "code": "semantic.movement_vs_shift",
+            "message": "An income/demand shock shifts the curve; distinguish that from a price-induced movement along an unchanged curve.",
+            "path": "instructorNotes",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "instructorNotes",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "learningObjectives/OBJ_4",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "rules/feaa7bd4-f054-7956-2185-0221a8ddc2e6",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "rules/b946db62-ab7a-2385-66fe-67a8d2a6c598",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "assessmentRubric/DemandSupplyReasoning",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.ungrounded_deadweight_loss",
+            "message": "A competitive demand or supply shift alone does not establish deadweight loss. The model's finite-order welfare proxy does not measure that claimed inefficiency.",
+            "path": "assessmentRubric/EquilibriumReasoning",
+            "severity": "Warning"
+          }
+        ]
+      },
+      "metadata": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "usedStructuredOutput": true,
+        "promptTokens": 2253,
+        "completionTokens": 1264,
+        "estimatedCostUsd": null,
+        "elapsed": "00:00:01.5415926"
+      },
+      "proposedRuleGuidance": "Assume a normal good: higher consumer income shifts demand right; compare equilibrium price and quantity before and after the scheduled shift. Before the shock, students will record the baseline equilibrium price and quantity. The income shock will shift the demand curve rightward; students should predict that both price and quantity will rise. After the shock, they will observe the new equilibrium and compare it to the baseline. They should calculate the changes in consumer and producer surplus and assess whether any deadweight loss appears. The large shift ensures the changes are easily measurable, aiding comprehension. Teaching emphasis: Understanding how income changes affect demand curves and market equilibrium"
+    }
+  ],
+  "failedAttempts": [
+    {
+      "file": "prompt-A-rejected.json",
+      "response": {
+        "httpStatus": 422,
+        "title": "ai.invalid_output",
+        "traceId": "0HNP6GHUQQU2D:00000001",
+        "validationIssues": [
+          {
+            "code": "ai.plan_invalid",
+            "message": "Provide 1\u20138 objectives of at most 500 characters.",
+            "path": "teachingObjectives",
+            "severity": "Blocker"
+          }
+        ],
+        "note": "First final-build A attempt was rejected; no blueprint was constructed. Raw provider text and token usage are unavailable from the endpoint."
+      }
+    },
+    {
+      "file": "prompt-B-error.json",
+      "response": {
+        "type": "https://tools.ietf.org/html/rfc4918#section-11.2",
+        "title": "ai.invalid_output",
+        "status": 422,
+        "detail": "The AI provider returned output that failed validation.",
+        "traceId": "0HNP6GJF31UIU:00000001",
+        "validationIssues": [
+          {
+            "code": "ai.plan_invalid",
+            "message": "Provide 1\u20138 objectives of at most 500 characters.",
+            "path": "teachingObjectives",
+            "severity": "Blocker"
+          }
+        ]
+      }
+    },
+    {
+      "file": "revision-Rules-error.json",
+      "response": {
+        "title": "ai.quota_exceeded",
+        "status": 429,
+        "detail": "The AI provider's request quota was exceeded. Try again later.",
+        "traceId": "0HNP6GJF31UJ0:00000001",
+        "validationIssues": []
+      }
+    }
+  ],
+  "tests": {
+    "unitPassed": 107,
+    "unitFailed": 0,
+    "focusedIntegrationPassed": 63,
+    "focusedIntegrationFailed": 0,
+    "architecturePassed": 5,
+    "architectureFailed": 0,
+    "build": "PASS"
+  },
+  "notes": [
+    "Two live objective-list limit failures returned 422; one quota failure returned 429. Failed attempts are retained rather than removed from reliability statistics.",
+    "The initial Rules response claimed a strong shock without changing the Moderate neighboring shock. This exposed a concrete grounding gap, fixed and covered by tests.",
+    "Final Rules revision adds predict-record-compare guidance and preserves all other sections. It does not change executable conditions or deterministic model physics.",
+    "Final A/B still contain questionable curve/welfare claims; warnings surface them for professor review. Final C omits irrelevant good classification.",
+    "Effectiveness retry was verified with mock providers, including exactly two calls, but successful live revisions needed only one attempt.",
+    "No proposal was saved or published during this regression. Existing proposal persistence/approval compatibility passed automated integration coverage.",
+    "Token counts/latency are measured for successful calls; failed-call usage and costs are unknown."
+  ]
+}

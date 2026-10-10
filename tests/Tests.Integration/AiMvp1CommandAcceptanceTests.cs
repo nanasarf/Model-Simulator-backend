@@ -30,6 +30,37 @@ public sealed class AiMvp1CommandAcceptanceTests : IClassFixture<AiMvp1ProposalF
     }
 
     [Fact]
+    public async Task SectionReviews_PersistAcrossRecovery_AndOnlyChangedSectionsLoseApproval()
+    {
+        var client = fixture.Client(fixture.InstructorA);
+        var create = await client.CreateAsync(ScenarioBlueprintFixtures.ValidShortRunMacro());
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        var id = (await client.ReadJsonAsync(create)).GetProperty("id").GetGuid();
+
+        var first = await client.ApproveSectionAsync(id, "overview", 1);
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        var firstBody = await client.ReadJsonAsync(first);
+        Assert.Equal(2L, firstBody.GetProperty("version").GetInt64());
+
+        var second = await client.ApproveSectionAsync(id, "roles", 2);
+        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+        Assert.Equal(3L, (await client.ReadJsonAsync(second)).GetProperty("version").GetInt64());
+        var recoveredReviews = await client.SectionReviewsAsync(id);
+        Assert.Equal(HttpStatusCode.OK, recoveredReviews.StatusCode);
+        Assert.Equal(
+            new[] { "overview", "roles" },
+            (await client.ReadJsonAsync(recoveredReviews)).GetProperty("approvedSections").EnumerateArray().Select(x => x.GetString()).ToArray());
+
+        var update = await client.UpdateAsync(id, 3, ScenarioBlueprintFixtures.ValidShortRunMacro() with { Title = "Professor changed overview" });
+        Assert.Equal(HttpStatusCode.OK, update.StatusCode);
+        var resetReviews = await client.SectionReviewsAsync(id);
+        Assert.Equal(HttpStatusCode.OK, resetReviews.StatusCode);
+        var reviews = await client.ReadJsonAsync(resetReviews);
+        Assert.Equal(new[] { "roles" }, reviews.GetProperty("approvedSections").EnumerateArray().Select(x => x.GetString()).ToArray());
+        Assert.Equal("NotReviewed", reviews.GetProperty("sections").GetProperty("overview").GetString());
+    }
+
+    [Fact]
     public async Task Approve_ExactRetry_ReplaysStoredResponse_WithoutDuplicateSideEffects()
     {
         var (id, version) = await CreateValidatedAsync(fixture.InstructorA);

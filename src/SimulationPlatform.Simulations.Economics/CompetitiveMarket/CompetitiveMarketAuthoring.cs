@@ -33,7 +33,9 @@ public sealed class CompetitiveMarketAuthoring(IScenarioDraftStore drafts, IClas
     public async ValueTask<CompetitiveMarketDraft> UpdateAsync(Guid o, Guid id, string n, CompetitiveMarketScenarioContent c, long v, CancellationToken ct) => Wrap(await drafts.UpdateAsync(o, id, n, JsonSerializer.SerializeToElement(c, JsonOptions), v, ct));
     public async ValueTask<CompetitiveMarketDraft> CloneAsync(Guid o, Guid id, string n, string k, CancellationToken ct) => Wrap(await drafts.CloneAsync(o, id, n, k, ct));
     public ValueTask ArchiveAsync(Guid o, Guid id, long v, CancellationToken ct) => drafts.ArchiveAsync(o, id, v, ct);
-    public MarketValidationReport Validate(CompetitiveMarketScenarioContent c)
+    public MarketValidationReport Validate(CompetitiveMarketScenarioContent c) => ValidateContent(c);
+
+    public static MarketValidationReport ValidateContent(CompetitiveMarketScenarioContent c)
     {
         var b = new List<MarketAuthoringIssue>(); var w = new List<MarketAuthoringIssue>();
         if (string.IsNullOrWhiteSpace(c.Briefing)) b.Add(new("BRIEFING_REQUIRED", "A briefing is required.")); if (c.LearningObjectives.Count == 0) b.Add(new("OBJECTIVES_REQUIRED", "At least one learning objective is required.")); if (c.MaximumRounds is < 1 or > 20) b.Add(new("ROUND_RANGE", "Maximum rounds must be between 1 and 20."));

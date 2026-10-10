@@ -4,6 +4,7 @@ using SimulationPlatform.Simulations.Core.Authoring;
 using SimulationPlatform.Simulations.Core.Contracts;
 using SimulationPlatform.Simulations.Economics.Macroeconomics;
 using SimulationPlatform.Simulations.Economics.CompetitiveMarket;
+using SimulationPlatform.Application.Ai;
 
 namespace SimulationPlatform.Api;
 
@@ -13,7 +14,7 @@ public static class AuthoringEndpoints
     {
         app.MapGet("/api/v1/simulation-models/{modelIdentifier}/{modelVersion}/authoring-catalog", (string modelIdentifier, string modelVersion, IAuthoringCapabilityCatalog catalogs) =>
             Results.Ok(catalogs.GetCatalog(modelIdentifier, modelVersion))).RequireAuthorization(PlatformPolicies.Instructor);
-        app.MapPost("/api/v1/scenario-blueprints/validate", (ScenarioBlueprint blueprint, ScenarioBlueprintValidator validator) =>
+        app.MapPost("/api/v1/scenario-blueprints/validate", (ScenarioBlueprint blueprint, IScenarioBlueprintValidationPipeline validator) =>
             Results.Ok(validator.Validate(blueprint))).RequireAuthorization(PlatformPolicies.Instructor);
     }
 }

@@ -62,7 +62,9 @@ public sealed class MacroScenarioAuthoring(IScenarioDraftStore drafts, IClassroo
     public async ValueTask<MacroDraft> CloneAsync(Guid owner, Guid id, string name, string key, CancellationToken ct) => Wrap(await drafts.CloneAsync(owner, id, name, key, ct));
     public ValueTask ArchiveAsync(Guid owner, Guid id, long version, CancellationToken ct) => drafts.ArchiveAsync(owner, id, version, ct);
 
-    public MacroValidationReport Validate(MacroScenarioContent c)
+    public MacroValidationReport Validate(MacroScenarioContent c) => ValidateContent(c);
+
+    public static MacroValidationReport ValidateContent(MacroScenarioContent c)
     {
         var blockers = new List<AuthoringIssue>(); var warnings = new List<AuthoringIssue>();
         if (string.IsNullOrWhiteSpace(c.Briefing)) blockers.Add(new("BRIEFING_REQUIRED", "A student briefing is required."));

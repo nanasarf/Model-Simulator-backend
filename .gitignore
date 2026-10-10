@@ -5,3 +5,5 @@
 *.suo
 .env
 appsettings.Local.json
+.artifacts/
+**/TestResults/

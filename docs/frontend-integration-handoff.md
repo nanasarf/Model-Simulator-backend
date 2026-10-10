@@ -1,5 +1,7 @@
 # Simulation Platform frontend integration handoff
 
+Hosted AI authoring backend (2026-10-09): see [hosted-ai-authoring.md](hosted-ai-authoring.md) for generation, isolated section revisions, review states, server-only configuration, error contracts, benchmark status and model limitations. Existing ScenarioProposal approval remains the bridge into normal authoring. Local generation remains optional; no AI runtime was added.
+
 This is the frontend contract for the backend currently implemented after Milestones 1–7. The API is an ASP.NET Core modular monolith. Generic classroom/runtime contracts live in Domain/Application/Infrastructure; economics assemblies are plugins registered through `ISimulationModel`. The authoritative sources are the OpenAPI document at `/swagger/v1/swagger.json` (Development) and the endpoint files listed in §33.
 
 ## 1. Platform overview

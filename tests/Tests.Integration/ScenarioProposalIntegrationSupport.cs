@@ -24,6 +24,12 @@ public sealed class ScenarioProposalTestClient(HttpClient client, Guid actor, st
 {
     public async Task<HttpResponseMessage> CreateAsync(ScenarioBlueprint blueprint, CancellationToken ct = default)
     { using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/scenario-proposals") { Content = JsonContent.Create(blueprint) }; return await SendAsync(request, ct); }
+    public Task<HttpResponseMessage> SectionReviewsAsync(Guid id, CancellationToken ct = default)
+        => SendAsync(new HttpRequestMessage(HttpMethod.Get, $"/api/v1/scenario-proposals/{id}/section-reviews"), ct);
+    public Task<HttpResponseMessage> ApproveSectionAsync(Guid id, string section, long version, CancellationToken ct = default)
+        => SendAsync(new HttpRequestMessage(HttpMethod.Post, $"/api/v1/scenario-proposals/{id}/sections/{section}/approve") { Content = JsonContent.Create(new { expectedVersion = version }) }, ct);
+    public Task<HttpResponseMessage> UpdateAsync(Guid id, long version, ScenarioBlueprint blueprint, CancellationToken ct = default)
+        => SendAsync(new HttpRequestMessage(HttpMethod.Put, $"/api/v1/scenario-proposals/{id}") { Content = JsonContent.Create(new { expectedVersion = version, blueprint, revisionSource = "ProfessorEdit" }) }, ct);
     public async Task<HttpResponseMessage> ValidateAsync(Guid id, CancellationToken ct = default) => await SendAsync(new HttpRequestMessage(HttpMethod.Post, $"/api/v1/scenario-proposals/{id}/validate"), ct);
     public async Task<HttpResponseMessage> ApproveAsync(Guid id, long version, string key, CancellationToken ct = default) => await SendAsync(new HttpRequestMessage(HttpMethod.Post, $"/api/v1/scenario-proposals/{id}/approve") { Content = JsonContent.Create(new { expectedVersion = version }) }, key, ct);
     public async Task<HttpResponseMessage> RejectAsync(Guid id, long version, string key, CancellationToken ct = default) => await SendAsync(new HttpRequestMessage(HttpMethod.Post, $"/api/v1/scenario-proposals/{id}/reject") { Content = JsonContent.Create(new { expectedVersion = version }) }, key, ct);

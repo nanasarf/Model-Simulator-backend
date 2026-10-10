@@ -28,6 +28,10 @@ using SimulationPlatform.Simulations.Core.Authoring;
 using SimulationPlatform.Simulations.Economics.SupplyDemand;
 using SimulationPlatform.Simulations.Economics.Macroeconomics;
 using SimulationPlatform.Simulations.Economics.Authoring;
+using SimulationPlatform.Application.Ai;
+using SimulationPlatform.Infrastructure.Ai;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
@@ -136,6 +140,8 @@ builder.Services.AddSingleton<IScenarioBlueprintAdapter, ShortRunMacroBlueprintA
 builder.Services.AddSingleton<IScenarioBlueprintAdapter, CompetitiveMarketBlueprintAdapter>();
 builder.Services.AddSingleton<IScenarioBlueprintAdapterRegistry, ScenarioBlueprintAdapterRegistry>();
 builder.Services.AddScoped<ScenarioBlueprintValidator>();
+builder.Services.AddScoped<IScenarioBlueprintValidationPipeline, ScenarioBlueprintValidationPipeline>();
+builder.Services.AddScoped<HostedScenarioAuthoringService>();
 builder.Services.AddSingleton<IScenarioRuleCompiler, ScenarioRuleCompiler>();
 builder.Services.AddScoped<EfRuntimeStore>();
 builder.Services.AddScoped<IRuntimeStore>(sp => sp.GetRequiredService<EfRuntimeStore>());
@@ -161,7 +167,63 @@ builder.Services.AddScoped<IMacroLearningAnalytics, MacroLearningAnalytics>();
 builder.Services.AddScoped<SimulationPlatform.Simulations.Economics.CompetitiveMarket.ICompetitiveMarketAuthoring, SimulationPlatform.Simulations.Economics.CompetitiveMarket.CompetitiveMarketAuthoring>();
 builder.Services.AddScoped<SimulationPlatform.Simulations.Economics.CompetitiveMarket.ICompetitiveMarketGameplay, SimulationPlatform.Simulations.Economics.CompetitiveMarket.CompetitiveMarketGameplay>();
 
+// --- AI scenario authoring orchestration ---
+builder.Services.AddOptions<AiGenerationOptions>().Bind(builder.Configuration.GetSection(AiGenerationOptions.Section))
+    .Validate(o => o.TimeoutSeconds is >= 1 and <= 120 && o.MaxOutputTokens is >= 128 and <= 8192 &&
+        o.MaxRequestsPerUserPerHour is >= 1 and <= 1000 && o.MaxConcurrentRequests is >= 1 and <= 32 &&
+        o.MaxRetries is >= 0 and <= 2 && o.InputCostPerMillionTokensUsd is not < 0 && o.OutputCostPerMillionTokensUsd is not < 0,
+        "AI timeout/token/rate/concurrency/retry/cost settings must remain within supported bounds.").ValidateOnStart();
+builder.Services.Configure<GroqOptions>(builder.Configuration.GetSection(GroqOptions.Section));
+builder.Services.AddHttpClient<GroqScenarioProvider>((sp, client) =>
+{
+    var groq = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<GroqOptions>>().Value;
+    if (!Uri.TryCreate(groq.BaseUrl.TrimEnd('/') + "/", UriKind.Absolute, out var endpoint) || endpoint.Scheme != Uri.UriSchemeHttps)
+        throw new InvalidOperationException("Groq:BaseUrl must be an absolute HTTPS endpoint.");
+    client.BaseAddress = endpoint;
+    client.Timeout = Timeout.InfiniteTimeSpan;
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddTransient<IAiScenarioProvider>(sp => sp.GetRequiredService<GroqScenarioProvider>());
+builder.Services.AddScoped<IAiScenarioProviderRegistry, AiScenarioProviderRegistry>();
+builder.Services.AddSingleton<AiProviderExecutionGate>();
+builder.Services.AddSingleton<IModelRecommendationService, ModelRecommendationService>();
+builder.Services.AddSingleton<IScenarioPlanToBlueprintBuilder, ScenarioPlanToBlueprintBuilder>();
+builder.Services.AddSingleton<IScenarioSemanticValidator, ScenarioSemanticValidator>();
+builder.Services.AddRateLimiter(options =>
+{
+    options.OnRejected = async (context, _) =>
+    {
+        await Results.Problem(
+            statusCode: StatusCodes.Status429TooManyRequests,
+            title: "ai.rate_limited",
+            detail: "Too many AI authoring requests were sent. Wait briefly and try again.")
+            .ExecuteAsync(context.HttpContext);
+    };
+    options.AddPolicy("ai-scenario-generation", httpContext =>
+    {
+        var subject = httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? httpContext.User.FindFirstValue("sub") ?? "anonymous";
+        return RateLimitPartition.GetSlidingWindowLimiter(subject, _ => new SlidingWindowRateLimiterOptions
+        {
+            PermitLimit = Math.Clamp(httpContext.RequestServices.GetRequiredService<Microsoft.Extensions.Options.IOptions<AiGenerationOptions>>().Value.MaxRequestsPerUserPerHour, 1, 1000),
+            Window = TimeSpan.FromHours(1),
+            SegmentsPerWindow = 4,
+            QueueLimit = 0,
+            QueueProcessingOrder = QueueProcessingOrder.OldestFirst
+        });
+    });
+});
+
 var app = builder.Build();
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/api/v1/ai") || context.Request.Path.Value?.EndsWith("/ai-revisions", StringComparison.Ordinal) == true)
+    {
+        if (context.Request.ContentLength > 65536)
+        { await Results.Problem(statusCode: 413, title: "ai.request_too_large", detail: "AI authoring requests are limited to 64 KiB.").ExecuteAsync(context); return; }
+        var feature = context.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>();
+        if (feature is { IsReadOnly: false }) feature.MaxRequestBodySize = 65536;
+    }
+    await next(context);
+});
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -174,6 +236,7 @@ if (app.Environment.IsDevelopment())
 }
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
 {
     var error = context.Features.Get<IExceptionHandlerFeature>()?.Error;
@@ -181,6 +244,10 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
     {
         DomainException domain when domain.Code.EndsWith(".not_found", StringComparison.Ordinal) =>
             (StatusCodes.Status404NotFound, domain.Code, domain.Message),
+        DomainException domain when domain.Code.EndsWith(".version_conflict", StringComparison.Ordinal) =>
+            (StatusCodes.Status409Conflict, domain.Code, domain.Message),
+        DomainException domain when domain.Code == "ai.request_invalid" =>
+            (StatusCodes.Status400BadRequest, domain.Code, domain.Message),
         DomainException domain when domain.Code is "idempotency.conflict" or "round.already_executed" or
             "session.status_conflict" or "session.frozen" or "role.capacity_reached" =>
             (StatusCodes.Status409Conflict, domain.Code, domain.Message),
@@ -189,12 +256,19 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
             (StatusCodes.Status409Conflict, "persistence.duplicate", "The operation conflicts with an existing resource."),
         UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "authentication.required", "Authentication is required."),
         SecurityTokenException => (StatusCodes.Status401Unauthorized, "authentication.invalid_token", "The supplied token is invalid."),
+        AiProviderException ai when ai.Kind == AiProviderErrorKind.QuotaExceeded => (StatusCodes.Status429TooManyRequests, "ai.quota_exceeded", "The AI provider's request quota was exceeded. Try again later."),
+        AiProviderException ai when ai.Kind == AiProviderErrorKind.Timeout => (StatusCodes.Status504GatewayTimeout, "ai.generation_timeout", "The AI generation request timed out."),
+        AiProviderException ai when ai.Kind == AiProviderErrorKind.Unavailable => (StatusCodes.Status502BadGateway, "ai.provider_unavailable", "The AI provider is currently unavailable."),
+        AiProviderException ai when ai.Kind == AiProviderErrorKind.InvalidOutput => (StatusCodes.Status422UnprocessableEntity, "ai.invalid_output", "The AI provider returned output that failed validation."),
+        AiProviderException ai when ai.Kind == AiProviderErrorKind.UnsupportedModel => (StatusCodes.Status422UnprocessableEntity, "ai.unsupported_model", "The requested simulation model/version is not supported for AI generation."),
+        AiProviderException ai when ai.Kind == AiProviderErrorKind.Unconfigured => (StatusCodes.Status503ServiceUnavailable, "ai.unconfigured", "AI scenario generation is not configured on this deployment."),
         DomainException domain => (StatusCodes.Status422UnprocessableEntity, domain.Code, domain.Message),
         _ => (StatusCodes.Status500InternalServerError, "server.error", "An unexpected error occurred.")
     };
     context.Response.StatusCode = status;
     await Results.Problem(statusCode: status, title: code, detail: detail,
-        extensions: new Dictionary<string, object?> { ["traceId"] = context.TraceIdentifier }).ExecuteAsync(context);
+        extensions: new Dictionary<string, object?> { ["traceId"] = context.TraceIdentifier,
+            ["validationIssues"] = error is AiProviderException invalid ? invalid.Diagnostics : null }).ExecuteAsync(context);
 }));
 
 app.MapHealthChecks("/health");
@@ -263,6 +337,7 @@ app.MapCompetitiveMarket();
 app.MapScenarioDiscovery();
 app.MapAuthoring();
 app.MapScenarioProposals();
+app.MapAiScenarios();
 app.Run();
 
 public sealed record SubmitActionRequest(Guid TeamId, Guid RoleAssignmentId, string ActionCode, JsonElement Payload);

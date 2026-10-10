@@ -1,6 +1,10 @@
 # AI-MVP-1 verification
 
-The unit and integration projects use the repository's normal `dotnet test` commands. The integration suite requires a disposable PostgreSQL instance; when Testcontainers is added, it must fail clearly if Docker is unavailable rather than silently skipping.
+## Runtime configuration and proposal review
+
+AI provider configuration is server-only. For Groq, configure `AiGeneration__Provider=groq`, `AiGeneration__Model=<strict-output-model>`, and `Groq__ApiKey` in the backend's secret store or protected runtime environment. Never use a frontend `VITE_*` variable for provider credentials. See [hosted-ai-authoring.md](hosted-ai-authoring.md) for routes/contracts and benchmark status. Section approvals are revision records returned by `/api/v1/scenario-proposals/{id}/section-reviews`; changed sections lose approval, approved dependents become Stale, and unaffected approvals survive. Proposal conversion continues to run backend validation.
+
+The unit and integration projects use the repository's normal `dotnet test` commands. Local acceptance fixtures create temporary PostgreSQL databases and clean them afterward. The separate Testcontainers fixture requires Docker and fails clearly when unavailable.
 
 Before building, stop the API/debugger and any `dotnet watch` process that owns files under `src/SimulationPlatform.Api/bin`. Verify no process is holding those assemblies, then run:
 
@@ -10,7 +14,7 @@ dotnet test tests\Tests.Unit\Tests.Unit.csproj --no-restore
 dotnet test tests\Tests.Integration\Tests.Integration.csproj --no-restore
 ```
 
-When investigating a test-runner hang, use `--no-build --list-tests` first. In this environment discovery completes successfully, while build-enabled commands can stall during MSBuild/artifact handling. The currently available integration project contains the existing HTTP/PostgreSQL-oriented tests; it does not yet provision a disposable PostgreSQL container, so AI-MVP-1 database acceptance tests remain environment-dependent until Testcontainers is introduced.
+When investigating a test-runner hang, use `--no-build --list-tests` first. When running API processes hold normal outputs open, use `--artifacts-path .artifacts/hosted-ai` for an isolated build/test directory. The project includes both local PostgreSQL fixtures and a separate disposable Testcontainers fixture.
 
 The idempotency acceptance suite must cover exact replay, same-key conflicts, actor isolation, concurrent approval/rejection races, rollback checkpoints, and Macro/CompetitiveMarket publish paths. Test counts must be reported from the actual run.
 

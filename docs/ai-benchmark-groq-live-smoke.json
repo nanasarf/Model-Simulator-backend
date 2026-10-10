@@ -1,0 +1,255 @@
+{
+  "timestampUtc": "2026-10-10T03:52:37.014818+00:00",
+  "kind": "Live HTTP smoke verification; one generation per prompt, not comparative benchmark",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "liveAttempted": true,
+  "validScenarioPlanPercent": 100,
+  "blueprintBuilderSuccessPercent": 100,
+  "backendValidationPassPercent": 100,
+  "unsupportedCodeCount": 0,
+  "structuredOutputFailures": 0,
+  "samples": [
+    {
+      "prompt": "A",
+      "run": 1,
+      "httpStatus": 200,
+      "validPlan": true,
+      "unsupportedRoleCodes": 0,
+      "unsupportedActionCodes": 0,
+      "unsupportedShockCodes": 0,
+      "unsupportedVariables": 0,
+      "unsupportedAssessmentDimensions": 0,
+      "builderSucceeded": true,
+      "validationPassed": true,
+      "recommendation": {
+        "modelIdentifier": "Economics.CompetitiveMarket",
+        "modelVersion": "1.0.0",
+        "confidence": 2,
+        "rationale": "Prompt contains market-structure signals (2 matched keyword(s))."
+      },
+      "economicMechanism": "DemandIncrease",
+      "structuralValidation": {
+        "isValid": true,
+        "blockers": [],
+        "warnings": [],
+        "normalizedBlueprint": null
+      },
+      "semanticValidation": {
+        "blockers": [],
+        "warnings": []
+      },
+      "wallLatencyMs": 1487,
+      "metadata": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "usedStructuredOutput": true,
+        "promptTokens": 750,
+        "completionTokens": 762,
+        "estimatedCostUsd": null,
+        "elapsed": "00:00:01.3800958"
+      }
+    },
+    {
+      "prompt": "B",
+      "run": 1,
+      "httpStatus": 200,
+      "validPlan": true,
+      "unsupportedRoleCodes": 0,
+      "unsupportedActionCodes": 0,
+      "unsupportedShockCodes": 0,
+      "unsupportedVariables": 0,
+      "unsupportedAssessmentDimensions": 0,
+      "builderSucceeded": true,
+      "validationPassed": true,
+      "recommendation": {
+        "modelIdentifier": "Economics.CompetitiveMarket",
+        "modelVersion": "1.0.0",
+        "confidence": 2,
+        "rationale": "Prompt contains market-structure signals (2 matched keyword(s))."
+      },
+      "economicMechanism": "SupplyDecrease",
+      "structuralValidation": {
+        "isValid": true,
+        "blockers": [],
+        "warnings": [],
+        "normalizedBlueprint": null
+      },
+      "semanticValidation": {
+        "blockers": [],
+        "warnings": []
+      },
+      "wallLatencyMs": 1258,
+      "metadata": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "usedStructuredOutput": true,
+        "promptTokens": 748,
+        "completionTokens": 806,
+        "estimatedCostUsd": null,
+        "elapsed": "00:00:01.2475791"
+      }
+    },
+    {
+      "prompt": "C",
+      "run": 1,
+      "httpStatus": 200,
+      "validPlan": true,
+      "unsupportedRoleCodes": 0,
+      "unsupportedActionCodes": 0,
+      "unsupportedShockCodes": 0,
+      "unsupportedVariables": 0,
+      "unsupportedAssessmentDimensions": 0,
+      "builderSucceeded": true,
+      "validationPassed": true,
+      "recommendation": {
+        "modelIdentifier": "Economics.ShortRunMacro",
+        "modelVersion": "1.0.0",
+        "confidence": 2,
+        "rationale": "Prompt contains macroeconomic signals (2 matched keyword(s))."
+      },
+      "economicMechanism": "NegativeSupplyShock",
+      "structuralValidation": {
+        "isValid": true,
+        "blockers": [],
+        "warnings": [],
+        "normalizedBlueprint": null
+      },
+      "semanticValidation": {
+        "blockers": [],
+        "warnings": []
+      },
+      "wallLatencyMs": 1359,
+      "metadata": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "usedStructuredOutput": true,
+        "promptTokens": 782,
+        "completionTokens": 882,
+        "estimatedCostUsd": null,
+        "elapsed": "00:00:01.3224989"
+      }
+    }
+  ],
+  "sectionRevisions": [
+    {
+      "section": "Rules",
+      "httpStatus": 200,
+      "changedBlueprintFields": [],
+      "sectionIsolation": true,
+      "objectiveIdentifiersPreserved": true,
+      "dependentSectionsAffected": [
+        "shocks",
+        "assessment"
+      ],
+      "validation": {
+        "isValid": true,
+        "blockers": [],
+        "warnings": [],
+        "normalizedBlueprint": null
+      },
+      "semanticValidation": {
+        "blockers": [],
+        "warnings": []
+      },
+      "metadata": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "usedStructuredOutput": true,
+        "promptTokens": 1142,
+        "completionTokens": 606,
+        "estimatedCostUsd": null,
+        "elapsed": "00:00:00.8556368"
+      }
+    },
+    {
+      "section": "LearningObjectives",
+      "httpStatus": 200,
+      "changedBlueprintFields": [
+        "learningObjectives"
+      ],
+      "sectionIsolation": true,
+      "objectiveIdentifiersPreserved": true,
+      "dependentSectionsAffected": [
+        "rules",
+        "shocks",
+        "assessment"
+      ],
+      "validation": {
+        "isValid": true,
+        "blockers": [],
+        "warnings": [],
+        "normalizedBlueprint": null
+      },
+      "semanticValidation": {
+        "blockers": [],
+        "warnings": [
+          {
+            "code": "semantic.assessment_alignment_review",
+            "message": "Review rubric alignment with this learning objective.",
+            "path": "learningObjectives/OBJ_1",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.assessment_alignment_review",
+            "message": "Review rubric alignment with this learning objective.",
+            "path": "learningObjectives/OBJ_2",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.assessment_alignment_review",
+            "message": "Review rubric alignment with this learning objective.",
+            "path": "learningObjectives/OBJ_3",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.assessment_alignment_review",
+            "message": "Review rubric alignment with this learning objective.",
+            "path": "learningObjectives/OBJ_4",
+            "severity": "Warning"
+          },
+          {
+            "code": "semantic.assessment_alignment_review",
+            "message": "Review rubric alignment with this learning objective.",
+            "path": "learningObjectives/OBJ_5",
+            "severity": "Warning"
+          }
+        ]
+      },
+      "metadata": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-20b",
+        "usedStructuredOutput": true,
+        "promptTokens": 849,
+        "completionTokens": 957,
+        "estimatedCostUsd": null,
+        "elapsed": "00:00:01.2661439"
+      }
+    }
+  ],
+  "proposalPreviewPersistedAutomatically": false,
+  "proposalCreateHttpStatus": 201,
+  "persistedValidationHttpStatus": 200,
+  "approval": {
+    "proposalId": "054d7774-a065-4fac-83a2-1d5d9c75bce0",
+    "status": "ConvertedToScenario",
+    "scenarioDraftId": "5748d523-3b3f-4941-9854-724e5f93ba8a",
+    "modelIdentifier": "Economics.CompetitiveMarket",
+    "modelVersion": "1.0.0"
+  },
+  "draftReadHttpStatus": 200,
+  "normalDraftValidation": {
+    "canPublish": true,
+    "blockers": [],
+    "warnings": []
+  },
+  "published": false,
+  "limitations": [
+    "Rules preview returned semantically identical rules; requested introductory improvement was not realized.",
+    "LearningObjectives preview returned five assessment-alignment warnings; professor review is required.",
+    "Prompt B wrongly described deadweight loss from a competitive supply-cost shift; higher real costs alone do not establish an inefficient equilibrium. Professor should correct this prose.",
+    "Prompt C included irrelevant normal-good terminology in instructor explanation.",
+    "Token usage is measured; cost is unknown because deployment price rates were not configured.",
+    "No Gemini comparison and no repeated samples; Groq is live verified, not declared optimal."
+  ]
+}
