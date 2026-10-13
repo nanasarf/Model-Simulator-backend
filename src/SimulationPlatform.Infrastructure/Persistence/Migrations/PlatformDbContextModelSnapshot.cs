@@ -552,7 +552,8 @@ namespace SimulationPlatform.Infrastructure.Persistence.Migrations
                     b.HasIndex("TeamId");
 
                     b.HasIndex("SessionId", "TeamId", "UserId", "RoleCode")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"RevokedAt\" IS NULL");
 
                     b.ToTable("role_assignments", "runtime");
                 });

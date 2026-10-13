@@ -95,7 +95,11 @@ builder.Services.AddAuthentication().AddJwtBearer(options =>
             var user = await users.FindByIdAsync(userId.ToString());
             if (user is null || !user.IsActive || !CryptographicOperations.FixedTimeEquals(
                 Encoding.UTF8.GetBytes(stamp ?? ""), Encoding.UTF8.GetBytes(user.SecurityStamp ?? "")))
-                context.Fail("Account security state changed.");
+                { context.Fail("Account security state changed."); return; }
+            // Platform grants are authoritative Identity roles, never simulation assignments.
+            var identity = (ClaimsIdentity)context.Principal!.Identity!;
+            foreach (var claim in identity.FindAll(ClaimTypes.Role).ToArray()) identity.RemoveClaim(claim);
+            foreach (var platformRole in await users.GetRolesAsync(user)) identity.AddClaim(new Claim(ClaimTypes.Role, platformRole));
         },
         OnAuthenticationFailed = context =>
         {
@@ -237,11 +241,22 @@ if (app.Environment.IsDevelopment())
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
+static bool HasPostgresState(Exception? error, string state)
+{
+    for (var current = error; current is not null; current = current.InnerException)
+        if (current is Npgsql.PostgresException postgres && postgres.SqlState == state) return true;
+    return false;
+}
 app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
 {
     var error = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+    if (error is not null)
+        context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("ApiExceptionHandler")
+            .LogError(error, "Unhandled API request failure. TraceId={TraceId} Path={Path}", context.TraceIdentifier, context.Request.Path);
     var (status, code, detail) = error switch
     {
+        DomainException domain when domain.Code == "authorization.forbidden" =>
+            (StatusCodes.Status403Forbidden, domain.Code, domain.Message),
         DomainException domain when domain.Code.EndsWith(".not_found", StringComparison.Ordinal) =>
             (StatusCodes.Status404NotFound, domain.Code, domain.Message),
         DomainException domain when domain.Code.EndsWith(".version_conflict", StringComparison.Ordinal) =>
@@ -252,6 +267,12 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
             "session.status_conflict" or "session.frozen" or "role.capacity_reached" =>
             (StatusCodes.Status409Conflict, domain.Code, domain.Message),
         DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "concurrency.conflict", "The resource changed; reload and retry."),
+        DbUpdateException dbUpdate when dbUpdate.InnerException is Npgsql.PostgresException { SqlState: "40001" } =>
+            (StatusCodes.Status409Conflict, "concurrency.conflict", "The resource changed concurrently; reload and retry."),
+        Npgsql.PostgresException { SqlState: "40001" } =>
+            (StatusCodes.Status409Conflict, "concurrency.conflict", "The resource changed concurrently; reload and retry."),
+        Exception exception when HasPostgresState(exception, "40001") =>
+            (StatusCodes.Status409Conflict, "concurrency.conflict", "The resource changed concurrently; reload and retry."),
         DbUpdateException dbUpdate when dbUpdate.InnerException is Npgsql.PostgresException { SqlState: "23505" } =>
             (StatusCodes.Status409Conflict, "persistence.duplicate", "The operation conflicts with an existing resource."),
         UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "authentication.required", "Authentication is required."),
@@ -305,12 +326,25 @@ app.MapPost("/api/v1/auth/logout", async (RefreshRequest request, ITokenService 
     await tokens.RevokeAsync(request.RefreshToken, "logout", ct);
     return Results.NoContent();
 });
+app.MapGet("/api/v1/auth/me", async (ClaimsPrincipal principal, UserManager<ApplicationUser> users) =>
+{
+    var subject = principal.FindFirstValue(ClaimTypes.NameIdentifier) ?? principal.FindFirstValue("sub");
+    var user = subject is null ? null : await users.FindByIdAsync(subject);
+    if (user is null || !user.IsActive) return Results.Unauthorized();
+    var platformRoles = (await users.GetRolesAsync(user)).Where(x => x is PlatformRoles.Student or PlatformRoles.Instructor or PlatformRoles.Administrator).Order().ToArray();
+    return Results.Ok(new CurrentPlatformSession(user.Id, user.Email, platformRoles));
+}).RequireAuthorization();
 app.MapGet("/api/v1/models", (IEnumerable<ISimulationModel> models) => models.Select(x => x.Descriptor));
 app.MapPost("/api/v1/sessions/{sessionId:guid}/actions", async (Guid sessionId, SubmitActionRequest request,
-    ClaimsPrincipal principal, HttpRequest httpRequest, SubmitActionHandler handler, CancellationToken cancellationToken) =>
+    ClaimsPrincipal principal, HttpRequest httpRequest, PlatformDbContext db, SubmitActionHandler handler, CancellationToken cancellationToken) =>
 {
     var subject = principal.FindFirstValue(ClaimTypes.NameIdentifier) ?? principal.FindFirstValue("sub");
     if (!Guid.TryParse(subject, out var userId)) return Results.Unauthorized();
+    if (request.ActionCode == MacroActions.TriggerShock) throw new DomainException("authorization.forbidden", "Instructor shocks cannot be submitted as Student decisions.");
+    var participant = await db.Participants.AsNoTracking().SingleOrDefaultAsync(x => x.SessionId == sessionId && x.UserId == userId, cancellationToken);
+    if (participant is null || participant.TeamId != request.TeamId) return Results.NotFound();
+    if (!await db.Sessions.AnyAsync(x => x.Id == sessionId && x.Status == "Running", cancellationToken))
+        throw new DomainException("session.not_running", "Decisions can only be submitted while the session is running.");
     var result = await handler.HandleAsync(new(sessionId, request.TeamId, userId, request.RoleAssignmentId,
         request.ActionCode, request.Payload, httpRequest.Headers["Idempotency-Key"].ToString()), cancellationToken);
     return Results.Accepted($"/api/v1/sessions/{sessionId}/actions/{result.Id}", result);
@@ -353,17 +387,16 @@ public sealed class SessionHub(PlatformDbContext db) : Microsoft.AspNetCore.Sign
     {
         var subject = Context.User?.FindFirstValue(ClaimTypes.NameIdentifier) ?? Context.User?.FindFirstValue("sub");
         if (!Guid.TryParse(subject, out var userId)) throw new HubException("authentication.required");
-        var participant = await db.Participants.AsNoTracking().SingleOrDefaultAsync(x => x.SessionId == sessionId && x.UserId == userId);
-        var owns = participant is null && await db.Sessions.Where(x => x.Id == sessionId)
+        var student = Context.User!.IsInRole(PlatformRoles.Student);
+        var instructor = Context.User.IsInRole(PlatformRoles.Instructor) || Context.User.IsInRole(PlatformRoles.Administrator);
+        var participant = student ? await db.Participants.AsNoTracking().SingleOrDefaultAsync(x => x.SessionId == sessionId && x.UserId == userId) : null;
+        var owns = instructor && await db.Sessions.Where(x => x.Id == sessionId)
             .Join(db.Classrooms, x => x.ClassroomId, x => x.Id, (_, room) => room)
-            .Join(db.Courses, x => x.CourseId, x => x.Id, (_, course) => course.OwnerUserId)
-            .AnyAsync(x => x == userId);
+            .Join(db.Courses, x => x.CourseId, x => x.Id, (_, course) => course.OwnerUserId).AnyAsync(x => x == userId);
         if (participant is null && !owns) throw new HubException("session.not_found");
         await Groups.AddToGroupAsync(Context.ConnectionId, $"session:{sessionId}");
-        if (participant?.TeamId is Guid teamId)
-            await Groups.AddToGroupAsync(Context.ConnectionId, $"session:{sessionId}:team:{teamId}");
+        // Private projection data is recovered over authorized HTTP, not broadcast.
     }
-
     public Task LeaveSession(Guid sessionId) => Groups.RemoveFromGroupAsync(Context.ConnectionId, $"session:{sessionId}");
 }
 public sealed class SignalRIntegrationEventPublisher(Microsoft.AspNetCore.SignalR.IHubContext<SessionHub> hub)
@@ -376,9 +409,11 @@ public sealed class SignalRIntegrationEventPublisher(Microsoft.AspNetCore.Signal
         var hasId = root.TryGetProperty("sessionId", out var id) || root.TryGetProperty("SessionId", out id);
         var sessionId = hasId && id.ValueKind == JsonValueKind.String && id.TryGetGuid(out var parsed) ? parsed : Guid.Empty;
         if (sessionId == Guid.Empty) return;
-        await hub.Clients.Group($"session:{sessionId}").SendAsync(type, new { messageId, payload = document.RootElement.Clone() }, ct);
+        // A generic invalidation avoids exposing private event types or original payloads.
+        await hub.Clients.Group($"session:{sessionId}").SendAsync("SessionStateChanged", new { messageId, payload = new { sessionId } }, ct);
     }
 }
+public sealed record CurrentPlatformSession(Guid Id, string? Email, IReadOnlyList<string> PlatformRoles);
 public partial class Program;
 public static class AuditFactory
 {

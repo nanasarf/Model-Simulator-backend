@@ -189,6 +189,8 @@ public sealed class ClassroomScope : IAsyncDisposable
         var definition = await Workflow.CreateDefinitionAsync(instructor, "Supply and demand", default);
         var scenario = await Workflow.PublishScenarioAsync(instructor, definition, "Market round", Manifest(), default);
         var session = await Workflow.CreateSessionAsync(instructor, classroom, scenario, 12345, default);
+        Platform.Participants.Add(new ParticipantRow { Id = Guid.NewGuid(), SessionId = session, UserId = student, JoinedAt = Clock.UtcNow });
+        await Platform.SaveChangesAsync();
         var team = await Workflow.CreateTeamAsync(instructor, session, "Blue", default);
         await Workflow.AddTeamMemberAsync(instructor, session, team, student, default);
         var assignment = await Workflow.AssignRoleAsync(instructor, session, team, student, "PRODUCER", default);
@@ -209,6 +211,8 @@ public sealed class ClassroomScope : IAsyncDisposable
         var definition = await Workflow.CreateDefinitionAsync(instructor, "Short-run country", default);
         var scenario = await Workflow.PublishScenarioAsync(instructor, definition, "Two-quarter stabilization", MacroManifest(), default);
         var session = await Workflow.CreateSessionAsync(instructor, classroom, scenario, 4242, default);
+        foreach (var student in students) Platform.Participants.Add(new ParticipantRow { Id = Guid.NewGuid(), SessionId = session, UserId = student, JoinedAt = Clock.UtcNow });
+        await Platform.SaveChangesAsync();
         var team = await Workflow.CreateTeamAsync(instructor, session, "Novara", default);
         var roles = new[] { "GOVERNMENT", "CENTRAL_BANK", "BUSINESS", "HOUSEHOLD_LABOR" };
         var assignments = new List<Guid>();
@@ -232,6 +236,8 @@ public sealed class ClassroomScope : IAsyncDisposable
         var definition = await Workflow.CreateDefinitionAsync(instructor, "Market", default);
         var scenario = await Workflow.PublishScenarioAsync(instructor, definition, "Market", Manifest(), default);
         var session = await Workflow.CreateSessionAsync(instructor, classroom, scenario, 7, default);
+        foreach (var student in students) Platform.Participants.Add(new ParticipantRow { Id = Guid.NewGuid(), SessionId = session, UserId = student, JoinedAt = Clock.UtcNow });
+        await Platform.SaveChangesAsync();
         var teams = new[] { await Workflow.CreateTeamAsync(instructor, session, "A", default),
             await Workflow.CreateTeamAsync(instructor, session, "B", default) };
         var assignments = new Guid[2];
