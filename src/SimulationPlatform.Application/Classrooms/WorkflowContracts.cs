@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using SimulationPlatform.Simulations.Core.World;
 
 namespace SimulationPlatform.Application.Classrooms;
 
@@ -10,7 +12,8 @@ public sealed record ScenarioManifest(string ModelIdentifier, string ModelVersio
     JsonElement ModelConfiguration, List<string> Phases,
     Dictionary<string, HashSet<string>> AllowedTransitions,
     List<RoleManifest> Roles, List<ActionManifest> Actions, List<RuleManifest> Rules,
-    HashSet<string>? ReadinessRequiredPhases = null, int? MaximumRounds = null, JsonElement? Presentation = null);
+    HashSet<string>? ReadinessRequiredPhases = null, int? MaximumRounds = null, JsonElement? Presentation = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WorldBinding? World = null);
 
 public sealed record RecoveryRoleAssignment(Guid AssignmentId, Guid TeamId, string RoleCode, IReadOnlySet<string> Capabilities);
 public sealed record RecoveryActionDefinition(string Code, string RequiredCapability, IReadOnlySet<string> AvailablePhases, JsonElement? Constraints);
@@ -31,8 +34,32 @@ public sealed record SessionInspection(Guid SessionId, string Status, string Pha
     IReadOnlyList<SubmissionInspection> Submissions, IReadOnlyList<SnapshotInspection> Snapshots,
     IReadOnlyList<HistoryItem> Events);
 
+// Classroom membership is the only admission boundary. Lobby operations take an opaque member id so that
+// guest/temporary identities can replace permanent accounts later without touching this domain logic.
+public sealed record LobbyRoleSlot(string Code, string Name, int Maximum, int Taken, int Available);
+public sealed record LobbyTeamMember(Guid MemberId, string DisplayName, string? RoleCode);
+public sealed record LobbyTeam(Guid TeamId, string Name, int Capacity, int MemberCount, bool IsFull, bool IsMine,
+    IReadOnlyList<LobbyTeamMember> Members, IReadOnlyList<LobbyRoleSlot> Roles);
+public sealed record LobbyParticipation(Guid ParticipantId, Guid? TeamId, string? RoleCode, bool IsReady);
+public sealed record LobbyRoleTemplateEntry(string Code, string Name, int Minimum, int Maximum);
+public sealed record SessionLobbyView(Guid SessionId, string Status, string Phase, bool IsOpen, bool IsReadOnly, long Version,
+    Guid ClassroomId, string ClassroomName, string ScenarioTitle, string ModelIdentifier, string ModelVersion,
+    bool CanJoin, bool CanChangeSelection, string ParticipationStatus, LobbyParticipation? Participation,
+    IReadOnlyList<LobbyRoleTemplateEntry> RoleTemplate, IReadOnlyList<LobbyTeam> Teams);
+public sealed record ClassroomSessionItem(Guid SessionId, Guid ClassroomId, string ClassroomName, string ScenarioTitle,
+    string ModelIdentifier, string ModelVersion, string Status, string Phase, int CurrentRound, bool IsOpen, bool IsReadOnly,
+    bool ResultsReleased, bool CanJoin, string ParticipationStatus, Guid? TeamId, string? TeamName, string? RoleCode,
+    bool IsReady, DateTimeOffset CreatedAt);
+
 public interface IClassroomWorkflow
 {
+    ValueTask DeleteClassroomAsync(Guid instructorId, Guid classroomId, string traceId, CancellationToken ct);
+    ValueTask SetSessionOpenAsync(Guid instructorId, Guid sessionId, bool open, CancellationToken ct);
+    ValueTask<IReadOnlyList<ClassroomSessionItem>> ListClassroomSessionsForMemberAsync(Guid memberId, Guid classroomId, CancellationToken ct);
+    ValueTask<SessionLobbyView> GetLobbyAsync(Guid memberId, Guid sessionId, CancellationToken ct);
+    ValueTask<SessionLobbyView> JoinSessionAsync(Guid memberId, Guid sessionId, CancellationToken ct);
+    ValueTask<SessionLobbyView> SelectTeamAsync(Guid memberId, Guid sessionId, Guid teamId, CancellationToken ct);
+    ValueTask<SessionLobbyView> SelectRoleAsync(Guid memberId, Guid sessionId, string roleCode, CancellationToken ct);
     ValueTask<Guid> CreateCourseAsync(Guid instructorId, string code, string name, CancellationToken ct);
     ValueTask<Guid> CreateClassroomAsync(Guid instructorId, Guid courseId, string name, CancellationToken ct);
     ValueTask EnrollAsync(Guid instructorId, Guid classroomId, Guid studentId, CancellationToken ct);
@@ -40,6 +67,8 @@ public interface IClassroomWorkflow
     ValueTask<Guid> PublishScenarioAsync(Guid instructorId, Guid definitionId, string name, ScenarioManifest manifest, CancellationToken ct);
     ValueTask<Guid> PublishScenarioDraftAsync(Guid instructorId, Guid draftId, string name, ScenarioManifest manifest, long expectedDraftVersion, CancellationToken ct);
     ValueTask<Guid> CreateSessionAsync(Guid instructorId, Guid classroomId, Guid scenarioVersionId, int seed, CancellationToken ct);
+    ValueTask LeaveSessionAsync(Guid studentId, Guid sessionId, CancellationToken ct);
+    ValueTask RemoveParticipantAsync(Guid instructorId, Guid sessionId, Guid participantId, string? reason, string traceId, CancellationToken ct);
     ValueTask<Guid> CreateTeamAsync(Guid instructorId, Guid sessionId, string name, CancellationToken ct);
     ValueTask AddTeamMemberAsync(Guid instructorId, Guid sessionId, Guid teamId, Guid studentId, CancellationToken ct);
     ValueTask<Guid> AssignRoleAsync(Guid instructorId, Guid sessionId, Guid teamId, Guid studentId, string roleCode, CancellationToken ct);

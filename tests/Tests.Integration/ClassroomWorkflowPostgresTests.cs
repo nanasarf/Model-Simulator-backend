@@ -251,7 +251,7 @@ public sealed class ClassroomScope : IAsyncDisposable
         return (instructor, session, teams, students, assignments);
     }
 
-    private async Task<Guid> AddUser(string roleName)
+    public async Task<Guid> AddUser(string roleName)
     {
         var role = await Identity.Roles.SingleOrDefaultAsync(x => x.Name == roleName);
         if (role is null) { role = new ApplicationRole { Id = Guid.NewGuid(), Name = roleName, NormalizedName = roleName.ToUpperInvariant() }; Identity.Roles.Add(role); }

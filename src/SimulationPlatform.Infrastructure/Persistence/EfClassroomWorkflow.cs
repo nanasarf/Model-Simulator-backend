@@ -12,7 +12,7 @@ using Npgsql;
 
 namespace SimulationPlatform.Infrastructure.Persistence;
 
-public sealed class EfClassroomWorkflow(PlatformDbContext db, IdentityDataContext identity,
+public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDataContext identity,
     ISimulationModelRegistry models, IClock clock) : IClassroomWorkflow
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
@@ -139,6 +139,46 @@ public sealed class EfClassroomWorkflow(PlatformDbContext db, IdentityDataContex
         Audit(actor, "Session.Created", "Session", session.Id); await db.SaveChangesAsync(ct); return session.Id;
     }, ct);
 
+    public ValueTask LeaveSessionAsync(Guid studentId, Guid sessionId, CancellationToken ct) => Tx(async () =>
+    {
+        var participant = await db.Participants.Where(x => x.SessionId == sessionId && x.UserId == studentId)
+            .OrderByDescending(x => x.Status == ParticipationStatuses.Active).ThenByDescending(x => x.JoinedAt)
+            .FirstOrDefaultAsync(ct)
+            ?? throw Error("participant.not_found", "Session participation was not found.");
+        if (participant.Status != ParticipationStatuses.Active) return true;
+        var session = await db.Sessions.SingleOrDefaultAsync(x => x.Id == sessionId, ct)
+            ?? throw Error("session.not_found", "Session was not found.");
+        EnsureParticipantDepartureAllowed(session);
+        EndParticipation(session, participant, ParticipationStatuses.Left, studentId, null);
+        Event(sessionId, session.RoundNumber, studentId, "SessionParticipantLeft", new { participantId = participant.Id, userId = studentId });
+        Message("SessionParticipantLeft", sessionId, new { sessionId, participantId = participant.Id, userId = studentId });
+        db.AuditRecords.Add(new AuditRow { Id = Guid.NewGuid(), ActorUserId = studentId,
+            Action = "SessionParticipant.Left", ResourceType = "SessionParticipant", ResourceId = participant.Id.ToString(),
+            TraceId = "participant-lifecycle", MetadataJson = "{}", OccurredAt = clock.UtcNow });
+        await db.SaveChangesAsync(ct);
+        return true;
+    }, ct).AsVoid();
+
+    public ValueTask RemoveParticipantAsync(Guid instructorId, Guid sessionId, Guid participantId, string? reason, string traceId, CancellationToken ct) => Tx(async () =>
+    {
+        var session = await OwnedSession(instructorId, sessionId, ct);
+        EnsureParticipantDepartureAllowed(session);
+        var participant = await db.Participants.SingleOrDefaultAsync(x => x.Id == participantId && x.SessionId == sessionId, ct)
+            ?? throw Error("participant.not_found", "Session participant was not found.");
+        if (participant.Status != ParticipationStatuses.Active) return true;
+        var normalizedReason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
+        if (normalizedReason?.Length > 2000) throw Error("participant.removal_reason_too_long", "Removal reason cannot exceed 2000 characters.");
+        EndParticipation(session, participant, ParticipationStatuses.Removed, instructorId, normalizedReason);
+        Event(sessionId, session.RoundNumber, instructorId, "SessionParticipantRemoved", new { participantId, userId = participant.UserId });
+        Message("SessionParticipantRemoved", sessionId, new { sessionId, participantId, userId = participant.UserId });
+        db.AuditRecords.Add(new AuditRow { Id = Guid.NewGuid(), ActorUserId = instructorId,
+            Action = "SessionParticipant.Removed", ResourceType = "SessionParticipant", ResourceId = participant.Id.ToString(),
+            TraceId = string.IsNullOrWhiteSpace(traceId) ? "participant-lifecycle" : traceId,
+            MetadataJson = JsonSerializer.Serialize(new { reason = normalizedReason }, JsonOptions), OccurredAt = clock.UtcNow });
+        await db.SaveChangesAsync(ct);
+        return true;
+    }, ct).AsVoid();
+
     public async ValueTask<Guid> CreateTeamAsync(Guid actor, Guid sessionId, string name, CancellationToken ct)
     {
         Required(name, nameof(name));
@@ -170,10 +210,11 @@ public sealed class EfClassroomWorkflow(PlatformDbContext db, IdentityDataContex
     {
         var session = await OwnedSession(actor, sessionId, ct); EnsureDraft(session);
         if (!await db.Teams.AnyAsync(x => x.Id == teamId && x.SessionId == sessionId, ct)) throw Error("team.not_found", "Team was not found.");
-        var participant = await db.Participants.SingleOrDefaultAsync(x => x.SessionId == sessionId && x.UserId == studentId, ct);
-        if (participant is null) throw Error("participant.not_admitted", "Student must be approved for this session before team assignment.");
+        var participant = await db.Participants.SingleOrDefaultAsync(x => x.SessionId == sessionId && x.UserId == studentId && x.Status == ParticipationStatuses.Active, ct);
+        if (participant is null) throw Error("participant.not_admitted", "Student must be actively admitted to this session before team assignment.");
         if (participant.TeamId == teamId) return true;
         participant.TeamId = teamId; participant.IsReady = false; participant.ReadyAt = null;
+        participant.Version++;
         foreach (var old in await db.RoleAssignments.Where(x => x.SessionId == sessionId && x.UserId == studentId && x.RevokedAt == null).ToListAsync(ct))
             old.RevokedAt = clock.UtcNow;
         session.Version++;
@@ -185,7 +226,7 @@ public sealed class EfClassroomWorkflow(PlatformDbContext db, IdentityDataContex
     {
         var session = await OwnedSession(actor, sessionId, ct); EnsureDraft(session); var manifest = await Manifest(sessionId, ct);
         var role = manifest.Roles.SingleOrDefault(x => x.Code == roleCode) ?? throw Error("role.not_found", "Role is not in the frozen manifest.");
-        if (!await db.Participants.AnyAsync(x => x.SessionId == sessionId && x.TeamId == teamId && x.UserId == studentId, ct)) throw Error("participant.not_on_team", "Student is not on this team.");
+        if (!await db.Participants.AnyAsync(x => x.SessionId == sessionId && x.Status == ParticipationStatuses.Active && x.TeamId == teamId && x.UserId == studentId, ct)) throw Error("participant.not_on_team", "An active participant is not on this team.");
         var current = await db.RoleAssignments.Where(x => x.SessionId == sessionId && x.UserId == studentId && x.RevokedAt == null).ToListAsync(ct);
         var same = current.SingleOrDefault(x => x.TeamId == teamId && x.RoleCode == roleCode);
         if (same is not null) return same.Id;
@@ -206,20 +247,21 @@ public sealed class EfClassroomWorkflow(PlatformDbContext db, IdentityDataContex
     public ValueTask DeleteTeamAsync(Guid actor, Guid sessionId, Guid teamId, long expectedVersion, string idempotencyKey, CancellationToken ct) => Tx(async () =>
     { if(await Idempotent(actor,"Team.Delete",idempotencyKey,new {sessionId,teamId,expectedVersion},ct)) return true; var s=await OwnedSession(actor,sessionId,ct); EnsureDraft(s); EnsureVersion(s,expectedVersion); var t=await db.Teams.SingleOrDefaultAsync(x=>x.Id==teamId&&x.SessionId==sessionId,ct)??throw Error("team.not_found","Team was not found."); if(await db.Participants.AnyAsync(x=>x.TeamId==teamId,ct)) throw Error("team.not_empty","Remove team members before deleting the team."); db.Teams.Remove(t); s.Version++; Audit(actor,"Team.Deleted","Team",teamId); await SaveIdempotency(actor,"Team.Delete",idempotencyKey,new {sessionId,teamId,expectedVersion},null,ct); await db.SaveChangesAsync(ct); return true; },ct).AsVoid();
     public ValueTask RemoveTeamMemberAsync(Guid actor, Guid sessionId, Guid teamId, Guid studentId, long expectedVersion, string idempotencyKey, CancellationToken ct) => Tx(async () =>
-    { if(await Idempotent(actor,"Participant.Remove",idempotencyKey,new {sessionId,teamId,studentId,expectedVersion},ct)) return true; var s=await OwnedSession(actor,sessionId,ct); EnsureDraft(s); EnsureVersion(s,expectedVersion); var p=await db.Participants.SingleOrDefaultAsync(x=>x.SessionId==sessionId&&x.TeamId==teamId&&x.UserId==studentId,ct)??throw Error("participant.not_found","Participant was not on this team."); p.TeamId=null; p.IsReady=false; p.ReadyAt=null; foreach(var r in await db.RoleAssignments.Where(x=>x.SessionId==sessionId&&x.UserId==studentId&&x.RevokedAt==null).ToListAsync(ct)) r.RevokedAt=clock.UtcNow; s.Version++; Audit(actor,"Participant.Removed","Session",sessionId); await SaveIdempotency(actor,"Participant.Remove",idempotencyKey,new {sessionId,teamId,studentId,expectedVersion},null,ct); await db.SaveChangesAsync(ct); return true; },ct).AsVoid();
+    { if(await Idempotent(actor,"Participant.Remove",idempotencyKey,new {sessionId,teamId,studentId,expectedVersion},ct)) return true; var s=await OwnedSession(actor,sessionId,ct); EnsureDraft(s); EnsureVersion(s,expectedVersion); var p=await db.Participants.SingleOrDefaultAsync(x=>x.SessionId==sessionId&&x.Status==ParticipationStatuses.Active&&x.TeamId==teamId&&x.UserId==studentId,ct)??throw Error("participant.not_found","Participant was not on this team."); p.TeamId=null; p.IsReady=false; p.ReadyAt=null; p.Version++; foreach(var r in await db.RoleAssignments.Where(x=>x.SessionId==sessionId&&x.UserId==studentId&&x.RevokedAt==null).ToListAsync(ct)) r.RevokedAt=clock.UtcNow; s.Version++; Audit(actor,"Participant.Removed","Session",sessionId); await SaveIdempotency(actor,"Participant.Remove",idempotencyKey,new {sessionId,teamId,studentId,expectedVersion},null,ct); await db.SaveChangesAsync(ct); return true; },ct).AsVoid();
     public ValueTask MoveTeamMemberAsync(Guid actor, Guid sessionId, Guid studentId, Guid targetTeamId, long expectedVersion, string idempotencyKey, CancellationToken ct) => Tx(async () =>
-    { if(await Idempotent(actor,"Participant.Move",idempotencyKey,new {sessionId,studentId,targetTeamId,expectedVersion},ct)) return true; var s=await OwnedSession(actor,sessionId,ct); EnsureDraft(s); EnsureVersion(s,expectedVersion); if(!await db.Teams.AnyAsync(x=>x.Id==targetTeamId&&x.SessionId==sessionId,ct)) throw Error("team.not_found","Target team was not found."); var p=await db.Participants.SingleOrDefaultAsync(x=>x.SessionId==sessionId&&x.UserId==studentId,ct)??throw Error("participant.not_found","Participant was not found."); if(p.TeamId==targetTeamId)return true; p.TeamId=targetTeamId; p.IsReady=false; p.ReadyAt=null; foreach(var r in await db.RoleAssignments.Where(x=>x.SessionId==sessionId&&x.UserId==studentId&&x.RevokedAt==null).ToListAsync(ct)) r.RevokedAt=clock.UtcNow; s.Version++; Audit(actor,"Participant.Moved","Session",sessionId); await SaveIdempotency(actor,"Participant.Move",idempotencyKey,new {sessionId,studentId,targetTeamId,expectedVersion},null,ct); await db.SaveChangesAsync(ct); return true; },ct).AsVoid();
+    { if(await Idempotent(actor,"Participant.Move",idempotencyKey,new {sessionId,studentId,targetTeamId,expectedVersion},ct)) return true; var s=await OwnedSession(actor,sessionId,ct); EnsureDraft(s); EnsureVersion(s,expectedVersion); if(!await db.Teams.AnyAsync(x=>x.Id==targetTeamId&&x.SessionId==sessionId,ct)) throw Error("team.not_found","Target team was not found."); var p=await db.Participants.SingleOrDefaultAsync(x=>x.SessionId==sessionId&&x.Status==ParticipationStatuses.Active&&x.UserId==studentId,ct)??throw Error("participant.not_found","Active participant was not found."); if(p.TeamId==targetTeamId)return true; p.TeamId=targetTeamId; p.IsReady=false; p.ReadyAt=null; p.Version++; foreach(var r in await db.RoleAssignments.Where(x=>x.SessionId==sessionId&&x.UserId==studentId&&x.RevokedAt==null).ToListAsync(ct)) r.RevokedAt=clock.UtcNow; s.Version++; Audit(actor,"Participant.Moved","Session",sessionId); await SaveIdempotency(actor,"Participant.Move",idempotencyKey,new {sessionId,studentId,targetTeamId,expectedVersion},null,ct); await db.SaveChangesAsync(ct); return true; },ct).AsVoid();
     public ValueTask UnassignRoleAsync(Guid actor, Guid sessionId, Guid assignmentId, long expectedVersion, string idempotencyKey, CancellationToken ct) => Tx(async () =>
     { if(await Idempotent(actor,"Role.Unassign",idempotencyKey,new {sessionId,assignmentId,expectedVersion},ct)) return true; var s=await OwnedSession(actor,sessionId,ct); EnsureDraft(s); EnsureVersion(s,expectedVersion); var r=await db.RoleAssignments.SingleOrDefaultAsync(x=>x.Id==assignmentId&&x.SessionId==sessionId&&x.RevokedAt==null,ct)??throw Error("role_assignment.not_found","Role assignment was not found."); r.RevokedAt=clock.UtcNow; s.Version++; Audit(actor,"Role.Unassigned","Session",sessionId); await SaveIdempotency(actor,"Role.Unassign",idempotencyKey,new {sessionId,assignmentId,expectedVersion},null,ct); await db.SaveChangesAsync(ct); return true; },ct).AsVoid();
 
     public ValueTask SetReadyAsync(Guid studentId, Guid sessionId, bool ready, CancellationToken ct) => Tx(async () =>
     {
         var session = await db.Sessions.SingleOrDefaultAsync(x => x.Id == sessionId, ct) ?? throw Error("session.not_found", "Session was not found.");
-        EnsureDraft(session); var participant = await db.Participants.SingleOrDefaultAsync(x => x.SessionId == sessionId && x.UserId == studentId, ct)
+        EnsureDraft(session); var participant = await db.Participants.SingleOrDefaultAsync(x => x.SessionId == sessionId && x.UserId == studentId && x.Status == ParticipationStatuses.Active, ct)
             ?? throw Error("participant.not_found", "You are not a session participant.");
         if (participant.TeamId is null || !await db.RoleAssignments.AnyAsync(x => x.SessionId == sessionId && x.UserId == studentId && x.RevokedAt == null, ct))
             throw Error("participant.not_configured", "A team and role assignment are required before readiness.");
         participant.IsReady = ready; participant.ReadyAt = ready ? clock.UtcNow : null;
+        participant.Version++;
         Event(sessionId, session.RoundNumber, studentId, "ParticipantReadyChanged", new { userId = studentId, ready });
         Message("ParticipantReadyChanged", sessionId, new { sessionId, userId = studentId, ready }); await db.SaveChangesAsync(ct); return true;
     }, ct).AsVoid();
@@ -232,7 +274,7 @@ public sealed class EfClassroomWorkflow(PlatformDbContext db, IdentityDataContex
         var manifest = await Manifest(sessionId, ct);
         if (!(manifest.ReadinessRequiredPhases ?? []).Contains(session.Phase))
             throw Error("readiness.phase_not_required", "The current phase does not accept readiness.");
-        if (!await db.Participants.AnyAsync(x => x.SessionId == sessionId && x.UserId == studentId, ct))
+        if (!await db.Participants.AnyAsync(x => x.SessionId == sessionId && x.UserId == studentId && x.Status == ParticipationStatuses.Active, ct))
             throw Error("participant.not_found", "You are not a session participant.");
         if (ready && !await db.ActionSubmissions.AnyAsync(x => x.SessionId == sessionId && x.RoundNumber == session.RoundNumber &&
             x.UserId == studentId && x.SubmittedPhase == session.Phase, ct))
@@ -251,7 +293,7 @@ public sealed class EfClassroomWorkflow(PlatformDbContext db, IdentityDataContex
     {
         var session = await OwnedSession(actor, sessionId, ct); EnsureDraft(session); var manifest = await Manifest(sessionId, ct);
         var teams = await db.Teams.Where(x => x.SessionId == sessionId).ToListAsync(ct);
-        var participants = await db.Participants.Where(x => x.SessionId == sessionId).ToListAsync(ct);
+        var participants = await db.Participants.Where(x => x.SessionId == sessionId && x.Status == ParticipationStatuses.Active).ToListAsync(ct);
         if (teams.Count == 0 || participants.Count == 0) throw Error("session.empty", "At least one configured team is required.");
         if (participants.Any(x => x.TeamId is null || !x.IsReady)) throw Error("session.not_ready", "Every participant must have a team and be ready.");
         var assignments = await db.RoleAssignments.Where(x => x.SessionId == sessionId && x.RevokedAt == null).ToListAsync(ct);
@@ -283,9 +325,13 @@ public sealed class EfClassroomWorkflow(PlatformDbContext db, IdentityDataContex
         if (target == SessionPhases.Simulation) throw Error("round.execution_required", "Enter Simulation through the execute command.");
         if ((manifest.ReadinessRequiredPhases ?? []).Contains(session.Phase))
         {
-            var participantCount = await db.Participants.CountAsync(x => x.SessionId == sessionId, ct);
-            var readyCount = await db.RoundReadiness.CountAsync(x => x.SessionId == sessionId && x.RoundNumber == session.RoundNumber &&
-                x.Phase == session.Phase && x.IsReady, ct);
+            var participantCount = await db.Participants.CountAsync(x => x.SessionId == sessionId && x.Status == ParticipationStatuses.Active, ct);
+            var readyCount = await db.RoundReadiness.Join(db.Participants,
+                readiness => new { readiness.SessionId, readiness.UserId },
+                participant => new { participant.SessionId, UserId = participant.UserId },
+                (readiness, participant) => new { readiness, participant })
+                .CountAsync(x => x.readiness.SessionId == sessionId && x.readiness.RoundNumber == session.RoundNumber &&
+                    x.readiness.Phase == session.Phase && x.readiness.IsReady && x.participant.Status == ParticipationStatuses.Active, ct);
             if (participantCount == 0 || readyCount != participantCount)
                 throw Error("round.not_ready", "Every participant must be ready before advancing this phase.");
         }
@@ -307,7 +353,7 @@ public sealed class EfClassroomWorkflow(PlatformDbContext db, IdentityDataContex
     {
         var session = await db.Sessions.AsNoTracking().SingleOrDefaultAsync(x => x.Id == sessionId, ct) ?? throw Error("session.not_found", "Session was not found.");
         if (instructor) await OwnedSession(userId, sessionId, ct);
-        var participant = await db.Participants.AsNoTracking().SingleOrDefaultAsync(x => x.SessionId == sessionId && x.UserId == userId, ct);
+        var participant = await db.Participants.AsNoTracking().SingleOrDefaultAsync(x => x.SessionId == sessionId && x.UserId == userId && x.Status == ParticipationStatuses.Active, ct);
         if (!instructor && participant is null) throw Error("session.not_found", "Session was not found.");
         var manifest = await Manifest(sessionId, ct);
         var assignments = await db.RoleAssignments.AsNoTracking().Where(x => x.SessionId == sessionId && x.RevokedAt == null).ToListAsync(ct);
@@ -332,7 +378,7 @@ public sealed class EfClassroomWorkflow(PlatformDbContext db, IdentityDataContex
                 : await model.InitializeAsync(new(manifest.ModelConfiguration, session.Seed), ct);
             visible = await model.GenerateVisibleStateAsync(new(authoritativeState, capabilities), ct);
         }
-        var people = await db.Participants.AsNoTracking().Where(x => x.SessionId == sessionId && (instructor || x.UserId == userId)).Select(x => new { x.UserId, x.TeamId, x.IsReady }).ToListAsync(ct);
+        var people = await db.Participants.AsNoTracking().Where(x => x.SessionId == sessionId && x.Status == ParticipationStatuses.Active && (instructor || x.UserId == userId)).Select(x => new { x.UserId, x.TeamId, x.IsReady }).ToListAsync(ct);
         return new(session.Id, session.Status, session.Phase, session.RoundNumber, session.ModelIdentifier, session.ModelVersion,
             participant?.TeamId,
             visibleAssignments.Select(x => new RecoveryRoleAssignment(x.Id, x.TeamId, x.RoleCode,
@@ -344,9 +390,9 @@ public sealed class EfClassroomWorkflow(PlatformDbContext db, IdentityDataContex
     public async ValueTask<IReadOnlyList<HistoryItem>> HistoryAsync(Guid userId, bool instructor, Guid sessionId, CancellationToken ct)
     {
         if (instructor) await OwnedSession(userId, sessionId, ct);
-        else if (!await db.Participants.AnyAsync(x => x.SessionId == sessionId && x.UserId == userId, ct))
+        else if (!await db.Participants.AnyAsync(x => x.SessionId == sessionId && x.UserId == userId && x.Status == ParticipationStatuses.Active, ct))
             throw Error("session.not_found", "Session was not found.");
-        var ownTeam = instructor ? null : await db.Participants.Where(x => x.SessionId == sessionId && x.UserId == userId).Select(x => x.TeamId).SingleAsync(ct);
+        var ownTeam = instructor ? null : await db.Participants.Where(x => x.SessionId == sessionId && x.UserId == userId && x.Status == ParticipationStatuses.Active).Select(x => x.TeamId).SingleAsync(ct);
         var rows = await db.Events.AsNoTracking().Where(x => x.SessionId == sessionId).OrderBy(x => x.Sequence).ToListAsync(ct);
         if (instructor) return rows.Select(x => new HistoryItem(x.Sequence, x.RoundNumber, x.Type, x.OccurredAt, JsonDocument.Parse(x.DataJson).RootElement.Clone())).ToArray();
         // Only public lifecycle events. Unknown events fail closed, including unscoped shocks and private decisions.
@@ -360,7 +406,7 @@ public sealed class EfClassroomWorkflow(PlatformDbContext db, IdentityDataContex
         var session = await OwnedSession(instructorId, sessionId, ct);
         var manifestJson = (await db.SessionManifests.AsNoTracking().SingleAsync(x => x.SessionId == sessionId, ct)).ManifestJson;
         var assignments = await db.RoleAssignments.AsNoTracking().Where(x => x.SessionId == sessionId && x.RevokedAt == null).ToListAsync(ct);
-        var people = await db.Participants.AsNoTracking().Where(x => x.SessionId == sessionId).ToListAsync(ct);
+        var people = await db.Participants.AsNoTracking().Where(x => x.SessionId == sessionId && x.Status == ParticipationStatuses.Active).ToListAsync(ct);
         var readiness = await db.RoundReadiness.AsNoTracking().Where(x => x.SessionId == sessionId).OrderBy(x => x.RoundNumber).ThenBy(x => x.Phase).ToListAsync(ct);
         var submissions = await db.ActionSubmissions.AsNoTracking().Where(x => x.SessionId == sessionId).OrderBy(x => x.RoundNumber).ThenBy(x => x.SubmittedAt).ToListAsync(ct);
         var snapshots = await db.Snapshots.AsNoTracking().Where(x => x.SessionId == sessionId).OrderBy(x => x.TeamId).ThenBy(x => x.RoundNumber).ToListAsync(ct);
@@ -396,6 +442,8 @@ public sealed class EfClassroomWorkflow(PlatformDbContext db, IdentityDataContex
 
     private void ValidateManifest(ScenarioManifest manifest)
     {
+        if (manifest.World is not null && !SimulationPlatform.Simulations.Core.World.WorldContractRules.IsValid(manifest.World))
+            throw Error("manifest.world_invalid", "World binding requires supported schema and bounded versioned identifiers/hash.");
         if (manifest.Phases.Count == 0 || manifest.Roles.Count == 0 || manifest.Actions.Count == 0) throw Error("manifest.incomplete", "Phases, roles, and actions are required.");
         if (manifest.Phases.Distinct().Count() != manifest.Phases.Count || manifest.Roles.Select(x => x.Code).Distinct().Count() != manifest.Roles.Count || manifest.Actions.Select(x => x.Code).Distinct().Count() != manifest.Actions.Count) throw Error("manifest.duplicate", "Manifest codes and phases must be unique.");
         var capabilities = manifest.Roles.SelectMany(x => x.Capabilities).ToHashSet();
@@ -432,6 +480,32 @@ public sealed class EfClassroomWorkflow(PlatformDbContext db, IdentityDataContex
     { if(!string.IsNullOrWhiteSpace(key))return key; var hash=SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(payload,JsonOptions)); return "auto:"+Convert.ToHexString(hash); }
     private static bool HasPostgresState(Exception error,string state)
     { for(Exception? current=error;current is not null;current=current.InnerException) if(current is PostgresException postgres&&postgres.SqlState==state)return true; return false; }
+    private void EndParticipation(SessionRow session, ParticipantRow participant, string targetStatus, Guid actorId, string? reason)
+    {
+        var now = clock.UtcNow;
+        participant.Status = targetStatus;
+        participant.TeamId = null;
+        participant.IsReady = false;
+        participant.ReadyAt = null;
+        participant.Version++;
+        if (targetStatus == ParticipationStatuses.Left) participant.LeftAt = now;
+        else
+        {
+            participant.RemovedAt = now;
+            participant.RemovedByUserId = actorId;
+            participant.RemovalReason = reason;
+        }
+        foreach (var assignment in db.RoleAssignments.Local.Where(x => x.SessionId == session.Id && x.UserId == participant.UserId && x.RevokedAt is null))
+            assignment.RevokedAt = now;
+        foreach (var assignment in db.RoleAssignments.Where(x => x.SessionId == session.Id && x.UserId == participant.UserId && x.RevokedAt == null).ToList())
+            assignment.RevokedAt = now;
+        session.Version++;
+    }
+    private static void EnsureParticipantDepartureAllowed(SessionRow session)
+    {
+        if (session.Status is not ("Draft" or "Ready"))
+            throw Error("session.participation_change_not_allowed", "Participants can only leave or be removed before the simulation starts.");
+    }
     private static void EnsureDraft(SessionRow session) { if (session.Status != "Draft") throw Error("session.frozen", "Running session configuration is immutable."); }
     private static DomainException Error(string code, string message) => new(code, message);
     private static string GenerateClassroomCode()

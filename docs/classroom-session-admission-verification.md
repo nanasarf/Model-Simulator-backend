@@ -1,5 +1,7 @@
 # Classroom and session admission verification — 2026-10-10
 
+> **Superseded in part:** session codes and session join requests are retired. See [classroom-session-workflow.md](./classroom-session-workflow.md).
+
 ## Contracts and diagnosis
 Vite `/api` proxy is active. The live target is http://127.0.0.1:5070 (the configured default is http://localhost:5070).
 Instructor nana@instruct.com owns classroom 55f176d6-beb5-495d-924e-803bba3004e3. Authenticated GET `/api/v1/classrooms/{id}` returned 200, not 404. The historical detail-request 404 was not reproduced.

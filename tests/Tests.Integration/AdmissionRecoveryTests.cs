@@ -45,23 +45,20 @@ public sealed class AdmissionRecoveryTests(ClassroomDatabase database) : IClassF
     }
 
     [Fact]
-    public async Task Classroom_then_session_admission_is_scoped_idempotent_and_creates_no_team_role_or_readiness()
+    public async Task Classroom_admission_then_session_join_is_scoped_idempotent_and_creates_no_team_role_or_readiness()
     {
-        await using var scope=await database.CreateScope();var ids=await scope.BuildStartedSession();var classroom=await scope.Platform.Sessions.Where(x=>x.Id==ids.Session).Select(x=>x.ClassroomId).SingleAsync();
+        await using var scope=await database.CreateScope();var ids=await scope.BuildStartedSession();var session=await scope.Platform.Sessions.SingleAsync(x=>x.Id==ids.Session);session.Status="Draft";session.IsOpen=true;await scope.Platform.SaveChangesAsync();var classroom=session.ClassroomId;
         using var f=new DiscoveryApiFactory(database.ConnectionString);using var owner=Client(f,ids.Instructor,"Instructor");var actor=Guid.NewGuid();using var student=Client(f,actor,"Student");
-        var sessionCode=(await Json(await owner.GetAsync($"/api/v1/sessions/{ids.Session}/join-code"))).GetProperty("joinCode").GetString()!;
-        var rejected=await student.PostAsJsonAsync("/api/v1/session-join-requests",new{code=sessionCode});Assert.Equal(HttpStatusCode.UnprocessableEntity,rejected.StatusCode);Assert.Equal("session.classroom_membership_required",(await Json(rejected)).GetProperty("title").GetString());
+        var sessionJoinUrl=$"/api/v1/sessions/{ids.Session}/join";
+        Assert.True((int)(await student.PostAsJsonAsync(sessionJoinUrl,new{})).StatusCode>=400);
         var unrelated=new ClassroomRow{Id=Guid.NewGuid(),CourseId=await scope.Platform.Classrooms.Where(x=>x.Id==classroom).Select(x=>x.CourseId).SingleAsync(),Name="Other classroom"};scope.Platform.Classrooms.Add(unrelated);scope.Platform.Enrollments.Add(new EnrollmentRow{Id=Guid.NewGuid(),ClassroomId=unrelated.Id,UserId=actor,EnrolledAt=DateTimeOffset.UtcNow});await scope.Platform.SaveChangesAsync();
-        Assert.Equal(HttpStatusCode.UnprocessableEntity,(await student.PostAsJsonAsync("/api/v1/session-join-requests",new{code=sessionCode})).StatusCode);
+        Assert.True((int)(await student.PostAsJsonAsync(sessionJoinUrl,new{})).StatusCode>=400);
         var code=(await Json(await owner.GetAsync($"/api/v1/classrooms/{classroom}/join-code"))).GetProperty("joinCode").GetString()!;
         var pending=await student.PostAsJsonAsync("/api/v1/classroom-join-requests",new{code=" "+code.ToLowerInvariant()+" "});Assert.Equal(HttpStatusCode.Accepted,pending.StatusCode);var request=(await Json(pending)).GetProperty("requestId").GetGuid();
         var repeat=await student.PostAsJsonAsync("/api/v1/classroom-join-requests",new{code});Assert.Equal(HttpStatusCode.OK,repeat.StatusCode);Assert.Equal(request,(await Json(repeat)).GetProperty("requestId").GetGuid());
         var approve=$"/api/v1/classrooms/{classroom}/join-requests/{request}/approve";Assert.Equal(HttpStatusCode.OK,(await owner.PostAsJsonAsync(approve,new{})).StatusCode);Assert.Equal(HttpStatusCode.OK,(await owner.PostAsJsonAsync(approve,new{})).StatusCode);
         Assert.Equal("Approved",(await Json(await student.PostAsJsonAsync("/api/v1/classroom-join-requests",new{code}))).GetProperty("status").GetString());
-        var sessionPending=await student.PostAsJsonAsync("/api/v1/session-join-requests",new{code=sessionCode});Assert.Equal(HttpStatusCode.Accepted,sessionPending.StatusCode);var sid=(await Json(sessionPending)).GetProperty("requestId").GetGuid();
-        Assert.Equal(sid,(await Json(await student.PostAsJsonAsync("/api/v1/session-join-requests",new{code=sessionCode}))).GetProperty("requestId").GetGuid());
-        var sApprove=$"/api/v1/sessions/{ids.Session}/join-requests/{sid}/approve";Assert.Equal(HttpStatusCode.OK,(await owner.PostAsJsonAsync(sApprove,new{})).StatusCode);Assert.Equal(HttpStatusCode.OK,(await owner.PostAsJsonAsync(sApprove,new{})).StatusCode);
-        Assert.Equal("Approved",(await Json(await student.PostAsJsonAsync("/api/v1/session-join-requests",new{code=sessionCode}))).GetProperty("status").GetString());
+        Assert.Equal(HttpStatusCode.OK,(await student.PostAsJsonAsync(sessionJoinUrl,new{})).StatusCode);Assert.Equal(HttpStatusCode.OK,(await student.PostAsJsonAsync(sessionJoinUrl,new{})).StatusCode);
         Assert.Single((await Json(await student.GetAsync("/api/v1/me/sessions"))).EnumerateArray());
         var participant=await scope.Platform.Participants.AsNoTracking().SingleAsync(x=>x.SessionId==ids.Session&&x.UserId==actor);Assert.Null(participant.TeamId);Assert.False(participant.IsReady);
         Assert.Equal(0,await scope.Platform.RoleAssignments.CountAsync(x=>x.SessionId==ids.Session&&x.UserId==actor));Assert.Equal(1,await scope.Platform.Enrollments.CountAsync(x=>x.ClassroomId==classroom&&x.UserId==actor));

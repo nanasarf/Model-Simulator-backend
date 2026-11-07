@@ -5,6 +5,7 @@ using SimulationPlatform.Identity.Authorization;
 using SimulationPlatform.Identity;
 using SimulationPlatform.Infrastructure.Persistence;
 using SimulationPlatform.Domain.Common;
+using SimulationPlatform.Domain.Runtime;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 using System.Security.Cryptography;
@@ -28,7 +29,18 @@ public static class ClassroomEndpoints
         api.MapGet("/classrooms/{classroomId:guid}", async (Guid classroomId, ClaimsPrincipal user, PlatformDbContext db, CancellationToken ct) =>
         {
             var owner = UserId(user); var item = await db.Classrooms.AsNoTracking().Join(db.Courses, r=>r.CourseId,c=>c.Id,(r,c)=>new {r,c}).Where(x=>x.r.Id==classroomId && x.c.OwnerUserId==owner).Select(x=>new { classroomId=x.r.Id, name=x.r.Name, courseId=x.c.Id, courseCode=x.c.Code, courseName=x.c.Name }).SingleOrDefaultAsync(ct);
-            return item is null ? Results.NotFound() : Results.Ok(item);
+            if (item is null) return Results.NotFound();
+            var memberCount = await db.Enrollments.AsNoTracking().CountAsync(x => x.ClassroomId == classroomId, ct);
+            var sessionStatuses = await db.Sessions.AsNoTracking().Where(x => x.ClassroomId == classroomId).Select(x => x.Status).ToListAsync(ct);
+            var summary = new
+            {
+                members = memberCount,
+                sessions = sessionStatuses.Count,
+                completed = sessionStatuses.Count(s => s == "Completed"),
+                draftOrOpen = sessionStatuses.Count(s => s == "Draft"),
+                active = sessionStatuses.Count(s => s is "Running" or "Paused"),
+            };
+            return Results.Ok(new { item.classroomId, item.name, item.courseId, item.courseCode, item.courseName, summary });
         }).RequireAuthorization(PlatformPolicies.Instructor);
         api.MapPost("/classrooms/{classroomId:guid}/join-code/rotate", async (Guid classroomId, ClaimsPrincipal user, PlatformDbContext db, IClock clock, HttpContext http, CancellationToken ct) =>
         { var owner=UserId(user); var allowed=await db.Classrooms.Join(db.Courses,r=>r.CourseId,c=>c.Id,(r,c)=>new{r,c}).AnyAsync(x=>x.r.Id==classroomId&&x.c.OwnerUserId==owner,ct); if(!allowed)return Results.NotFound(); var active=await db.ClassroomJoinCodes.Where(x=>x.ClassroomId==classroomId&&x.IsActive).ToListAsync(ct); foreach(var old in active){old.IsActive=false;old.RevokedAt=clock.UtcNow;} ClassroomJoinCodeRow row; do { var code=GenerateJoinCode(); row=new ClassroomJoinCodeRow{Id=Guid.NewGuid(),ClassroomId=classroomId,NormalizedCode=code,IsActive=true,CreatedAt=clock.UtcNow,CreatedBy=owner}; } while(await db.ClassroomJoinCodes.AnyAsync(x=>x.NormalizedCode==row.NormalizedCode&&x.IsActive,ct)); db.ClassroomJoinCodes.Add(row); db.AuditRecords.Add(AuditFactory.Create(owner,"ClassroomJoinCodeRotated","Classroom",classroomId.ToString(),http.TraceIdentifier,clock.UtcNow)); await db.SaveChangesAsync(ct); return Results.Ok(new{classroomId,joinCode=row.NormalizedCode,active=true}); }).RequireAuthorization(PlatformPolicies.Instructor);
@@ -56,7 +68,7 @@ public static class ClassroomEndpoints
                 : Results.Ok(new { classroomId, joinCode = code, active = true });
         }).RequireAuthorization(PlatformPolicies.Instructor);
         api.MapPost("/classroom-join-requests", async (JoinClassroomRequest request, ClaimsPrincipal user, PlatformDbContext db, IClock clock, HttpContext http, CancellationToken ct) =>
-        { var code=(request.Code??"").Trim().ToUpperInvariant(); var student=UserId(user); var classroom=await db.ClassroomJoinCodes.Where(x=>x.NormalizedCode==code&&x.IsActive).Select(x=>x.ClassroomId).SingleOrDefaultAsync(ct); if(classroom==Guid.Empty)throw new DomainException("classroom.join_code_invalid","The classroom code is invalid or inactive."); if(await db.Enrollments.AnyAsync(x=>x.ClassroomId==classroom&&x.UserId==student,ct))return Results.Ok(new{status="Approved",classroomId=classroom}); var existing=await db.ClassroomJoinRequests.Where(x=>x.ClassroomId==classroom&&x.StudentUserId==student&&x.Status=="Pending").SingleOrDefaultAsync(ct); if(existing is not null)return Results.Ok(new{requestId=existing.Id,status=existing.Status,classroomId=classroom}); await using var tx=await db.Database.BeginTransactionAsync(ct); var row=new ClassroomJoinRequestRow{Id=Guid.NewGuid(),ClassroomId=classroom,StudentUserId=student,Status="Pending",RequestedAt=clock.UtcNow,Version=1}; db.ClassroomJoinRequests.Add(row); db.AuditRecords.Add(AuditFactory.Create(student,"ClassroomJoinRequested","Classroom",classroom.ToString(),http.TraceIdentifier,clock.UtcNow)); db.Outbox.Add(new OutboxMessage{Id=Guid.NewGuid(),Type="ClassroomJoinRequested",AggregateId=classroom,PayloadJson=JsonSerializer.Serialize(new{classroomId=classroom,requestId=row.Id}),OccurredAt=clock.UtcNow,NextAttemptAt=clock.UtcNow}); try { await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); return Results.Accepted($"/api/v1/classroom-join-requests/{row.Id}",new{requestId=row.Id,status=row.Status,classroomId=classroom}); } catch(Microsoft.EntityFrameworkCore.DbUpdateException ex) when (IsPendingJoinRequestUniqueViolation(ex)) { await tx.RollbackAsync(ct); var winner=await db.ClassroomJoinRequests.AsNoTracking().SingleAsync(x=>x.ClassroomId==classroom&&x.StudentUserId==student&&x.Status=="Pending",ct); return Results.Ok(new{requestId=winner.Id,status=winner.Status,classroomId=classroom}); } }).RequireAuthorization(PlatformPolicies.Student);
+        { var code=(request.Code??"").Trim().ToUpperInvariant(); var student=UserId(user); var classroom=await db.ClassroomJoinCodes.Where(x=>x.NormalizedCode==code&&x.IsActive).Join(db.Classrooms,x=>x.ClassroomId,c=>c.Id,(x,c)=>c.Id).SingleOrDefaultAsync(ct); if(classroom==Guid.Empty)throw new DomainException("classroom.join_code_invalid","The classroom code is invalid or inactive."); if(await db.Enrollments.AnyAsync(x=>x.ClassroomId==classroom&&x.UserId==student,ct))return Results.Ok(new{status="Approved",classroomId=classroom}); var existing=await db.ClassroomJoinRequests.Where(x=>x.ClassroomId==classroom&&x.StudentUserId==student&&x.Status=="Pending").SingleOrDefaultAsync(ct); if(existing is not null)return Results.Ok(new{requestId=existing.Id,status=existing.Status,classroomId=classroom}); await using var tx=await db.Database.BeginTransactionAsync(ct); var row=new ClassroomJoinRequestRow{Id=Guid.NewGuid(),ClassroomId=classroom,StudentUserId=student,Status="Pending",RequestedAt=clock.UtcNow,Version=1}; db.ClassroomJoinRequests.Add(row); db.AuditRecords.Add(AuditFactory.Create(student,"ClassroomJoinRequested","Classroom",classroom.ToString(),http.TraceIdentifier,clock.UtcNow)); db.Outbox.Add(new OutboxMessage{Id=Guid.NewGuid(),Type="ClassroomJoinRequested",AggregateId=classroom,PayloadJson=JsonSerializer.Serialize(new{classroomId=classroom,requestId=row.Id}),OccurredAt=clock.UtcNow,NextAttemptAt=clock.UtcNow}); try { await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); return Results.Accepted($"/api/v1/classroom-join-requests/{row.Id}",new{requestId=row.Id,status=row.Status,classroomId=classroom}); } catch(Microsoft.EntityFrameworkCore.DbUpdateException ex) when (IsPendingJoinRequestUniqueViolation(ex)) { await tx.RollbackAsync(ct); var winner=await db.ClassroomJoinRequests.AsNoTracking().SingleAsync(x=>x.ClassroomId==classroom&&x.StudentUserId==student&&x.Status=="Pending",ct); return Results.Ok(new{requestId=winner.Id,status=winner.Status,classroomId=classroom}); } }).RequireAuthorization(PlatformPolicies.Student);
         api.MapGet("/classroom-join-requests/mine", async (ClaimsPrincipal user, PlatformDbContext db, CancellationToken ct) => { var student=UserId(user); var items=await db.ClassroomJoinRequests.AsNoTracking().Where(x=>x.StudentUserId==student).Join(db.Classrooms,x=>x.ClassroomId,c=>c.Id,(x,c)=>new { requestId=x.Id, classroomId=x.ClassroomId, classroomName=c.Name, status=x.Status, requestedAt=x.RequestedAt, resolvedAt=x.ReviewedAt }).OrderByDescending(x=>x.requestedAt).ThenByDescending(x=>x.requestId).ToListAsync(ct); return Results.Ok(items); }).RequireAuthorization(PlatformPolicies.Student);
         api.MapGet("/me/classrooms", async (ClaimsPrincipal user, PlatformDbContext db, CancellationToken ct) => { var student=UserId(user); var items=await db.Enrollments.AsNoTracking().Where(x=>x.UserId==student).Join(db.Classrooms,x=>x.ClassroomId,c=>c.Id,(x,c)=>new { classroomId=c.Id, name=c.Name, enrolledAt=x.EnrolledAt }).OrderBy(x=>x.name).ThenBy(x=>x.classroomId).ToListAsync(ct); return Results.Ok(items); }).RequireAuthorization(PlatformPolicies.Student);
         api.MapGet("/classroom-join-requests/{requestId:guid}", async (Guid requestId, ClaimsPrincipal user, PlatformDbContext db, CancellationToken ct) => { var student=UserId(user); var item=await db.ClassroomJoinRequests.AsNoTracking().Where(x=>x.Id==requestId&&x.StudentUserId==student).SingleOrDefaultAsync(ct); return item is null?Results.NotFound():Results.Ok(item); }).RequireAuthorization(PlatformPolicies.Student);
@@ -68,10 +80,10 @@ public static class ClassroomEndpoints
             var owner=UserId(user); var p=Math.Max(1,page??1); var size=Math.Clamp(pageSize??25,1,100);
             var q=db.Sessions.AsNoTracking().Join(db.Classrooms,s=>s.ClassroomId,r=>r.Id,(s,r)=>new{s,r}).Join(db.Courses,x=>x.r.CourseId,c=>c.Id,(x,c)=>new{x.s,x.r,c}).Join(db.ScenarioVersions,x=>x.s.ScenarioVersionId,v=>v.Id,(x,v)=>new{x.s,x.r,x.c,v}).Where(x=>x.c.OwnerUserId==owner);
             if(classroomId.HasValue) q=q.Where(x=>x.s.ClassroomId==classroomId); if(!string.IsNullOrWhiteSpace(status)) q=q.Where(x=>x.s.Status==status); if(!string.IsNullOrWhiteSpace(modelIdentifier)) q=q.Where(x=>x.s.ModelIdentifier==modelIdentifier);
-            var total=await q.CountAsync(ct); var items=await q.OrderBy(x=>x.s.Id).Skip((p-1)*size).Take(size).Select(x=>new{sessionId=x.s.Id,classroomId=x.s.ClassroomId,classroomName=x.r.Name,scenarioId=x.v.SimulationDefinitionId,scenarioTitle=x.v.Name,publishedScenarioVersion=x.v.Version,modelIdentifier=x.s.ModelIdentifier,modelVersion=x.s.ModelVersion,status=x.s.Status,currentRound=x.s.RoundNumber,currentPhase=x.s.Phase,createdAt=x.s.CreatedAt,startedAt=x.s.StartedAt,completedAt=x.s.CompletedAt}).ToListAsync(ct); return Results.Ok(new{items,page=p,pageSize=size,totalCount=total});
+            var total=await q.CountAsync(ct); var items=await q.OrderBy(x=>x.s.Id).Skip((p-1)*size).Take(size).Select(x=>new{sessionId=x.s.Id,classroomId=x.s.ClassroomId,classroomName=x.r.Name,scenarioId=x.v.SimulationDefinitionId,scenarioTitle=x.v.Name,publishedScenarioVersion=x.v.Version,modelIdentifier=x.s.ModelIdentifier,modelVersion=x.s.ModelVersion,status=x.s.Status,currentRound=x.s.RoundNumber,currentPhase=x.s.Phase,createdAt=x.s.CreatedAt,startedAt=x.s.StartedAt,completedAt=x.s.CompletedAt,isOpen=x.s.IsOpen}).ToListAsync(ct); return Results.Ok(new{items,page=p,pageSize=size,totalCount=total});
         }).RequireAuthorization(PlatformPolicies.Instructor);
         api.MapGet("/me/sessions", async (ClaimsPrincipal user, PlatformDbContext db, CancellationToken ct) =>
-        { var id=UserId(user); var rows=await db.Participants.AsNoTracking().Where(p=>p.UserId==id).Join(db.Sessions,p=>p.SessionId,s=>s.Id,(p,s)=>new{p,s}).Join(db.Classrooms,x=>x.s.ClassroomId,r=>r.Id,(x,r)=>new{x.p,x.s,r}).Join(db.ScenarioVersions,x=>x.s.ScenarioVersionId,v=>v.Id,(x,v)=>new{x.p,x.s,x.r,v}).OrderBy(x=>x.s.Id).Select(x=>new{sessionId=x.s.Id,classroomId=x.s.ClassroomId,classroomName=x.r.Name,scenarioTitle=x.v.Name,modelIdentifier=x.s.ModelIdentifier,modelVersion=x.s.ModelVersion,status=x.s.Status,currentRound=x.s.RoundNumber,currentPhase=x.s.Phase,teamId=x.p.TeamId}).ToListAsync(ct); return Results.Ok(rows); }).RequireAuthorization(PlatformPolicies.Student);
+        { var id=UserId(user); var episodes=await db.Participants.AsNoTracking().Where(p=>p.UserId==id).Join(db.Sessions,p=>p.SessionId,s=>s.Id,(p,s)=>new{p,s}).Join(db.Classrooms,x=>x.s.ClassroomId,r=>r.Id,(x,r)=>new{x.p,x.s,r}).Join(db.ScenarioVersions,x=>x.s.ScenarioVersionId,v=>v.Id,(x,v)=>new{x.p,x.s,x.r,v}).Select(x=>new{sessionId=x.s.Id,classroomId=x.s.ClassroomId,classroomName=x.r.Name,scenarioTitle=x.v.Name,modelIdentifier=x.s.ModelIdentifier,modelVersion=x.s.ModelVersion,status=x.s.Status,currentRound=x.s.RoundNumber,currentPhase=x.s.Phase,participationStatus=x.p.Status,teamId=x.p.Status==ParticipationStatuses.Active?x.p.TeamId:null,isReady=x.p.Status==ParticipationStatuses.Active&&x.p.IsReady,joinedAtUtc=x.p.JoinedAt,leftAtUtc=x.p.LeftAt,removedAtUtc=x.p.RemovedAt}).ToListAsync(ct); var rows=episodes.GroupBy(x=>x.sessionId).Select(g=>g.OrderByDescending(x=>x.participationStatus==ParticipationStatuses.Active).ThenByDescending(x=>x.joinedAtUtc).First()).OrderBy(x=>x.sessionId).ToArray(); return Results.Ok(rows); }).RequireAuthorization(PlatformPolicies.Student);
         api.MapGet("/sessions/{sessionId:guid}/setup", async (Guid sessionId, ClaimsPrincipal user, PlatformDbContext db, IdentityDataContext identity, CancellationToken ct) =>
         {
             var owner = UserId(user);
@@ -89,7 +101,7 @@ public static class ClassroomEndpoints
                 ?? throw new DomainException("session.manifest_invalid", "The session's frozen scenario manifest is invalid.");
             // Keep this query rooted at SessionParticipants. Optional team/role assignment
             // must never turn an admitted participant into a missing row.
-            var participantRows = await db.Participants.AsNoTracking().Where(p => p.SessionId == sessionId)
+            var participantRows = await db.Participants.AsNoTracking().Where(p => p.SessionId == sessionId && p.Status == ParticipationStatuses.Active)
                 .OrderBy(p => p.JoinedAt).ThenBy(p => p.Id).ToListAsync(ct);
             var userIds = participantRows.Select(p => p.UserId).Distinct().ToArray();
             var identities = await identity.Users.AsNoTracking().Where(u => userIds.Contains(u.Id))
@@ -129,8 +141,14 @@ public static class ClassroomEndpoints
                 return new
                 {
                     teamId = t.Id, name = t.Name, memberCount = members.Length,
+                    capacity = (manifest.Roles ?? []).Sum(r => r.MaximumParticipants),
                     members = members.Select(p => p.UserId).ToArray(),
-                    memberParticipantIds = members.Select(p => p.Id).ToArray()
+                    memberParticipantIds = members.Select(p => p.Id).ToArray(),
+                    roleDistribution = (manifest.Roles ?? []).Select(r => new
+                    {
+                        code = r.Code, name = r.Name, minimum = r.MinimumParticipants, maximum = r.MaximumParticipants,
+                        taken = validAssignments.Count(a => a.TeamId == t.Id && a.RoleCode == r.Code)
+                    }).ToArray()
                 };
             }).ToArray();
             var roles = (manifest.Roles ?? []).Select(r => new
@@ -155,16 +173,72 @@ public static class ClassroomEndpoints
                 if (!activeByUser.ContainsKey(p.UserId)) blockers.Add(new { code = "session.participant.role_required", participantId = p.Id });
                 if (!p.IsReady) blockers.Add(new { code = "session.participant.not_ready", participantId = p.Id });
             }
+            foreach (var t in teams)
+            {
+                if (t.memberCount == 0) blockers.Add(new { code = "session.team.empty", teamId = t.teamId });
+                foreach (var r in t.roleDistribution.Where(r => r.taken < r.minimum))
+                    blockers.Add(new { code = "session.team.role_minimum_not_met", teamId = t.teamId, roleCode = r.code });
+            }
             var ready = teamRows.Count > 0 && participantRows.Count > 0 && blockers.Count == 0;
             return Results.Ok(new
             {
-                session = new { id = baseRow.s.Id, status = baseRow.s.Status, currentRound = baseRow.s.RoundNumber, currentPhase = baseRow.s.Phase, version = baseRow.s.Version },
+                session = new { id = baseRow.s.Id, status = baseRow.s.Status, currentRound = baseRow.s.RoundNumber, currentPhase = baseRow.s.Phase, version = baseRow.s.Version, isOpen = baseRow.s.IsOpen, isReadOnly = baseRow.s.Status == "Completed" },
                 classroom = new { id = baseRow.r.Id, name = baseRow.r.Name },
                 scenario = new { id = baseRow.v.SimulationDefinitionId, title = baseRow.v.Name, publishedVersion = baseRow.v.Version },
                 model = new { identifier = baseRow.s.ModelIdentifier, version = baseRow.s.ModelVersion },
                 teams, participants, availableRoles = roles, roleAssignments,
                 readiness = new { isReady = ready, blockers = blockers.ToArray() }
             });
+        }).RequireAuthorization(PlatformPolicies.Instructor);
+
+        api.MapGet("/sessions/{sessionId:guid}/participants", async (Guid sessionId, ClaimsPrincipal user, PlatformDbContext db, IdentityDataContext identity, CancellationToken ct) =>
+        {
+            var instructorId = UserId(user);
+            var session = await db.Sessions.AsNoTracking().Join(db.Classrooms, s => s.ClassroomId, c => c.Id, (s, c) => new { s, c.CourseId })
+                .Join(db.Courses, x => x.CourseId, c => c.Id, (x, c) => new { x.s, c.OwnerUserId })
+                .Where(x => x.s.Id == sessionId && x.OwnerUserId == instructorId).Select(x => x.s).SingleOrDefaultAsync(ct);
+            if (session is null) return Results.NotFound();
+            var rows = await db.Participants.AsNoTracking().Where(x => x.SessionId == sessionId)
+                .OrderByDescending(x => x.Status == ParticipationStatuses.Active).ThenBy(x => x.JoinedAt).ToListAsync(ct);
+            var userIds = rows.Select(x => x.UserId).Distinct().ToArray();
+            var accounts = await identity.Users.AsNoTracking().Where(x => userIds.Contains(x.Id))
+                .Select(x => new { x.Id, x.UserName, x.Email }).ToDictionaryAsync(x => x.Id, ct);
+            var teams = await db.Teams.AsNoTracking().Where(x => x.SessionId == sessionId).ToDictionaryAsync(x => x.Id, ct);
+            var assignments = await db.RoleAssignments.AsNoTracking()
+                .Where(x => x.SessionId == sessionId && x.RevokedAt == null).OrderByDescending(x => x.AssignedAt).ToListAsync(ct);
+            var result = rows.Select(p =>
+            {
+                accounts.TryGetValue(p.UserId, out var account);
+                var roles = p.Status == ParticipationStatuses.Active
+                    ? assignments.Where(x => x.UserId == p.UserId).Select(x => new { assignmentId = x.Id, x.RoleCode, x.TeamId }).ToArray()
+                    : [];
+                teams.TryGetValue(p.TeamId ?? Guid.Empty, out var team);
+                var displayName = string.IsNullOrWhiteSpace(account?.UserName) ? account?.Email : account.UserName;
+                return new
+                {
+                    participantId = p.Id, userId = p.UserId,
+                    displayName = displayName ?? "Student", email = account?.Email,
+                    status = p.Status, teamId = p.Status == ParticipationStatuses.Active ? p.TeamId : null,
+                    teamName = p.Status == ParticipationStatuses.Active ? team?.Name : null,
+                    roleAssignments = roles, isReady = p.Status == ParticipationStatuses.Active && p.IsReady,
+                    joinedAtUtc = p.JoinedAt, leftAtUtc = p.LeftAt, removedAtUtc = p.RemovedAt,
+                    removalReason = p.Status == ParticipationStatuses.Removed ? p.RemovalReason : null,
+                    version = p.Version
+                };
+            }).ToArray();
+            return Results.Ok(result);
+        }).RequireAuthorization(PlatformPolicies.Instructor);
+
+        api.MapPost("/sessions/{sessionId:guid}/leave", async (Guid sessionId, ClaimsPrincipal user, IClassroomWorkflow workflow, CancellationToken ct) =>
+        {
+            await workflow.LeaveSessionAsync(UserId(user), sessionId, ct);
+            return Results.NoContent();
+        }).RequireAuthorization(PlatformPolicies.Student);
+        api.MapPost("/sessions/{sessionId:guid}/participants/{participantId:guid}/remove", async (Guid sessionId, Guid participantId,
+            RemoveParticipantRequest request, ClaimsPrincipal user, IClassroomWorkflow workflow, HttpContext http, CancellationToken ct) =>
+        {
+            await workflow.RemoveParticipantAsync(UserId(user), sessionId, participantId, request.Reason, http.TraceIdentifier, ct);
+            return Results.NoContent();
         }).RequireAuthorization(PlatformPolicies.Instructor);
         api.MapPost("/courses", async (NamedCourseRequest request, ClaimsPrincipal user, IClassroomWorkflow workflow, CancellationToken ct) =>
             Results.Created("/api/v1/courses", new { id = await workflow.CreateCourseAsync(UserId(user), request.Code, request.Name, ct) }))
@@ -216,15 +290,23 @@ public static class ClassroomEndpoints
             Results.Ok(await workflow.RecoverAsync(UserId(user), InstructorView(user, view), sessionId, ct))).RequireAuthorization();
         api.MapGet("/sessions/{sessionId:guid}/history", async (Guid sessionId, string? view, ClaimsPrincipal user, IClassroomWorkflow workflow, CancellationToken ct) =>
             Results.Ok(await workflow.HistoryAsync(UserId(user), InstructorView(user, view), sessionId, ct))).RequireAuthorization();
-        api.MapGet("/sessions/{sessionId:guid}/join-code", async (Guid sessionId, ClaimsPrincipal user, PlatformDbContext db, IClock clock, CancellationToken ct) =>
-        { var owner=UserId(user); var session=await db.Sessions.Join(db.Classrooms,s=>s.ClassroomId,r=>r.Id,(s,r)=>new{s,r}).Join(db.Courses,x=>x.r.CourseId,c=>c.Id,(x,c)=>new{x.s,c}).Where(x=>x.s.Id==sessionId&&x.c.OwnerUserId==owner).Select(x=>x.s).SingleOrDefaultAsync(ct); if(session is null)return Results.NotFound(); if(session.Status is not ("Draft" or "Running")) throw new DomainException("session.join_not_allowed", "This session is not accepting participants."); var code=await db.SessionJoinCodes.SingleOrDefaultAsync(x=>x.SessionId==sessionId&&x.IsActive,ct); if(code is null){code=new SessionJoinCodeRow{Id=Guid.NewGuid(),SessionId=sessionId,NormalizedCode=GenerateJoinCode(),IsActive=true,CreatedAt=clock.UtcNow,CreatedBy=owner};db.SessionJoinCodes.Add(code);await db.SaveChangesAsync(ct);} return Results.Ok(new{sessionId,joinCode=code.NormalizedCode,active=true}); }).RequireAuthorization(PlatformPolicies.Instructor);
-        api.MapPost("/sessions/{sessionId:guid}/join-code/rotate", async (Guid sessionId, ClaimsPrincipal user, PlatformDbContext db, IClock clock, CancellationToken ct) => { var owner=UserId(user); var session=await db.Sessions.Join(db.Classrooms,s=>s.ClassroomId,r=>r.Id,(s,r)=>new{s,r}).Join(db.Courses,x=>x.r.CourseId,c=>c.Id,(x,c)=>new{x.s,c}).Where(x=>x.s.Id==sessionId&&x.c.OwnerUserId==owner).Select(x=>x.s).SingleOrDefaultAsync(ct); if(session is null)return Results.NotFound(); var active=await db.SessionJoinCodes.Where(x=>x.SessionId==sessionId&&x.IsActive).ToListAsync(ct); foreach(var old in active){old.IsActive=false;old.RevokedAt=clock.UtcNow;} var code=new SessionJoinCodeRow{Id=Guid.NewGuid(),SessionId=sessionId,NormalizedCode=GenerateJoinCode(),IsActive=true,CreatedAt=clock.UtcNow,CreatedBy=owner};db.SessionJoinCodes.Add(code);await db.SaveChangesAsync(ct);return Results.Ok(new{sessionId,joinCode=code.NormalizedCode,active=true}); }).RequireAuthorization(PlatformPolicies.Instructor);
-        api.MapPost("/session-join-requests", async (JoinSessionRequest request, ClaimsPrincipal user, PlatformDbContext db, IClock clock, HttpContext http, CancellationToken ct) => { var student=UserId(user); var code=(request.Code??"").Trim().ToUpperInvariant(); var session=await db.SessionJoinCodes.Where(x=>x.NormalizedCode==code&&x.IsActive).Join(db.Sessions,c=>c.SessionId,s=>s.Id,(c,s)=>s).SingleOrDefaultAsync(ct); if(session is null)throw new DomainException("session.join_code_invalid","The session code is invalid or inactive."); if(!await db.Enrollments.AnyAsync(x=>x.ClassroomId==session.ClassroomId&&x.UserId==student,ct))throw new DomainException("session.classroom_membership_required","Approved classroom membership is required."); if(await db.Participants.AnyAsync(x=>x.SessionId==session.Id&&x.UserId==student,ct))return Results.Ok(new{status="Approved",sessionId=session.Id}); var existing=await db.SessionJoinRequests.SingleOrDefaultAsync(x=>x.SessionId==session.Id&&x.StudentUserId==student&&x.Status=="Pending",ct);if(existing is not null)return Results.Ok(new{requestId=existing.Id,status=existing.Status,sessionId=session.Id}); var row=new SessionJoinRequestRow{Id=Guid.NewGuid(),SessionId=session.Id,StudentUserId=student,Status="Pending",RequestedAt=clock.UtcNow,Version=1};db.SessionJoinRequests.Add(row);db.AuditRecords.Add(AuditFactory.Create(student,"SessionJoinRequested","Session",session.Id.ToString(),http.TraceIdentifier,clock.UtcNow));try{await db.SaveChangesAsync(ct);return Results.Accepted($"/api/v1/session-join-requests/{row.Id}",new{requestId=row.Id,status=row.Status,sessionId=session.Id});}catch(Microsoft.EntityFrameworkCore.DbUpdateException ex)when(IsSessionJoinUniqueViolation(ex)){var winner=await db.SessionJoinRequests.AsNoTracking().SingleAsync(x=>x.SessionId==session.Id&&x.StudentUserId==student&&x.Status=="Pending",ct);return Results.Ok(new{requestId=winner.Id,status=winner.Status,sessionId=session.Id});} }).RequireAuthorization(PlatformPolicies.Student);
-        api.MapGet("/session-join-requests/mine", async (ClaimsPrincipal user, PlatformDbContext db, CancellationToken ct)=>{var student=UserId(user);var items=await db.SessionJoinRequests.AsNoTracking().Where(x=>x.StudentUserId==student).Join(db.Sessions,x=>x.SessionId,s=>s.Id,(x,s)=>new { requestId=x.Id, sessionId=x.SessionId, classroomId=s.ClassroomId, status=x.Status, requestedAt=x.RequestedAt, resolvedAt=x.ReviewedAt }).OrderByDescending(x=>x.requestedAt).ThenByDescending(x=>x.requestId).ToListAsync(ct);return Results.Ok(items);}).RequireAuthorization(PlatformPolicies.Student);
-        api.MapGet("/session-join-requests/{requestId:guid}", async (Guid requestId, ClaimsPrincipal user, PlatformDbContext db, CancellationToken ct)=>{var student=UserId(user);var row=await db.SessionJoinRequests.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==requestId&&x.StudentUserId==student,ct);return row is null?Results.NotFound():Results.Ok(row);}).RequireAuthorization(PlatformPolicies.Student);
-        api.MapGet("/sessions/{sessionId:guid}/join-requests", async (Guid sessionId, ClaimsPrincipal user, PlatformDbContext db, CancellationToken ct)=>{var owner=UserId(user);var ok=await db.Sessions.Join(db.Classrooms,s=>s.ClassroomId,r=>r.Id,(s,r)=>new{s,r}).Join(db.Courses,x=>x.r.CourseId,c=>c.Id,(x,c)=>new{x.s,c}).AnyAsync(x=>x.s.Id==sessionId&&x.c.OwnerUserId==owner,ct);if(!ok)return Results.NotFound();return Results.Ok(await db.SessionJoinRequests.AsNoTracking().Where(x=>x.SessionId==sessionId&&x.Status=="Pending").ToListAsync(ct));}).RequireAuthorization(PlatformPolicies.Instructor);
-        api.MapPost("/sessions/{sessionId:guid}/join-requests/{requestId:guid}/approve", async (Guid sessionId,Guid requestId,ClaimsPrincipal user,PlatformDbContext db,IClock clock,HttpContext http,CancellationToken ct)=>{var owner=UserId(user);var ok=await db.Sessions.Join(db.Classrooms,s=>s.ClassroomId,r=>r.Id,(s,r)=>new{s,r}).Join(db.Courses,x=>x.r.CourseId,c=>c.Id,(x,c)=>new{x.s,c}).AnyAsync(x=>x.s.Id==sessionId&&x.c.OwnerUserId==owner,ct);if(!ok)return Results.NotFound();var req=await db.SessionJoinRequests.SingleOrDefaultAsync(x=>x.Id==requestId&&x.SessionId==sessionId,ct);if(req is null)return Results.NotFound();if(req.Status!="Pending")return Results.Ok(new{requestId,status=req.Status});var session=await db.Sessions.SingleAsync(x=>x.Id==sessionId,ct);if(!await db.Enrollments.AnyAsync(x=>x.ClassroomId==session.ClassroomId&&x.UserId==req.StudentUserId,ct))throw new DomainException("session.classroom_membership_required","Approved classroom membership is required.");req.Status="Approved";req.ReviewedBy=owner;req.ReviewedAt=clock.UtcNow;if(!await db.Participants.AnyAsync(x=>x.SessionId==sessionId&&x.UserId==req.StudentUserId,ct))db.Participants.Add(new ParticipantRow{Id=Guid.NewGuid(),SessionId=sessionId,UserId=req.StudentUserId,JoinedAt=clock.UtcNow});db.AuditRecords.Add(AuditFactory.Create(owner,"SessionJoinApproved","SessionJoinRequest",requestId.ToString(),http.TraceIdentifier,clock.UtcNow));await db.SaveChangesAsync(ct);return Results.Ok(new{requestId,status=req.Status});}).RequireAuthorization(PlatformPolicies.Instructor);
-        api.MapPost("/sessions/{sessionId:guid}/join-requests/{requestId:guid}/reject", async (Guid sessionId,Guid requestId,ClaimsPrincipal user,PlatformDbContext db,IClock clock,HttpContext http,CancellationToken ct)=>{var owner=UserId(user);var ok=await db.Sessions.Join(db.Classrooms,s=>s.ClassroomId,r=>r.Id,(s,r)=>new{s,r}).Join(db.Courses,x=>x.r.CourseId,c=>c.Id,(x,c)=>new{x.s,c}).AnyAsync(x=>x.s.Id==sessionId&&x.c.OwnerUserId==owner,ct);if(!ok)return Results.NotFound();var req=await db.SessionJoinRequests.SingleOrDefaultAsync(x=>x.Id==requestId&&x.SessionId==sessionId,ct);if(req is null)return Results.NotFound();if(req.Status=="Pending"){req.Status="Rejected";req.ReviewedBy=owner;req.ReviewedAt=clock.UtcNow;db.AuditRecords.Add(AuditFactory.Create(owner,"SessionJoinRejected","SessionJoinRequest",requestId.ToString(),http.TraceIdentifier,clock.UtcNow));await db.SaveChangesAsync(ct);}return Results.Ok(new{requestId,status=req.Status});}).RequireAuthorization(PlatformPolicies.Instructor);
+        api.MapPost("/sessions/{sessionId:guid}/open", async (Guid sessionId, ClaimsPrincipal user, IClassroomWorkflow workflow, CancellationToken ct) =>
+        { await workflow.SetSessionOpenAsync(UserId(user), sessionId, true, ct); return Results.NoContent(); }).RequireAuthorization(PlatformPolicies.Instructor);
+        api.MapPost("/sessions/{sessionId:guid}/close", async (Guid sessionId, ClaimsPrincipal user, IClassroomWorkflow workflow, CancellationToken ct) =>
+        { await workflow.SetSessionOpenAsync(UserId(user), sessionId, false, ct); return Results.NoContent(); }).RequireAuthorization(PlatformPolicies.Instructor);
+        api.MapDelete("/classrooms/{classroomId:guid}", async (Guid classroomId, ClaimsPrincipal user, IClassroomWorkflow workflow, HttpContext http, CancellationToken ct) =>
+        { await workflow.DeleteClassroomAsync(UserId(user), classroomId, http.TraceIdentifier, ct); return Results.NoContent(); }).RequireAuthorization(PlatformPolicies.Instructor);
+        api.MapGet("/classrooms/{classroomId:guid}/sessions", async (Guid classroomId, ClaimsPrincipal user, IClassroomWorkflow workflow, CancellationToken ct) =>
+            Results.Ok(await workflow.ListClassroomSessionsForMemberAsync(UserId(user), classroomId, ct))).RequireAuthorization(PlatformPolicies.Student);
+        api.MapGet("/sessions/{sessionId:guid}/lobby", async (Guid sessionId, ClaimsPrincipal user, IClassroomWorkflow workflow, CancellationToken ct) =>
+            Results.Ok(await workflow.GetLobbyAsync(UserId(user), sessionId, ct))).RequireAuthorization(PlatformPolicies.Student);
+        api.MapPost("/sessions/{sessionId:guid}/join", async (Guid sessionId, ClaimsPrincipal user, IClassroomWorkflow workflow, CancellationToken ct) =>
+            Results.Ok(await workflow.JoinSessionAsync(UserId(user), sessionId, ct))).RequireAuthorization(PlatformPolicies.Student);
+        api.MapPut("/sessions/{sessionId:guid}/participants/me/team", async (Guid sessionId, SelectTeamRequest request, ClaimsPrincipal user, IClassroomWorkflow workflow, CancellationToken ct) =>
+            Results.Ok(await workflow.SelectTeamAsync(UserId(user), sessionId, request.TeamId, ct))).RequireAuthorization(PlatformPolicies.Student);
+        api.MapPut("/sessions/{sessionId:guid}/participants/me/role", async (Guid sessionId, SelectRoleRequest request, ClaimsPrincipal user, IClassroomWorkflow workflow, CancellationToken ct) =>
+            Results.Ok(await workflow.SelectRoleAsync(UserId(user), sessionId, request.RoleCode, ct))).RequireAuthorization(PlatformPolicies.Student);
+        api.MapPost("/session-join-requests", RejectLegacySessionJoin).RequireAuthorization(PlatformPolicies.Student);
         api.MapPost("/session-joins", RejectLegacySessionJoin).RequireAuthorization(PlatformPolicies.Student);
         return endpoints;
     }
@@ -240,13 +322,11 @@ public static class ClassroomEndpoints
 
     private static bool IsPendingJoinRequestUniqueViolation(Microsoft.EntityFrameworkCore.DbUpdateException ex) =>
         ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_classroom_join_requests_ClassroomId_StudentUserId" };
-    private static bool IsSessionJoinUniqueViolation(Microsoft.EntityFrameworkCore.DbUpdateException ex) =>
-        ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_session_join_requests_SessionId_StudentUserId" };
 
     private static Guid UserId(ClaimsPrincipal user) => Guid.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier) ?? user.FindFirstValue("sub"), out var id)
         ? id : throw new UnauthorizedAccessException("Authenticated subject is missing.");
     private static ValueTask<IResult> RejectLegacySessionJoin() => ValueTask.FromException<IResult>(
-        new DomainException("session.join_approval_required", "Session admission requires instructor approval."));
+        new DomainException("session.join_code_retired", "Session codes are no longer used. Join the classroom, then join the session from the classroom page."));
     private static string GenerateJoinCode() { const string alphabet="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; Span<byte> bytes=stackalloc byte[8]; RandomNumberGenerator.Fill(bytes); Span<char> chars=stackalloc char[8]; for(var i=0;i<chars.Length;i++) chars[i]=alphabet[bytes[i]%alphabet.Length]; return new string(chars); }
 }
 
@@ -258,8 +338,10 @@ public sealed record CreateSessionRequest(Guid ScenarioVersionId, int Seed);
 public sealed record AssignRoleRequest(Guid TeamId, Guid UserId, string RoleCode);
 public sealed record ReadinessRequest(bool Ready);
 public sealed record AdvancePhaseRequest(string TargetPhase);
-public sealed record JoinSessionRequest(string Code);
+public sealed record SelectTeamRequest(Guid TeamId);
+public sealed record SelectRoleRequest(string RoleCode);
 public sealed record JoinClassroomRequest(string Code);
 public sealed record SessionVersionRequest(long ExpectedVersion);
 public sealed record CorrectionNameRequest(string Name, long ExpectedVersion);
 public sealed record MoveMemberRequest(Guid TargetTeamId, long ExpectedVersion);
+public sealed record RemoveParticipantRequest(string? Reason);

@@ -22,6 +22,10 @@ public sealed class SessionSetupConsistencyTests(ClassroomDatabase database) : I
     {
         await using var scope = await database.CreateScope();
         var ids = await scope.BuildStartedSession();
+        var sessionForAdmission = await scope.Platform.Sessions.SingleAsync(x => x.Id == ids.Session);
+        sessionForAdmission.Status = "Draft";
+        sessionForAdmission.IsOpen = true;
+        await scope.Platform.SaveChangesAsync();
         using var factory = new DiscoveryApiFactory(database.ConnectionString);
         using var instructor = Client(factory, ids.Instructor, "Instructor");
         var classroomId = await scope.Platform.Sessions.Where(x => x.Id == ids.Session).Select(x => x.ClassroomId).SingleAsync();
@@ -45,17 +49,10 @@ public sealed class SessionSetupConsistencyTests(ClassroomDatabase database) : I
         }
         await scope.Platform.SaveChangesAsync();
 
-        var codeResponse = await instructor.GetFromJsonAsync<JsonElement>($"/api/v1/sessions/{ids.Session}/join-code");
-        var code = codeResponse.GetProperty("joinCode").GetString();
-        Assert.False(string.IsNullOrWhiteSpace(code));
         foreach (var student in students)
         {
             using var studentClient = Client(factory, student.Id, "Student");
-            var request = await studentClient.PostAsJsonAsync("/api/v1/session-join-requests", new { code });
-            Assert.Equal(HttpStatusCode.Accepted, request.StatusCode);
-            var requestId = (await request.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("requestId").GetGuid();
-            Assert.Equal(HttpStatusCode.OK, (await instructor.PostAsJsonAsync(
-                $"/api/v1/sessions/{ids.Session}/join-requests/{requestId}/approve", new { })).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await studentClient.PostAsJsonAsync($"/api/v1/sessions/{ids.Session}/join", new { })).StatusCode);
         }
 
         // Admission creates only the SessionParticipant; setup must not require a team or role join.

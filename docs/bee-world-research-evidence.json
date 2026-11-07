@@ -1,0 +1,588 @@
+{
+  "researchedOn": "2026-11-07",
+  "individualEvaluationAddendum": {
+    "researchedOn": "2026-11-07",
+    "purpose": "Provenance concepts only; no LRS dependency, copied implementation, specification conformance or scoring-validity claim.",
+    "sources": [
+      {
+        "repository": "adlnet/xAPI-Spec",
+        "path": "xAPI-Data.md",
+        "url": "https://github.com/adlnet/xAPI-Spec/blob/master/xAPI-Data.md",
+        "blobSha": "bacf3605e02551d10e6a106d0bd2ec785381a3d1",
+        "finding": "Actor/action/object/context/time, immutable statements and referenced corrections."
+      },
+      {
+        "repository": "adlnet/xAPI-Spec",
+        "path": "LICENSE",
+        "url": "https://github.com/adlnet/xAPI-Spec/blob/master/LICENSE",
+        "blobSha": "7615b4e85fa24d81f25cec1495e783a3936f1a86",
+        "linesRead": "1-35",
+        "license": "Apache-2.0"
+      }
+    ],
+    "unsuccessfulLookups": [
+      {
+        "repository": "openedx/submissions",
+        "path": "submissions/models.py",
+        "result": "404; no implementation claims based on this path."
+      }
+    ],
+    "additionalLocalSourceInspected": [
+      "src/SimulationPlatform.Simulations.Economics/Macroeconomics/MacroLearningAnalytics.cs",
+      "src/SimulationPlatform.Application/Assessment/AssessmentCommentContracts.cs",
+      "src/SimulationPlatform.Infrastructure/Persistence/EfAssessmentCommentStore.cs",
+      "src/SimulationPlatform.Domain/Runtime/RuntimeRecords.cs",
+      "src/SimulationPlatform.Application/Actions/SubmitAction.cs",
+      "src/SimulationPlatform.Simulations.Core/Contracts/SimulationContracts.cs",
+      "src/SimulationPlatform.Simulations.Economics/CompetitiveMarket/CompetitiveMarketTypes.cs",
+      "src/SimulationPlatform.Simulations.Economics/CompetitiveMarket/CompetitiveMarketAuthoring.cs",
+      "src/SimulationPlatform.Infrastructure/Persistence/EfClassroomWorkflow.cs",
+      "src/SimulationPlatform.Infrastructure/Persistence/Migrations/20261012090000_RoleAssignmentHistory.cs",
+      "src/SimulationPlatform.Api/MacroGameplayEndpoints.cs"
+    ]
+  },
+  "method": "GitHub connector metadata and file reads for twelve primary repositories and one supplemental procedural-map candidate; creator website for assets.",
+  "scope": "Targeted source inspection, not upstream runtime testing. Some reads are excerpts. Blob hashes identify file contents, not repository commits.",
+  "repositories": [
+    {
+      "repository": "phaserjs/phaser",
+      "url": "https://api.github.com/repos/phaserjs/phaser",
+      "defaultBranch": "master",
+      "pushedAt": "2026-08-21T06:56:13Z",
+      "archived": false,
+      "metadataLicense": "MIT"
+    },
+    {
+      "repository": "phaserjs/template-react-ts",
+      "url": "https://api.github.com/repos/phaserjs/template-react-ts",
+      "defaultBranch": "main",
+      "pushedAt": "2026-04-21T08:33:06Z",
+      "archived": false,
+      "metadataLicense": "MIT"
+    },
+    {
+      "repository": "phaserjs/examples",
+      "url": "https://api.github.com/repos/phaserjs/examples",
+      "defaultBranch": "master",
+      "pushedAt": "2026-10-26T02:52:02Z",
+      "archived": false,
+      "metadataLicense": null
+    },
+    {
+      "repository": "mapeditor/tiled",
+      "url": "https://api.github.com/repos/mapeditor/tiled",
+      "defaultBranch": "master",
+      "pushedAt": "2026-11-02T07:53:48Z",
+      "archived": false,
+      "metadataLicense": "NOASSERTION"
+    },
+    {
+      "repository": "Anuken/Mindustry",
+      "url": "https://api.github.com/repos/Anuken/Mindustry",
+      "defaultBranch": "master",
+      "pushedAt": "2026-11-04T20:39:10Z",
+      "archived": false,
+      "metadataLicense": "GPL-3.0"
+    },
+    {
+      "repository": "colyseus/colyseus",
+      "url": "https://api.github.com/repos/colyseus/colyseus",
+      "defaultBranch": "master",
+      "pushedAt": "2026-11-07T01:01:26Z",
+      "archived": false,
+      "metadataLicense": "MIT"
+    },
+    {
+      "repository": "LibreSprite/LibreSprite",
+      "url": "https://api.github.com/repos/LibreSprite/LibreSprite",
+      "defaultBranch": "master",
+      "pushedAt": "2026-10-30T21:59:47Z",
+      "archived": false,
+      "metadataLicense": "GPL-2.0"
+    },
+    {
+      "repository": "SanderMertens/flecs",
+      "url": "https://api.github.com/repos/SanderMertens/flecs",
+      "defaultBranch": "master",
+      "pushedAt": "2026-11-05T16:43:36Z",
+      "archived": false,
+      "metadataLicense": "NOASSERTION"
+    },
+    {
+      "repository": "qiao/PathFinding.js",
+      "url": "https://api.github.com/repos/qiao/PathFinding.js",
+      "defaultBranch": "master",
+      "pushedAt": "2024-06-20T20:59:22Z",
+      "archived": false,
+      "metadataLicense": null
+    },
+    {
+      "repository": "statelyai/xstate",
+      "url": "https://api.github.com/repos/statelyai/xstate",
+      "defaultBranch": "next",
+      "pushedAt": "2026-11-06T15:24:19Z",
+      "archived": false,
+      "metadataLicense": "MIT"
+    },
+    {
+      "repository": "fscheck/FsCheck",
+      "url": "https://api.github.com/repos/fscheck/FsCheck",
+      "defaultBranch": "master",
+      "pushedAt": "2026-10-21T21:36:03Z",
+      "archived": false,
+      "metadataLicense": "BSD-3-Clause"
+    },
+    {
+      "repository": "microsoft/playwright",
+      "url": "https://api.github.com/repos/microsoft/playwright",
+      "defaultBranch": "main",
+      "pushedAt": "2026-11-07T01:02:39Z",
+      "archived": false,
+      "metadataLicense": "Apache-2.0"
+    },
+    {
+      "repository": "ondras/rot.js",
+      "url": "https://api.github.com/repos/ondras/rot.js",
+      "defaultBranch": "master",
+      "pushedAt": "2024-11-13T07:22:29Z",
+      "archived": false,
+      "metadataLicense": "BSD-3-Clause"
+    }
+  ],
+  "files": [
+    {
+      "repository": "phaserjs/template-react-ts",
+      "path": "src/PhaserGame.tsx",
+      "blobSha": "1bf8975455ef4a2420c6f6585e77616426a142c6",
+      "url": "https://github.com/phaserjs/template-react-ts/blob/main/src/PhaserGame.tsx",
+      "linesReturned": 80
+    },
+    {
+      "repository": "phaserjs/template-react-ts",
+      "path": "src/game/EventBus.ts",
+      "blobSha": "c0460b0f7dd4f78ca8367c520dd21515856e65b0",
+      "url": "https://github.com/phaserjs/template-react-ts/blob/main/src/game/EventBus.ts",
+      "linesReturned": 4
+    },
+    {
+      "repository": "phaserjs/template-react-ts",
+      "path": "package.json",
+      "blobSha": "88f28e28ff6f5f8aa099c8c0ed83866acbdcec66",
+      "url": "https://github.com/phaserjs/template-react-ts/blob/main/package.json",
+      "linesReturned": 48
+    },
+    {
+      "repository": "phaserjs/phaser",
+      "path": "src/scene/SceneManager.js",
+      "blobSha": "495ba13eef2f62dfded8c0b1437de21bc73de5bf",
+      "url": "https://github.com/phaserjs/phaser/blob/master/src/scene/SceneManager.js",
+      "linesReturned": 1745
+    },
+    {
+      "repository": "phaserjs/phaser",
+      "path": "src/gameobjects/group/Group.js",
+      "blobSha": "3a2a9b94705403aca29bc091a60b5f4fe85034a6",
+      "url": "https://github.com/phaserjs/phaser/blob/master/src/gameobjects/group/Group.js",
+      "linesReturned": 1768
+    },
+    {
+      "repository": "mapeditor/tiled",
+      "path": "src/libtiled/mapobject.h",
+      "blobSha": "3b9173a47dd0a9ebd598ae4197d074836e4f78fe",
+      "url": "https://github.com/mapeditor/tiled/blob/master/src/libtiled/mapobject.h",
+      "linesReturned": 90
+    },
+    {
+      "repository": "mapeditor/tiled",
+      "path": "COPYING",
+      "blobSha": "951634a551303a1b3bf7a357580aba3a63177296",
+      "url": "https://github.com/mapeditor/tiled/blob/master/COPYING",
+      "linesReturned": 17
+    },
+    {
+      "repository": "Anuken/Mindustry",
+      "path": "core/src/mindustry/world/Block.java",
+      "blobSha": "3de4240ed7c93a62e9644cc964a8401b0086a7fb",
+      "url": "https://github.com/Anuken/Mindustry/blob/master/core/src/mindustry/world/Block.java",
+      "linesReturned": 1710
+    },
+    {
+      "repository": "Anuken/Mindustry",
+      "path": "core/src/mindustry/net/Net.java",
+      "blobSha": "894684c2a761657490561f95268f983709b8b569",
+      "url": "https://github.com/Anuken/Mindustry/blob/master/core/src/mindustry/net/Net.java",
+      "linesReturned": 485
+    },
+    {
+      "repository": "Anuken/Mindustry",
+      "path": "LICENSE",
+      "blobSha": "bc08fe2e41e331fcf35fe07812c5f68f637f79ae",
+      "url": "https://github.com/Anuken/Mindustry/blob/master/LICENSE",
+      "linesReturned": 90
+    },
+    {
+      "repository": "colyseus/colyseus",
+      "path": "packages/core/src/Room.ts",
+      "blobSha": "e1280228cc8e96b42c9ce80bce7afa4c384a6bfb",
+      "url": "https://github.com/colyseus/colyseus/blob/master/packages/core/src/Room.ts",
+      "linesReturned": 2562
+    },
+    {
+      "repository": "SanderMertens/flecs",
+      "path": "include/flecs.h",
+      "blobSha": "9e39955017a590b07a61d5f6e8304badd1bf2684",
+      "url": "https://github.com/SanderMertens/flecs/blob/master/include/flecs.h",
+      "linesReturned": 6168
+    },
+    {
+      "repository": "qiao/PathFinding.js",
+      "path": "src/finders/AStarFinder.js",
+      "blobSha": "d7e6343011ff62b60255c7d15131a6cd25fba8bb",
+      "url": "https://github.com/qiao/PathFinding.js/blob/master/src/finders/AStarFinder.js",
+      "linesReturned": 127
+    },
+    {
+      "repository": "statelyai/xstate",
+      "path": "packages/core/src/StateMachine.ts",
+      "blobSha": "00716b3b1d7507a86858461bd81ac39267951b6f",
+      "url": "https://github.com/statelyai/xstate/blob/next/packages/core/src/StateMachine.ts",
+      "linesReturned": 1392
+    },
+    {
+      "repository": "microsoft/playwright",
+      "path": "LICENSE",
+      "blobSha": "df112373eb2e23e459bf93ec412be1764dc5a38b",
+      "url": "https://github.com/microsoft/playwright/blob/main/LICENSE",
+      "linesReturned": 90
+    },
+    {
+      "repository": "phaserjs/phaser",
+      "path": "LICENSE.md",
+      "blobSha": "33aa21b2adf01a08ca6acb55ddaf8fd2dc4b3368",
+      "url": "https://github.com/phaserjs/phaser/blob/master/LICENSE.md",
+      "linesReturned": 20
+    },
+    {
+      "repository": "colyseus/colyseus",
+      "path": "LICENSE",
+      "blobSha": "1cf9066f4635a3db6e2424b5f896316c2a3a6d45",
+      "url": "https://github.com/colyseus/colyseus/blob/master/LICENSE",
+      "linesReturned": 21
+    },
+    {
+      "repository": "SanderMertens/flecs",
+      "path": "LICENSE",
+      "blobSha": "84c701ef1436dee2c8a9344693fe877eee2a2b3c",
+      "url": "https://github.com/SanderMertens/flecs/blob/master/LICENSE",
+      "linesReturned": 23
+    },
+    {
+      "repository": "statelyai/xstate",
+      "path": "LICENSE",
+      "blobSha": "fc1fe941e274cd39e9a028e91f4921170ec26fde",
+      "url": "https://github.com/statelyai/xstate/blob/next/LICENSE",
+      "linesReturned": 22
+    },
+    {
+      "repository": "fscheck/FsCheck",
+      "path": "License.txt",
+      "blobSha": "f94547651d2805335f961d64c3fa2f8ef1ee5cca",
+      "url": "https://github.com/fscheck/FsCheck/blob/master/License.txt",
+      "linesReturned": 12
+    },
+    {
+      "repository": "LibreSprite/LibreSprite",
+      "path": "src/app/commands/cmd_export_sprite_sheet.cpp",
+      "blobSha": "1ea831d28b55893c61322c8dd45680b04499c207",
+      "url": "https://github.com/LibreSprite/LibreSprite/blob/master/src/app/commands/cmd_export_sprite_sheet.cpp",
+      "linesReturned": 130
+    },
+    {
+      "repository": "mapeditor/tiled",
+      "path": "docs/reference/json-map-format.rst",
+      "blobSha": "7815304263d0cf5f4fa841c621780f4d0d3a429d",
+      "url": "https://github.com/mapeditor/tiled/blob/master/docs/reference/json-map-format.rst",
+      "linesReturned": 130
+    },
+    {
+      "repository": "microsoft/playwright",
+      "path": "packages/playwright/src/index.ts",
+      "blobSha": "d4325dd97f6c658a06d607cf251623f1000d03e1",
+      "url": "https://github.com/microsoft/playwright/blob/main/packages/playwright/src/index.ts",
+      "linesReturned": 130
+    },
+    {
+      "repository": "fscheck/FsCheck",
+      "path": "src/FsCheck/Runner.fs",
+      "blobSha": "5e8d133156957498261aaafe730bdc0da5ac8e09",
+      "url": "https://github.com/fscheck/FsCheck/blob/master/src/FsCheck/Runner.fs",
+      "linesReturned": 130
+    },
+    {
+      "repository": "phaserjs/examples",
+      "path": "public/src/tilemap/collision/simple map.js",
+      "blobSha": "7f943cce12cac4d04fc376f12744c7a6d99ea379",
+      "url": "https://github.com/phaserjs/examples/blob/master/public/src/tilemap/collision/simple%20map.js",
+      "linesReturned": 83
+    },
+    {
+      "repository": "LibreSprite/LibreSprite",
+      "path": "LICENSE.txt",
+      "blobSha": "d159169d1050894d3ea3b98e1c965c4058208fe1",
+      "url": "https://github.com/LibreSprite/LibreSprite/blob/master/LICENSE.txt",
+      "linesReturned": 340
+    },
+    {
+      "repository": "mapeditor/tiled",
+      "path": "LICENSE.GPL",
+      "blobSha": "d159169d1050894d3ea3b98e1c965c4058208fe1",
+      "url": "https://github.com/mapeditor/tiled/blob/master/LICENSE.GPL",
+      "linesReturned": 340
+    },
+    {
+      "repository": "phaserjs/phaser",
+      "path": "src/tilemaps/Tilemap.js",
+      "blobSha": "c7db5bb57feccecc5af2b4a003c7bc24cd68ddff",
+      "url": "https://github.com/phaserjs/phaser/blob/master/src/tilemaps/Tilemap.js",
+      "linesReturned": 2752
+    },
+    {
+      "repository": "phaserjs/phaser",
+      "path": "src/cameras/2d/Camera.js",
+      "blobSha": "b38251d62db582e8fb8232e5fa171e9e45361045",
+      "url": "https://github.com/phaserjs/phaser/blob/master/src/cameras/2d/Camera.js",
+      "linesReturned": 965
+    },
+    {
+      "repository": "phaserjs/phaser",
+      "path": "src/physics/arcade/World.js",
+      "blobSha": "546bab50864913b1d2309ac329e0a8f39b54120c",
+      "url": "https://github.com/phaserjs/phaser/blob/master/src/physics/arcade/World.js",
+      "linesReturned": 2511
+    },
+    {
+      "repository": "phaserjs/phaser",
+      "path": "src/loader/LoaderPlugin.js",
+      "blobSha": "cdd1993b42fbca6f7bc5ad61887c4aa221ad5ac2",
+      "url": "https://github.com/phaserjs/phaser/blob/master/src/loader/LoaderPlugin.js",
+      "linesReturned": 1306
+    },
+    {
+      "repository": "phaserjs/phaser",
+      "path": "src/input/keyboard/KeyboardPlugin.js",
+      "blobSha": "0aa9a7f5921157e28b7ae4499963858ef09a4a95",
+      "url": "https://github.com/phaserjs/phaser/blob/master/src/input/keyboard/KeyboardPlugin.js",
+      "linesReturned": 957
+    },
+    {
+      "repository": "phaserjs/phaser",
+      "path": "src/animations/AnimationManager.js",
+      "blobSha": "fc9cd932664e3fc49cceb16254fe2e347397894c",
+      "url": "https://github.com/phaserjs/phaser/blob/master/src/animations/AnimationManager.js",
+      "linesReturned": 1076
+    },
+    {
+      "repository": "Anuken/Mindustry",
+      "path": "core/src/mindustry/world/blocks/production/GenericCrafter.java",
+      "blobSha": "1f73d69156893b800d9af6741573c3fd1731e3d3",
+      "url": "https://github.com/Anuken/Mindustry/blob/master/core/src/mindustry/world/blocks/production/GenericCrafter.java",
+      "linesReturned": 394
+    },
+    {
+      "repository": "Anuken/Mindustry",
+      "path": "core/src/mindustry/core/NetServer.java",
+      "blobSha": "cbc089ebbfe311a5a7a26cb2fb2f88046de998ea",
+      "url": "https://github.com/Anuken/Mindustry/blob/master/core/src/mindustry/core/NetServer.java",
+      "linesReturned": 1491
+    },
+    {
+      "repository": "colyseus/colyseus",
+      "path": "packages/core/src/serializer/SchemaSerializer.ts",
+      "blobSha": "dd4b9a231e9e826be2b6b28b03cf185891fd7dc4",
+      "url": "https://github.com/colyseus/colyseus/blob/master/packages/core/src/serializer/SchemaSerializer.ts",
+      "linesReturned": 443
+    },
+    {
+      "repository": "phaserjs/examples",
+      "path": "public/src/camera/follow user controlled sprite.js",
+      "blobSha": "5fa01d7c9690150714bb59acd79a98a84da1aa89",
+      "url": "https://github.com/phaserjs/examples/blob/master/public/src/camera/follow%20user%20controlled%20sprite.js",
+      "linesReturned": 80
+    },
+    {
+      "repository": "phaserjs/examples",
+      "path": "public/src/tilemap/create from objects.js",
+      "blobSha": "894a0a657d76a2a7a423e488eba9e4b4a9d35b77",
+      "url": "https://github.com/phaserjs/examples/blob/master/public/src/tilemap/create%20from%20objects.js",
+      "linesReturned": 69
+    },
+    {
+      "repository": "phaserjs/examples",
+      "path": "public/src/tilemap/tiled  multi tileset.js",
+      "blobSha": "4b892a9a33e8850434f5359018a760ad2dcfaa30",
+      "url": "https://github.com/phaserjs/examples/blob/master/public/src/tilemap/tiled%20%20multi%20tileset.js",
+      "linesReturned": 72
+    },
+    {
+      "repository": "qiao/PathFinding.js",
+      "path": "package.json",
+      "blobSha": "9477e4614882f415c8e1512bff146efabe062d8d",
+      "url": "https://github.com/qiao/PathFinding.js/blob/master/package.json",
+      "linesReturned": 2
+    },
+    {
+      "repository": "ondras/rot.js",
+      "path": "README.md",
+      "blobSha": "a90e70a198efeeb78c8cfc3db752f4471deae64d",
+      "url": "https://github.com/ondras/rot.js/blob/master/README.md",
+      "linesReturned": 60
+    },
+    {
+      "repository": "ondras/rot.js",
+      "path": "license.txt",
+      "blobSha": "035c4f402a2693f505b9f5fbe8917eb275edc037",
+      "url": "https://github.com/ondras/rot.js/blob/master/license.txt",
+      "linesReturned": 26
+    },
+    {
+      "repository": "ondras/rot.js",
+      "path": "src/map/digger.ts",
+      "blobSha": "47d48e1f7c16feaae1179ca48a32314ffb45fef4",
+      "url": "https://github.com/ondras/rot.js/blob/master/src/map/digger.ts",
+      "linesReturned": 260
+    },
+    {
+      "repository": "ondras/rot.js",
+      "path": "src/path/astar.ts",
+      "blobSha": "e64e110017e9512663adcca2733c98dfc4c68741",
+      "url": "https://github.com/ondras/rot.js/blob/master/src/path/astar.ts",
+      "linesReturned": 110
+    },
+    {
+      "repository": "phaserjs/phaser",
+      "path": "README.md",
+      "blobSha": "15fb582058a775acce50d390dbabef4b2b5e19af",
+      "url": "https://github.com/phaserjs/phaser/blob/master/README.md",
+      "linesReturned": 100
+    },
+    {
+      "repository": "phaserjs/template-react-ts",
+      "path": "README.md",
+      "blobSha": "bccf694ffc869b539633879da39a4caa407dd535",
+      "url": "https://github.com/phaserjs/template-react-ts/blob/main/README.md",
+      "linesReturned": 100
+    },
+    {
+      "repository": "phaserjs/examples",
+      "path": "README.md",
+      "blobSha": "3e5c46854f37742c6d11c6bb2968c87e5e9834dc",
+      "url": "https://github.com/phaserjs/examples/blob/master/README.md",
+      "linesReturned": 31
+    },
+    {
+      "repository": "mapeditor/tiled",
+      "path": "README.md",
+      "blobSha": "8705f521dcec134320e3848354e86a02e90c3999",
+      "url": "https://github.com/mapeditor/tiled/blob/master/README.md",
+      "linesReturned": 100
+    },
+    {
+      "repository": "Anuken/Mindustry",
+      "path": "README.md",
+      "blobSha": "33b4b0550d1fa9fa6e37623093ca508d0e726c97",
+      "url": "https://github.com/Anuken/Mindustry/blob/master/README.md",
+      "linesReturned": 80
+    },
+    {
+      "repository": "colyseus/colyseus",
+      "path": "README.md",
+      "blobSha": "2e23d28889bddee86437a34fe2ce3b41fa48bd34",
+      "url": "https://github.com/colyseus/colyseus/blob/master/README.md",
+      "linesReturned": 100
+    },
+    {
+      "repository": "LibreSprite/LibreSprite",
+      "path": "README.md",
+      "blobSha": "6bd10c76f627fe6de052807eeddf4ac94699b4ec",
+      "url": "https://github.com/LibreSprite/LibreSprite/blob/master/README.md",
+      "linesReturned": 36
+    },
+    {
+      "repository": "SanderMertens/flecs",
+      "path": "README.md",
+      "blobSha": "11b763684a807acc81c3a204f46fe765b8b4c4b9",
+      "url": "https://github.com/SanderMertens/flecs/blob/master/README.md",
+      "linesReturned": 100
+    },
+    {
+      "repository": "qiao/PathFinding.js",
+      "path": "README.md",
+      "blobSha": "39e06a5d6e5f41b39df5137b6d395bb646b65973",
+      "url": "https://github.com/qiao/PathFinding.js/blob/master/README.md",
+      "linesReturned": 100
+    },
+    {
+      "repository": "statelyai/xstate",
+      "path": "README.md",
+      "blobSha": "abe6f994dd89c0cec5a0320a8f51fab1685fb0b9",
+      "url": "https://github.com/statelyai/xstate/blob/next/README.md",
+      "linesReturned": 100
+    },
+    {
+      "repository": "fscheck/FsCheck",
+      "path": "README.md",
+      "blobSha": "a27761aaf3f2e38e2939c22934b7f67cb5875c4b",
+      "url": "https://github.com/fscheck/FsCheck/blob/master/README.md",
+      "linesReturned": 54
+    },
+    {
+      "repository": "microsoft/playwright",
+      "path": "README.md",
+      "blobSha": "43bc9ca68d1e0d5045fb4b3458ec427d6b06edc9",
+      "url": "https://github.com/microsoft/playwright/blob/main/README.md",
+      "linesReturned": 100
+    }
+  ],
+  "unsuccessfulLookups": [
+    {
+      "repository": "LibreSprite/LibreSprite",
+      "path": "src/app/file/sprite_sheet_exporter.cpp",
+      "error": "Not found; no implementation claims based on this path."
+    },
+    {
+      "repository": "fscheck/FsCheck",
+      "path": "LICENSE",
+      "error": "Not found; no implementation claims based on this path."
+    },
+    {
+      "repository": "phaserjs/examples",
+      "path": "LICENSE",
+      "error": "Not found; no implementation claims based on this path."
+    },
+    {
+      "repository": "qiao/PathFinding.js",
+      "path": "LICENSE",
+      "error": "Not found; no implementation claims based on this path."
+    },
+    {
+      "repository": "phaserjs/examples",
+      "path": "public/src/camera/follow.js",
+      "error": "Not found; no implementation claims based on this path."
+    },
+    {
+      "repository": "qiao/PathFinding.js",
+      "path": "LICENSE.txt",
+      "error": "Not found; no implementation claims based on this path."
+    }
+  ],
+  "assetSources": [
+    {
+      "url": "https://kenney.nl/assets/tiny-town",
+      "finding": "Creator lists CC0, 16x16, 130 files; archive not downloaded."
+    },
+    {
+      "url": "https://kenney.nl/support",
+      "finding": "Commercial-use permission; no mandatory attribution; logo reserved."
+    }
+  ]
+}
