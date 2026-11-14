@@ -2,6 +2,8 @@
 
 Audited 2026-11-07. Baseline HEAD: `f6979a88986498b7666b3b44355f90a30a274357` plus the existing, uncommitted classroom/lobby/participant changes. This is a working-tree audit, not a claim about HEAD alone. Those changes were preserved. No game implementation or migration was added by this audit.
 
+Implementation addendum, 2026-11-14: [Batch 3A](bee-world-batch-3a.md) adds a dedicated world SignalR hub using the existing JWT/Identity/session-access infrastructure, bounded in-memory presence and server navigation validation. See the [v1 protocol](bee-world-presence-v1.md) for current contracts, polling-based lifecycle cleanup and single-instance limitations. The historical findings below remain dated audit evidence; this addendum does not imply multiplayer frontend integration or economic proximity authorization.
+
 Read with [research](bee-world-open-source-research.md) and [architecture proposal](bee-world-architecture-proposal.md). Paths below are relative to the backend unless marked frontend. Findings describe inspected source; risks explicitly identify interpretations requiring tests.
 
 ## 1. Solution and dependencies

@@ -18,7 +18,7 @@ using SimulationPlatform.Simulations.Core.World;
 
 namespace Tests.Integration;
 
-public sealed class WorldFoundationAcceptanceTests(ClassroomDatabase database) : IClassFixture<ClassroomDatabase>
+public sealed partial class WorldFoundationAcceptanceTests(ClassroomDatabase database) : IClassFixture<ClassroomDatabase>
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 

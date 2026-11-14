@@ -82,7 +82,8 @@ builder.Services.AddAuthentication().AddJwtBearer(options =>
         OnMessageReceived = context =>
         {
             var token = context.Request.Query["access_token"];
-            if (!string.IsNullOrWhiteSpace(token) && context.HttpContext.Request.Path.StartsWithSegments("/hubs/sessions"))
+            if (!string.IsNullOrWhiteSpace(token) && (context.HttpContext.Request.Path.StartsWithSegments("/hubs/sessions") ||
+                context.HttpContext.Request.Path.StartsWithSegments("/hubs/world")))
                 context.Token = token;
             return Task.CompletedTask;
         },
@@ -133,6 +134,19 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddHostedService<DatabaseInitializer>();
 builder.Services.AddSingleton<IIntegrationEventPublisher, SignalRIntegrationEventPublisher>();
 builder.Services.AddSingleton<SessionConnectionRegistry>();
+builder.Services.AddSingleton<SimulationPlatform.Infrastructure.World.WorldPresenceStore>();
+builder.Services.AddScoped<WorldPresenceAccess>();
+builder.Services.AddSingleton(new WorldNavigationRegistration(
+    SimulationPlatform.Simulations.Economics.CompetitiveMarket.World.CompetitiveMarketWorldProjector.DefaultBinding));
+builder.Services.AddSingleton<WorldPresenceDelivery>();
+builder.Services.AddSingleton<WorldPresenceLimiter>();
+builder.Services.AddHostedService<WorldPresenceCleanup>();
+builder.Services.AddSignalR().AddHubOptions<WorldPresenceHub>(options =>
+{
+    options.MaximumReceiveMessageSize = 2048;
+    options.MaximumParallelInvocationsPerClient = 1;
+    options.StreamBufferCapacity = 1;
+});
 builder.Services.AddHostedService<OutboxDispatcher>();
 builder.Services.AddSingleton<SupplyDemandModel>();
 builder.Services.AddSingleton<ISimulationModel>(sp => sp.GetRequiredService<SupplyDemandModel>());
@@ -375,6 +389,7 @@ app.MapPost("/api/v1/sessions/{sessionId:guid}/rounds/current/execute", async (G
     return Results.Ok(await handler.HandleAsync(new(sessionId, request.TeamId, actorId, request.ExecutionId, http.TraceIdentifier), ct));
 }).RequireAuthorization(PlatformPolicies.Instructor);
 app.MapHub<SessionHub>("/hubs/sessions");
+app.MapHub<WorldPresenceHub>("/hubs/world", options => options.CloseOnAuthenticationExpiration = true);
 app.MapWorldFoundation();
 app.MapClassroomWorkflow();
 app.MapMacroGameplay();

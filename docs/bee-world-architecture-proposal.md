@@ -1,6 +1,6 @@
 # Honeyville: research-backed architecture proposal
 
-Status: architecture baseline, 2026-11-07. The subsequently authorized **Batch 1 backend foundation** and **Batch 2 local Honeyville frontend** are implemented; see [Batch 1](bee-world-batch-1.md) and [Batch 2](bee-world-batch-2.md) for scope, exact files, validation and limitations. The roadmap below is the broader design, not a claim that durable world recovery, multiplayer movement or assessment phases are complete. Those later capabilities remain unimplemented. Read with the [repository audit](bee-world-backend-audit.md), [twelve-repository research report](bee-world-open-source-research.md), and [source evidence manifest](bee-world-research-evidence.json).
+Status: architecture baseline, 2026-11-07. Subsequently authorized [Batch 1 backend foundation](bee-world-batch-1.md), [Batch 2 local Honeyville frontend](bee-world-batch-2.md), and [Batch 3A backend presence](bee-world-batch-3a.md) are implemented. The [presence v1 protocol](bee-world-presence-v1.md) supersedes section 8's proposed team-room/direction-intent transport for this batch: public presence is session scoped and position proposals receive server-time speed and swept geometry validation. Multiplayer frontend wiring, durable economic world deltas and assessment phases remain future work. Read with the [repository audit](bee-world-backend-audit.md), [twelve-repository research report](bee-world-open-source-research.md), and [source evidence manifest](bee-world-research-evidence.json).
 
 | Requested deliverable | Location |
 |---|---|

@@ -1,6 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <EmbeddedResource Include="World/honeyville-navigation-v1.json" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\SimulationPlatform.Application\SimulationPlatform.Application.csproj" />
     <ProjectReference Include="..\SimulationPlatform.Domain\SimulationPlatform.Domain.csproj" />
     <ProjectReference Include="..\SimulationPlatform.Simulations.Core\SimulationPlatform.Simulations.Core.csproj" />
