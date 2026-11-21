@@ -2,6 +2,8 @@
 
 Status: architecture baseline, 2026-11-07. Subsequently authorized [Batch 1 backend foundation](bee-world-batch-1.md), [Batch 2 local Honeyville frontend](bee-world-batch-2.md), and [Batch 3A backend presence](bee-world-batch-3a.md) are implemented. The [presence v1 protocol](bee-world-presence-v1.md) supersedes section 8's proposed team-room/direction-intent transport for this batch: public presence is session scoped and position proposals receive server-time speed and swept geometry validation. Multiplayer frontend wiring, durable economic world deltas and assessment phases remain future work. Read with the [repository audit](bee-world-backend-audit.md), [twelve-repository research report](bee-world-open-source-research.md), and [source evidence manifest](bee-world-research-evidence.json).
 
+**Governing update, 2026-11-20:** [Educational foundations](model-simulator-educational-foundations.md) supersede conflicting earlier assumptions. Essential academic actions and information must be available without movement, presence, proximity, a world epoch, assets or a successful projector. Existing movement validation remains intact. [Nectar Market design](honeyville-nectar-market-scenario-design.md) and the [revised Batch 4A proposal](bee-world-batch-4a-proposal.md) are pending approval; Batch 4A is not implemented. The adjacent frontend Batch 3B report records delivered presence integration with live acceptance still pending. Earlier diagrams, API sketches and phase numbering below are design history, not current implementation contracts or approval to add features.
+
 | Requested deliverable | Location |
 |---|---|
 | 1. Existing backend audit | [Audit: actual paths, interfaces, pipeline, permissions and gaps](bee-world-backend-audit.md) |
@@ -79,7 +81,7 @@ Use a sparse entity dictionary with explicit optional components. This adopts EC
 | World snapshot | Complete derived public instance state at a revision, binding identity, source stamp; excludes poses and private decisions |
 | World delta | Base and next revision, source stamp, entity upserts/removals, bounded cues; ordered within one stream |
 | Cue | Optional transient presentation hint derived from released outcomes; stable ID and bounded duration; never updates mathematics |
-| Interaction | Target + existing scenario action + UI schema key + optional proximity policy; live eligibility is computed per principal |
+| Interaction | Optional facility entry point to an existing scenario action/UI schema; the same academic action is accessible outside the world; eligibility is identity/role/phase based |
 | Presence | Ephemeral actor pose/heading/animation/presence sequence; server accepted, not simulation truth or PostgreSQL frame log |
 
 Keep static tile layers in immutable assets, not in every snapshot. Initially use flat entities plus region IDs; allow optional visual parent references later with acyclic validation. Do not duplicate Phaser's scene graph on the server. A simple immutable collision grid and zone rectangles support navigation/proximity; introduce a spatial index only after measurements justify it. Author non-rectangular visuals freely, but initially compile only a documented collision subset into equivalent supported cells/rectangles.
@@ -99,7 +101,7 @@ public sealed record WorldBinding(
 
 public sealed record WorldInteractionBinding(
     string Id, string TargetEntityId, string ActionCode,
-    string PayloadSchemaId, bool RequiresProximity);
+    string PayloadSchemaId);
 
 public sealed record WorldStream(Guid SessionId, Guid TeamId, string Epoch);
 public sealed record WorldTransform(decimal X, decimal Y, decimal Rotation);
@@ -307,21 +309,21 @@ flowchart LR
 
 ## 7. Deny-by-default interaction path
 
-An interaction menu is a suggestion, not an authorization token. The backend resolves the template entity and immutable binding; that binding maps the interaction to an existing action code. Client does not select model, capabilities, arbitrary target metadata or code to execute.
+An interaction menu is a suggestion, not an authorization token. Optional facility metadata can point to an existing scenario action/form, but the academic command is resolved from the frozen scenario and current assignment, not granted by a building or world binding. Client does not select model, capabilities or arbitrary code to execute. The same essential form and information remain available through the non-spatial session workspace.
 
 Required checks at submission:
 
 1. Claims identity, active participant episode, matching session/team, current unrevoked assignment, Running status and non-read-only mode.
-2. Frozen scenario/binding and compatible projector/template; target exists in this instance/region; interaction explicitly registered and action present in scenario.
+2. Frozen scenario, enabled academic action and model compatibility. Optional facility metadata must resolve safely when used, but missing world binding/projector/target/presence must not deny the same essential action through the conventional session UI.
 3. Existing required capability, action phase, rule count/preconditions; reject stale expected round/phase before accepting into a different round.
-4. If configured, accepted server proximity evidence for this actor/connection/presence epoch, sufficiently fresh; fail closed on stale/missing evidence.
+4. Equivalent non-spatial access and scenario-defined decision opportunity; do not require avatar proximity, presence lease, movement epoch or successful rendering for essential decisions.
 5. Existing model payload validation and invariants; atomically persist via existing submission/idempotency services.
 
 Reuse the existing HTTP action contract internally through a shared authorized application service, not an HTTP call from one endpoint to another. Extract current endpoint membership/status checks into that boundary so world/hub/future callers cannot bypass them. Preserve existing authorization behavior and keep instructor shock commands separate.
 
-Proximity must never be enforced only on the new world route while `/actions` remains an unrestricted alternate path. The shared boundary looks up whether the frozen action is world-bound and applies its target/proximity rule for *every* submission path. First coding batch does not enable proximity. If an old client cannot supply required world context, it receives a specific world-context-required error for that new world-enabled scenario; legacy non-world scenarios continue unchanged. Instructor commands retain explicit existing ownership checks.
+The canonical `/actions` route remains an equitable academic path, not a bypass to be closed by world gating. Share academic identity/membership/role/phase/model validation across transports. Essential Nectar Market submissions must not require facility context or return world-context-required merely because a student uses the session workspace. Instructor commands retain explicit ownership checks. A future academically justified spatial model requires separate approval and an equitable alternative; no such exception is enabled here.
 
-For requests, keep existing user/key scope and payload deep comparison, but extend idempotency equivalence for world interactions to include target, interaction, binding/epoch, expected round/phase and resolved action. Persist that context atomically using the existing idempotency infrastructure or additive nullable submission metadata; do not silently drop it when calling the old handler. A repeat of an accepted identical request returns its original receipt even if the actor has since moved, after current read-access authorization. A changed request/key pair conflicts. Permission revocation must not expose an old receipt to an unauthorized principal.
+For requests, retain existing user/key scope and payload deep comparison. Review additive expected round/phase context for opt-in scenario commands and carry it consistently through validation and retry equivalence. Do not make economic identity depend on which facility or menu opened the same form. A repeat of an accepted identical request returns its original receipt after current read-access authorization. A changed request/key pair conflicts; revocation must not expose an old receipt to an unauthorized principal. Exact additive contracts await Batch 4A approval.
 
 Expected revision is an optimistic UI freshness signal; refresh if relevant preconditions changed, rather than reject all requests merely because an unrelated board indicator changed. Expected round/phase and server validation prevent decisions leaking into later rounds. Transactionally re-read membership/assignment/phase with submission persistence to close precheck races. Use trusted server state for target capacity/resources; client fields are never authority.
 
@@ -335,7 +337,7 @@ Client predicts movement immediately in Phaser and sends normalized direction in
 
 Proposed initial settings: 10Hz client intent, 20Hz server navigation step, 10Hz coalesced pose batches; server movement speed/map bounds from template, not client. Per-connection token bucket plus per-user cap prevents multiple connections multiplying speed. One controlling connection per user per instance; newest authorized lease supersedes previous control. Interpolate remote actors over roughly 100–150ms and reconcile local accepted poses; do not block input on a round-trip. These values require measured tuning.
 
-Trusted proximity: actor must have a current controlling lease and accepted pose in the same region within a template-defined interaction radius, checked at receipt against server timestamp/tick. Use swept/grid path validation so a valid endpoint cannot tunnel across a wall. Initially use orthogonal grid collision and prohibit teleports except server spawn/approved region transition. Pose freshness budget initially 500ms; fail closed when stale. Brief disconnect/reconnect respawns safely; do not accept client resume positions. Economic actions execute at accepted time; subsequent walking away does not undo a committed decision.
+Movement integrity remains useful independently of academic permission: validate speed, swept static geometry, sequences and leases under the implemented presence v1 protocol. The earlier economic proximity prerequisite is withdrawn under the educational foundations. Nectar Market actions must remain available without any pose or controlling lease; proximity can suggest an optional panel, not grant academic opportunity. Any future explicitly spatial academic mechanism needs separate model/fairness approval.
 
 All queues are bounded. Slow clients receive latest pose batches rather than accumulating every step. SignalR sends use deadlines and per-client/room failure isolation; a blocked client must not stall all rooms. Movement does not use PostgreSQL/outbox. Expire disconnected actors after e.g. 15s grace, empty rooms after 60s, and clean up on participant removal/session completion. Configure rate and message-size limits; do not let an unauthenticated request allocate rooms. Begin with a single API instance, no backplane. Horizontal scale later needs explicit room ownership; a Redis SignalR backplane alone does not synchronize authoritative pose state.
 
@@ -358,7 +360,7 @@ Existing outbox is used for committed lifecycle/results notifications and future
 
 Individual decision history, private feedback and instructor evaluation/review APIs are additive and specified in section 15.7. Their authorization is independent of world presence; no individual assessment data is broadcast to an instance group.
 
-All routes below are proposed under `/api/v1`; existing routes remain unless the explicitly opted-in world scenario requires new context. Authenticate every query and derive allowed instance from current membership; return existing not-found convention for foreign resources. Response cache headers are private/no-store for principal-dependent data. Asset paths may be public only when they contain no scenario secrets.
+Routes below are historical future sketches under `/api/v1`, not the current Batch 4A scope. Essential academic submissions retain the canonical `/actions` route without required world context. Authenticate every query and derive allowed instance from current membership; return existing not-found convention for foreign resources. Response cache headers are private/no-store for principal-dependent data. Asset paths may be public only when they contain no scenario secrets.
 
 | Endpoint | Semantics |
 |---|---|
@@ -366,7 +368,7 @@ All routes below are proposed under `/api/v1`; existing routes remain unless the
 | `GET /sessions/{id}/world/snapshot` | Latest released public snapshot plus source freshness; instructor team query is explicitly ownership-checked |
 | `GET /sessions/{id}/world/recovery?epoch=E&afterRevision=R` | Contiguous retained deltas through a stated revision, else full snapshot; page/count/byte limits and stable through revision |
 | `GET /sessions/{id}/world/entities/{entityId}/interactions` | Live per-principal availability/reason codes/schema references; no grant from client location |
-| `POST /sessions/{id}/world/interactions` | World context plus existing action payload; `Idempotency-Key`; 202 receipt on acceptance, economic result only after execution |
+| `POST /sessions/{id}/world/interactions` | Deferred optional presentation adapter, not required for Batch 4A; essential academic actions retain equivalent non-spatial access through `/actions` |
 | `GET /world/templates` | Approved compatible catalog metadata, bounded/paginated; excludes private scenario data |
 | Existing `/sessions/{id}/commands/pause`, `/resume`, `/advance-phase` | Instructor simulation controls; no duplicate world economic control API |
 | `POST /sessions/{id}/world/commands/reset-presence` (later) | Owned instructor, audited/idempotent, accepted spawn reset only; never resets model state |
@@ -434,9 +436,9 @@ Reuse existing xUnit/PostgreSQL/architecture infrastructure; add FsCheck only wh
 | Model independence | Core layers cannot reference economics/Phaser; projectors for three family-shaped fixtures use same DTOs |
 | Projection determinism | Stable ordering/IDs, canonical hash, invariant culture, pinned content; same source repeats byte-identical canonical state; no clock/random/GUID dependence |
 | Session/team/privacy isolation | Cross-session/team/role/spectator query and subscription attempts denied; public output excludes private valuations and unreleased results |
-| Role and action authorization | Unknown/removed target, unregistered action, revoked membership, wrong assignment/phase, alternate `/actions` path, stale proximity and pause races deny without writes |
+| Role and action authorization | Unregistered action, revoked membership, wrong assignment/team/phase and pause races deny without writes; essential academic actions remain available without presence/proximity/world assets |
 | Transaction consistency | Parallel submit/execution and configured action-count limits; no double execution; failed invariant rolls back; no phantom purchase feature assumed |
-| Idempotency | Same key/same world context returns same receipt; changed payload/target/round conflicts; concurrent duplicate keys commit once |
+| Idempotency | Same key/same academic command returns same receipt after access checks; reviewed stale-round handling and changed-command conflicts; concurrent duplicate keys commit once regardless of UI entry point |
 | Recovery and ordering | Duplicate/shuffled/missing notifications/deltas, startup race, response from old team, epoch change, expired delta retention and source changes during publication all converge |
 | Projector failure | Throw/timeout/invalid prefab/cache write failure after model commit leaves authoritative snapshot/results usable; recovery reports stale/unavailable explicitly |
 | Outbox failure | Inject crash after publish before mark-processed, expired lease and two dispatchers; no repeated outcome or corrupt revision chain |
@@ -459,14 +461,14 @@ Initial acceptance targets to validate: p95 frame time <=33ms on named target la
 | 1: minimal backend preparation | First coding batch below | Boundary/auth regression | Legacy tests plus pure projection/contract tests pass; no required DB migration |
 | 2: derived recovery | Add optional manifest binding, validator/freeze support, cache schema/materializer and HTTP bootstrap/recovery | Source races, privacy, hash compatibility | Old manifests unchanged; concurrent publication yields one chain; cache failure cannot fail model execution |
 | 3: local playable map | Pin Phaser, implement lifecycle bridge, Tiled import/nav artifact, avatar/camera/collision, React forms | Engine version drift, asset inconsistency | Existing frontend builds; scene cleanup/input/assets verified; map is functional code/data |
-| 4: server presence/proximity | Extend hub, controlling leases, validated navigation and same-scope groups; gate all action paths | Cheating, group leak, backlog | Forged paths/rates denied; no movement DB writes; reconnect/reset/cleanup pass |
+| 4: server presence | Controlling leases, validated navigation and authorized peer delivery; implemented Batch 3A/3B contracts govern | Presence leak, backlog, technical access barriers | Forged movement denied; no frame writes; recovery/cleanup pass; presence never gates essential academic actions |
 | 5: Nectar Market E2E | Bind existing actions; released results projector; instructor team spectating/replay | Misleading metrics, role capacity confusion | Full twelve-step experience below with exact computed outcomes |
 | 6: classroom validation | 20–30 users, failure/load/browser/accessibility runs; tuning and observability | Hardware/network bottleneck | Published measurements meet agreed budgets and no state/privacy failures |
 | 7: extension proof | Trade/Solow fixture projectors; later full model proposals separately | Hidden economics coupling | Generic schema works without universal economy assumptions |
 
 The parallel assessment track in section 16 starts with attribution before any numerical evaluation. World phases do not authorize scores or leaderboard delivery. Attribution can ship independently of Phaser, movement and world-cache migrations; validated information/objective capture must precede automated decision-quality judgments.
 
-Playable acceptance walkthrough: instructor selects/publishes validated scenario → creates classroom session → students use classroom admission and open-session join → teams/roles/readiness confirmed → enter Honeyville → move with collision/camera → approach market → only permitted bid/ask/prediction form appears → submit receives idempotent pending receipt → instructor locks and executes → released model numbers change board/aggregate activity → instructor inspects team results and advances. Disconnect/reconnect during this walkthrough must recover the released state and accepted receipt without replaying an economic action.
+Revised academic acceptance walkthrough: instructor publishes an approved scenario → creates a session → students use existing admission/join → teams/roles/readiness confirmed → observe/analyze in the accessible session workspace → optionally explore Honeyville/open the same form at the market → submit authorized decisions and recover accepted receipts → instructor closes and executes → released, accurately labeled outcomes appear in text and optional world projection → reflect and complete/advance. The full academic path must also work without Phaser or presence; technical reconnect must not replay an economic action. The narrow proposed Batch 4A slice and its model limitations are specified separately.
 
 ## 14. First coding batch proposed for approval
 
@@ -477,7 +479,7 @@ Keep this batch small and independently mergeable; **do not implement it as part
 3. Add an in-process registry selected by exact model/projector version, returning unavailable for unknown combinations and permitting models without a projector. Register it in composition root without enabling world endpoints for current scenarios.
 4. Test determinism, private-field exclusion, wrong model/version rejection, three model-family-shaped fixtures and core dependency isolation. Run existing unit/architecture tests and relevant PostgreSQL regression tests.
 
-Candidate files: `Simulations.Core/World/WorldContracts.cs`, `Simulations.Economics/CompetitiveMarket/World/CompetitiveMarketWorldProjector.cs`, registry in Infrastructure, focused tests and registration. About one contract set, one small adapter and registry; no economic algorithm changes. Optional manifest binding, shared action guard extraction, idempotency world-context persistence and DB migration come in the next reviewed batch so this one cannot change legacy admission/action behavior.
+Historical candidate files: `Simulations.Core/World/WorldContracts.cs`, `Simulations.Economics/CompetitiveMarket/World/CompetitiveMarketWorldProjector.cs`, registry in Infrastructure, focused tests and registration. Batch 1 subsequently delivered the approved foundation, including optional manifest binding without a migration. Future shared academic guards and stale-round context require their own review; required world-context persistence and database migrations are not assumed prerequisites for the revised Batch 4A slice.
 
 For the additional evaluation requirement, the smallest independent coding batch is **A0 in section 16**: truthful individual attribution from existing submissions and retained assignments, with no evaluator scores or leaderboard. It is separable from this world-projection batch and should precede assessment implementation.
 

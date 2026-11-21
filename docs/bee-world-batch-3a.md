@@ -2,6 +2,8 @@
 
 Implemented 2026-11-14. This batch adds authenticated, session-scoped transient multiplayer presence to the existing ASP.NET Core application. The frontend, simulation equations, classroom joining, decision attribution and authoritative economic persistence remain unchanged. No dependencies or migrations were added.
 
+Educational alignment, 2026-11-20: retain all implemented presence, movement validation and recovery. The [foundations](model-simulator-educational-foundations.md) supersede future economic proximity gating: essential academic actions must work without presence, a controlling lease or a facility visit. The [revised Batch 4A proposal](bee-world-batch-4a-proposal.md) is documentation only and pending approval. The adjacent frontend Batch 3B report records delivered integration with live acceptance still pending; the original frontend handoff and test counts below remain historical.
+
 ## Integration and responsibilities
 
 ```mermaid

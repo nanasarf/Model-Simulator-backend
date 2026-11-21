@@ -2,6 +2,8 @@
 
 Scope: additive backend foundation and read-only submitting-account attribution. No movement, NPCs, inventory, new transactions, equations, scoring, ranking, leaderboard, frontend changes, paid dependencies or database migration.
 
+Educational alignment, 2026-11-20: this historical delivery remains unchanged. The [educational foundations](model-simulator-educational-foundations.md) supersede earlier future proximity-gating suggestions. Attribution still means submitting account only; current welfare fields and role-objective/disclosure metadata do not establish validated individual performance. Binding authoring and Reflection release gaps are carried into the [revised Batch 4A proposal](bee-world-batch-4a-proposal.md), which remains unimplemented and pending approval. Test results below are the original batch results, not a new readiness validation.
+
 ## Exact source file inventory
 
 Created:
