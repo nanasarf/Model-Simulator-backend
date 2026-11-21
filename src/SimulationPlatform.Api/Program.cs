@@ -184,6 +184,14 @@ builder.Services.AddSingleton<IProposalCommandFaultInjector, NoOpProposalCommand
 builder.Services.AddScoped<IScenarioProposalApprovalService, ScenarioProposalApprovalService>();
 builder.Services.AddScoped<IScenarioProposalRejectionService, ScenarioProposalRejectionService>();
 builder.Services.AddScoped<SubmitActionHandler>();
+builder.Services.AddScoped<IRuntimeCommandGuard, EfRuntimeCommandGuard>();
+builder.Services.AddScoped<SimulationPlatform.Application.Classrooms.IGameplaySessionReader, EfGameplaySessionReader>();
+builder.Services.AddScoped<SimulationPlatform.Simulations.Economics.CompetitiveMarket.MarketWorkspaceReader>();
+builder.Services.AddSingleton<SimulationPlatform.Application.Classrooms.IScenarioGameplayPolicy,
+    SimulationPlatform.Simulations.Economics.CompetitiveMarket.PairedQuotationLabPolicy>();
+builder.Services.AddSingleton<SimulationPlatform.Application.World.IWorldTemplateCatalog, SimulationPlatform.Infrastructure.World.WorldTemplateCatalog>();
+builder.Services.AddSingleton(new SimulationPlatform.Application.World.WorldTemplateDescriptor("Honeyville", "Economics.CompetitiveMarket", "1.0.0",
+    SimulationPlatform.Simulations.Economics.CompetitiveMarket.World.CompetitiveMarketWorldProjector.DefaultBinding));
 builder.Services.AddScoped<ExecuteRoundHandler>();
 builder.Services.AddScoped<IClassroomWorkflow, EfClassroomWorkflow>();
 builder.Services.AddScoped<IScenarioDraftStore, EfScenarioDraftStore>();
@@ -287,6 +295,7 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
         DomainException domain when domain.Code == "ai.request_invalid" =>
             (StatusCodes.Status400BadRequest, domain.Code, domain.Message),
         DomainException domain when domain.Code is "idempotency.conflict" or "round.already_executed" or
+            "decision.stale" or
             "session.status_conflict" or "session.frozen" or "session.participation_change_not_allowed" or
             "session.admission_closed" or "role.capacity_reached" or "classroom.active_session" =>
             (StatusCodes.Status409Conflict, domain.Code, domain.Message),
@@ -370,7 +379,7 @@ app.MapPost("/api/v1/sessions/{sessionId:guid}/actions", async (Guid sessionId, 
     if (!await db.Sessions.AnyAsync(x => x.Id == sessionId && x.Status == "Running", cancellationToken))
         throw new DomainException("session.not_running", "Decisions can only be submitted while the session is running.");
     var result = await handler.HandleAsync(new(sessionId, request.TeamId, userId, request.RoleAssignmentId,
-        request.ActionCode, request.Payload, httpRequest.Headers["Idempotency-Key"].ToString()), cancellationToken);
+        request.ActionCode, request.Payload, httpRequest.Headers["Idempotency-Key"].ToString(), request.ExpectedRound, request.ExpectedPhase), cancellationToken);
     return Results.Accepted($"/api/v1/sessions/{sessionId}/actions/{result.Id}", result);
 }).RequireAuthorization(PlatformPolicies.Student);
 app.MapPost("/api/v1/sessions/{sessionId:guid}/rounds/current/execute", async (Guid sessionId,
@@ -400,7 +409,8 @@ app.MapScenarioProposals();
 app.MapAiScenarios();
 app.Run();
 
-public sealed record SubmitActionRequest(Guid TeamId, Guid RoleAssignmentId, string ActionCode, JsonElement Payload);
+public sealed record SubmitActionRequest(Guid TeamId, Guid RoleAssignmentId, string ActionCode, JsonElement Payload,
+    int? ExpectedRound = null, string? ExpectedPhase = null);
 public sealed record RegisterRequest(string Email, string Password);
 public sealed record LoginRequest(string Email, string Password);
 public sealed record RefreshRequest(string RefreshToken);

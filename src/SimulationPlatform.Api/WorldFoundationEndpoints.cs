@@ -10,6 +10,9 @@ public static class WorldFoundationEndpoints
 {
     public static IEndpointRouteBuilder MapWorldFoundation(this IEndpointRouteBuilder endpoints)
     {
+        endpoints.MapGet("/api/v1/world/templates", (string modelIdentifier, string modelVersion, IWorldTemplateCatalog catalog) =>
+            Results.Ok(catalog.Compatible(modelIdentifier, modelVersion))).RequireAuthorization(PlatformPolicies.Instructor)
+            .Produces<IReadOnlyList<WorldTemplateDescriptor>>();
         endpoints.MapGet("/api/v1/sessions/{sessionId:guid}/world/bootstrap", async (Guid sessionId, Guid? teamId,
             ClaimsPrincipal user, HttpContext http, IWorldBootstrapReader reader, CancellationToken ct) =>
         {

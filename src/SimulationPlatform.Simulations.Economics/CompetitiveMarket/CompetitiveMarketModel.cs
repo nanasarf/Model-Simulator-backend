@@ -18,8 +18,9 @@ public sealed class CompetitiveMarketModel : ISimulationModel
     {
         if (!MarketActions.All.Contains(context.ActionCode)) return ValueTask.FromResult(new ActionValidationResult(false, "market.action_unsupported", "Unsupported market action."));
         if (context.ActionCode == MarketActions.Predict) return ValueTask.FromResult(context.Payload.Deserialize<MarketPrediction>(JsonOptions) is not null ? new ActionValidationResult(true) : new ActionValidationResult(false, "market.prediction_invalid", "Prediction payload is invalid."));
-        if (!context.Payload.TryGetProperty("price", out var price) || !price.TryGetDecimal(out var p) || p < 0 || p > 10000 ||
-            !context.Payload.TryGetProperty("quantity", out var quantity) || !quantity.TryGetInt32(out var q) || q < 1 || q > 1000)
+        if (context.Payload.ValueKind != JsonValueKind.Object ||
+            !context.Payload.TryGetProperty("price", out var price) || price.ValueKind != JsonValueKind.Number || !price.TryGetDecimal(out var p) || p < 0 || p > 10000 ||
+            !context.Payload.TryGetProperty("quantity", out var quantity) || quantity.ValueKind != JsonValueKind.Number || !quantity.TryGetInt32(out var q) || q < 1 || q > 1000)
             return ValueTask.FromResult(new ActionValidationResult(false, "market.order_invalid", "Orders require bounded non-negative price and quantity."));
         return ValueTask.FromResult(new ActionValidationResult(true));
     }

@@ -10,6 +10,12 @@ public static class CompetitiveMarketEndpoints
         var gameplay = e.MapGroup("/api/v1/economics/competitive-market/sessions/{sessionId:guid}").RequireAuthorization(PlatformPolicies.Instructor);
         gameplay.MapGet("/console", async (Guid sessionId, ClaimsPrincipal u, ICompetitiveMarketGameplay s, CancellationToken ct) => Results.Ok(await s.ConsoleAsync(Id(u), sessionId, ct)));
         gameplay.MapGet("/replay", async (Guid sessionId, ClaimsPrincipal u, ICompetitiveMarketGameplay s, CancellationToken ct) => Results.Ok(await s.ReplayAsync(Id(u), sessionId, ct)));
+        e.MapGet("/api/v1/economics/competitive-market/sessions/{sessionId:guid}/workspace", async (Guid sessionId,
+            ClaimsPrincipal user, HttpContext http, MarketWorkspaceReader reader, CancellationToken ct) =>
+        {
+            http.Response.Headers.CacheControl = "private, no-store";
+            return Results.Ok(await reader.ReadAsync(Id(user), sessionId, ct));
+        }).RequireAuthorization(PlatformPolicies.Student).Produces<MarketWorkspace>();
         var g = e.MapGroup("/api/v1/economics/competitive-market/scenario-authoring").RequireAuthorization(PlatformPolicies.Instructor);
         g.MapGet("/templates", (ICompetitiveMarketAuthoring s) => Results.Ok(s.Templates()));
         g.MapPost("/drafts", async (CompetitiveMarketCreateRequest r, ClaimsPrincipal u, HttpRequest h, ICompetitiveMarketAuthoring s, CancellationToken ct) => Results.Created("/api/v1/economics/competitive-market/scenario-authoring/drafts", await s.CreateAsync(Id(u), r.SimulationDefinitionId, r.Name, r.Content, h.Headers["Idempotency-Key"].ToString(), ct)));

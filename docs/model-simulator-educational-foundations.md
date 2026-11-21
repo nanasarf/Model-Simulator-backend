@@ -1,6 +1,6 @@
 # Model Simulator educational foundations
 
-Established by the backend foundational directive, 2026-11-20. These principles govern future backend design, scenario authoring, world interactions, academic evaluation, and frontend integration. They supersede conflicting assumptions in earlier proposals. Existing working implementations remain intact unless a separately authorized change addresses a demonstrated conflict. Batch 4A remains proposed and unimplemented.
+Established by the backend foundational directive, 2026-11-20. These principles govern future backend design, scenario authoring, world interactions, academic evaluation, and frontend integration. They supersede conflicting assumptions in earlier proposals. Existing working implementations remain intact unless a separately authorized change addresses a demonstrated conflict. The subsequently authorized [Batch 4A backend delivery](bee-world-batch-4a.md) preserves these principles and documents unresolved D3 approval limits.
 
 ## Product thesis
 
@@ -98,4 +98,4 @@ Before implementation, validate the academic mechanism, then review scenario com
 
 Require tests appropriate to model invariants, authorization, confidential information, idempotency, lifecycle/release, non-spatial equivalence, concurrency and backward compatibility when future code is authorized. Academic evidence, source inspection, analytical examples, automated test results and live classroom measurements are different forms of validation; label each accurately.
 
-The [revised Batch 4A proposal](bee-world-batch-4a-proposal.md) and [Nectar Market specification](honeyville-nectar-market-scenario-design.md) are pending review and approval. This directive authorizes documentation/readiness assessment only, not runtime changes, migrations, scoring, rankings or future model implementation.
+The [revised Batch 4A proposal](bee-world-batch-4a-proposal.md) and [Nectar Market specification](honeyville-nectar-market-scenario-design.md) are dated design baselines. The subsequent constrained implementation authorization is mapped to D1–D8 in the [Batch 4A report](bee-world-batch-4a.md); it does not approve model-mathematics changes, unresolved amendment rules, scoring, rankings or future models.

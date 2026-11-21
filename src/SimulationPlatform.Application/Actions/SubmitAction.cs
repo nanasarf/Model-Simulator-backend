@@ -8,11 +8,11 @@ namespace SimulationPlatform.Application.Actions;
 
 public sealed record SubmitActionCommand(
     Guid SessionId, Guid TeamId, Guid UserId, Guid RoleAssignmentId,
-    string ActionCode, JsonElement Payload, string IdempotencyKey);
+    string ActionCode, JsonElement Payload, string IdempotencyKey, int? ExpectedRound = null, string? ExpectedPhase = null);
 
 public sealed class SubmitActionHandler(
     IRuntimeStore store, IScenarioCatalog scenarios, ISimulationModelRegistry models, IClock clock,
-    ITransactionRunner transactions, IActionRuleEvaluator rules)
+    ITransactionRunner transactions, IActionRuleEvaluator rules, IRuntimeCommandGuard? guard = null)
 {
     public ValueTask<ActionSubmission> HandleAsync(SubmitActionCommand command, CancellationToken cancellationToken) =>
         transactions.ExecuteAsync(ct => HandleCoreAsync(command, ct), cancellationToken);
@@ -23,6 +23,7 @@ public sealed class SubmitActionHandler(
             throw new DomainException("idempotency.required", "An idempotency key is required.");
 
         var prior = await store.FindSubmissionByIdempotencyKeyAsync(command.UserId, command.IdempotencyKey, cancellationToken);
+        if (guard is not null) await guard.SubmissionAsync(command, prior, cancellationToken);
         if (prior is not null)
         {
             if (SameRequest(prior, command)) return prior;
@@ -62,5 +63,7 @@ public sealed class SubmitActionHandler(
 
     private static bool SameRequest(ActionSubmission prior, SubmitActionCommand command) =>
         prior.SessionId == command.SessionId && prior.TeamId == command.TeamId && prior.RoleAssignmentId == command.RoleAssignmentId &&
-        prior.ActionCode == command.ActionCode && JsonElement.DeepEquals(prior.Payload, command.Payload);
+        prior.ActionCode == command.ActionCode && JsonElement.DeepEquals(prior.Payload, command.Payload) &&
+        (command.ExpectedRound is null || command.ExpectedRound == prior.RoundNumber) &&
+        (command.ExpectedPhase is null || command.ExpectedPhase == prior.SubmittedPhase);
 }

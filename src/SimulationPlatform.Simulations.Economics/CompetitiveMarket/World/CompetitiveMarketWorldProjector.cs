@@ -24,6 +24,13 @@ public sealed class CompetitiveMarketWorldProjector : IWorldProjector
         var state = context.VisibleModelState;
         if (state.TryGetProperty("round", out var round) && round.TryGetInt32(out var number))
             indicators.Add(new("round", number.ToString(CultureInfo.InvariantCulture), "round"));
+        // Optional additive laboratory context; old scenario projections are unchanged.
+        foreach (var key in new[] { "decisionPeriod", "resultPeriod" })
+            if (state.TryGetProperty(key, out var period) && period.ValueKind == JsonValueKind.Number && period.TryGetInt32(out var value))
+                indicators.Add(new(key, value.ToString(CultureInfo.InvariantCulture), "round"));
+        if (state.TryGetProperty("periodStatus", out var status) && status.ValueKind == JsonValueKind.String &&
+            status.GetString() is "Briefing" or "Decision" or "Locked" or "Simulation" or "Results" or "Reflection" or "Completed" or "paused")
+            indicators.Add(new("periodStatus", status.GetString()!, "status"));
         if (state.TryGetProperty("lastResult", out var result) && result.ValueKind == JsonValueKind.Object)
         {
             // Never serialize raw result data: transactions contain private valuations and costs.

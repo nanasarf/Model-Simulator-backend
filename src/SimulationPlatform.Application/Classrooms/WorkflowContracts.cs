@@ -5,7 +5,8 @@ using SimulationPlatform.Simulations.Core.World;
 namespace SimulationPlatform.Application.Classrooms;
 
 public sealed record RoleManifest(string Code, string Name, int MinimumParticipants, int MaximumParticipants,
-    HashSet<string> Capabilities);
+    HashSet<string> Capabilities,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Objectives = null);
 public sealed record ActionManifest(string Code, string RequiredCapability, HashSet<string> AvailablePhases, JsonElement? Constraints = null);
 public sealed record RuleManifest(Guid Id, int Priority, string Effect, JsonElement Condition);
 public sealed record ScenarioManifest(string ModelIdentifier, string ModelVersion, int ConfigurationVersion,
@@ -13,7 +14,8 @@ public sealed record ScenarioManifest(string ModelIdentifier, string ModelVersio
     Dictionary<string, HashSet<string>> AllowedTransitions,
     List<RoleManifest> Roles, List<ActionManifest> Actions, List<RuleManifest> Rules,
     HashSet<string>? ReadinessRequiredPhases = null, int? MaximumRounds = null, JsonElement? Presentation = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WorldBinding? World = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WorldBinding? World = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ScenarioGameplayBinding? Gameplay = null);
 
 public sealed record RecoveryRoleAssignment(Guid AssignmentId, Guid TeamId, string RoleCode, IReadOnlySet<string> Capabilities);
 public sealed record RecoveryActionDefinition(string Code, string RequiredCapability, IReadOnlySet<string> AvailablePhases, JsonElement? Constraints);

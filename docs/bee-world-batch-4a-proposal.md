@@ -2,6 +2,8 @@
 
 Status: **proposed, not implemented, awaiting product-owner and academic review**, 2026-11-20. Governing requirements: [educational foundations](model-simulator-educational-foundations.md). Academic scope and approval decisions: [Nectar Market scenario design](honeyville-nectar-market-scenario-design.md), especially D1–D8. This document does not authorize a coding batch.
 
+Implementation update, 2026-11-21: the subsequent bounded directive authorized backend integration only. See the [Batch 4A delivery](bee-world-batch-4a.md) and [HTTP handoff](bee-world-paired-quotation-v1.md) for actual implementation, validation and D1–D8 disposition. The fixed-one-unit/first-confirmed policy proposed here is not silently adopted: D3 remains unresolved. This document preserves the earlier proposal, not an assertion that every proposed feature was approved or implemented.
+
 ## 1. Readiness conclusion
 
 The backend already provides versioned models, scenario publication/frozen manifests, classroom/session joining, roles, accepted submissions, instructor execution, team snapshots, released world bootstrap, submitting-account attribution and multiplayer presence. Preserve these components. They do not yet establish a complete academically validated competitive-market classroom experience.

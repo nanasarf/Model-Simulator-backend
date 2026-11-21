@@ -13,7 +13,7 @@ using Npgsql;
 namespace SimulationPlatform.Infrastructure.Persistence;
 
 public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDataContext identity,
-    ISimulationModelRegistry models, IClock clock) : IClassroomWorkflow
+    ISimulationModelRegistry models, IClock clock, IEnumerable<IScenarioGameplayPolicy>? gameplayPolicies = null) : IClassroomWorkflow
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -336,6 +336,16 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
                 throw Error("round.not_ready", "Every participant must be ready before advancing this phase.");
         }
         var previous = session.Phase;
+        var gameplay = ScenarioGameplayPolicies.Resolve(manifest, gameplayPolicies);
+        if (gameplay is not null && target == "Locked")
+        {
+            foreach (var team in await db.Teams.Where(x => x.SessionId == sessionId).Select(x => x.Id).ToListAsync(ct))
+                gameplay.ValidateExecution(manifest, await new EfRuntimeStore(db).GetRoundActionsAsync(sessionId, team, session.RoundNumber, ct));
+        }
+        if (gameplay is not null && target == "Results" &&
+            await db.Executions.CountAsync(x => x.SessionId == sessionId && x.RoundNumber == session.RoundNumber && x.Status == "Completed", ct) !=
+            await db.Teams.CountAsync(x => x.SessionId == sessionId, ct))
+            throw Error("round.not_executed", "All team markets must execute before releasing this period.");
         if (target == manifest.Phases[0] && previous != target)
         {
             if (manifest.MaximumRounds is int maximum && session.RoundNumber >= maximum)
@@ -371,12 +381,14 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
         JsonElement? visible = null;
         if (participant?.TeamId is Guid teamId)
         {
-            var snapshot = await db.Snapshots.AsNoTracking().Where(x => x.SessionId == sessionId && x.TeamId == teamId && (instructor || x.RoundNumber < session.RoundNumber || session.Phase == "Results" || session.Phase == "Discussion")).OrderByDescending(x => x.RoundNumber).FirstOrDefaultAsync(ct);
+            var snapshot = await ReleasedSnapshotSelector.ReadAsync(db, session, teamId, manifest, instructor, ct);
             var model = models.Resolve(session.ModelIdentifier, session.ModelVersion);
             var authoritativeState = snapshot is not null
                 ? JsonDocument.Parse(snapshot.StateJson).RootElement.Clone()
                 : await model.InitializeAsync(new(manifest.ModelConfiguration, session.Seed), ct);
             visible = await model.GenerateVisibleStateAsync(new(authoritativeState, capabilities), ct);
+            if (!instructor && ScenarioGameplayPolicies.Resolve(manifest, gameplayPolicies) is { } policy)
+                visible = policy.FilterVisibleState(visible.Value);
         }
         var people = await db.Participants.AsNoTracking().Where(x => x.SessionId == sessionId && x.Status == ParticipationStatuses.Active && (instructor || x.UserId == userId)).Select(x => new { x.UserId, x.TeamId, x.IsReady }).ToListAsync(ct);
         return new(session.Id, session.Status, session.Phase, session.RoundNumber, session.ModelIdentifier, session.ModelVersion,
@@ -397,7 +409,10 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
         if (instructor) return rows.Select(x => new HistoryItem(x.Sequence, x.RoundNumber, x.Type, x.OccurredAt, JsonDocument.Parse(x.DataJson).RootElement.Clone())).ToArray();
         // Only public lifecycle events. Unknown events fail closed, including unscoped shocks and private decisions.
         var publicTypes = new HashSet<string> { "SessionCreated", "SessionStarted", "SessionPaused", "SessionResumed", "RoundPhaseChanged" };
-        return rows.Where(x => publicTypes.Contains(x.Type) || x.Type == "SimulationExecuted" && ownTeam.HasValue && ExplicitlyForTeam(x.DataJson, ownTeam.Value)).Select(x => new HistoryItem(x.Sequence, x.RoundNumber,
+        var strictRelease = (await Manifest(sessionId, ct)).Gameplay is not null;
+        var releasedPeriods = strictRelease ? await ReleasedSnapshotSelector.ReleasedPeriodsAsync(db, sessionId, ct) : [];
+        return rows.Where(x => publicTypes.Contains(x.Type) || x.Type == "SimulationExecuted" && ownTeam.HasValue &&
+            (!strictRelease || releasedPeriods.Contains(x.RoundNumber)) && ExplicitlyForTeam(x.DataJson, ownTeam.Value)).Select(x => new HistoryItem(x.Sequence, x.RoundNumber,
             x.Type, x.OccurredAt, JsonSerializer.SerializeToElement(new { roundNumber = x.RoundNumber }, JsonOptions))).ToArray();
     }
 
@@ -442,6 +457,7 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
 
     private void ValidateManifest(ScenarioManifest manifest)
     {
+        ScenarioGameplayPolicies.Resolve(manifest, gameplayPolicies)?.ValidateManifest(manifest);
         if (manifest.World is not null && !SimulationPlatform.Simulations.Core.World.WorldContractRules.IsValid(manifest.World))
             throw Error("manifest.world_invalid", "World binding requires supported schema and bounded versioned identifiers/hash.");
         if (manifest.Phases.Count == 0 || manifest.Roles.Count == 0 || manifest.Actions.Count == 0) throw Error("manifest.incomplete", "Phases, roles, and actions are required.");

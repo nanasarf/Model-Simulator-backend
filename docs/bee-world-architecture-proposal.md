@@ -4,6 +4,8 @@ Status: architecture baseline, 2026-11-07. Subsequently authorized [Batch 1 back
 
 **Governing update, 2026-11-20:** [Educational foundations](model-simulator-educational-foundations.md) supersede conflicting earlier assumptions. Essential academic actions and information must be available without movement, presence, proximity, a world epoch, assets or a successful projector. Existing movement validation remains intact. [Nectar Market design](honeyville-nectar-market-scenario-design.md) and the [revised Batch 4A proposal](bee-world-batch-4a-proposal.md) are pending approval; Batch 4A is not implemented. The adjacent frontend Batch 3B report records delivered presence integration with live acceptance still pending. Earlier diagrams, API sketches and phase numbering below are design history, not current implementation contracts or approval to add features.
 
+Implementation update, 2026-11-21: [Batch 4A backend delivery](bee-world-batch-4a.md) implements the subsequently authorized laboratory integration, including binding/objectives, ordinary HTTP quotations, safe workspace and released results. It changes no market equations or presence contract and does not implement the unresolved D3 amendment/fixed-unit policy or proceed to Batch 4B. Dated proposal/approval statements above and below describe their original stages; the delivery report is the current implementation reference.
+
 | Requested deliverable | Location |
 |---|---|
 | 1. Existing backend audit | [Audit: actual paths, interfaces, pipeline, permissions and gaps](bee-world-backend-audit.md) |

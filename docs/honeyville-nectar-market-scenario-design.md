@@ -4,6 +4,8 @@ Status: initial academic specification for review, 2026-11-20. **Not an implemen
 
 Central question: **How do decentralized decisions by economic agents determine prices, quantities, resource allocation and economic welfare?** The current implementation supports an introductory investigation of submitted order schedules and a particular bilateral matching rule. It does not yet justify every part of that broader question, especially welfare, individual incentives and market equilibrium claims.
 
+Implementation update, 2026-11-21: the [constrained Batch 4A backend report](bee-world-batch-4a.md) records the subsequently authorized integration and D1–D8 mapping. D3's fixed-one-unit/single-confirmed/no-amendment proposal remains unresolved; native inputs are retained and ambiguous multi-quote lab execution is blocked. The historical capabilities and proposed mechanics below remain dated design evidence; the report describes current code and excludes unapproved semantics.
+
 ## 1. Source evidence and scope
 
 Verified against the backend working tree on 2026-11-20, including the existing unrelated lobby edits; no runtime file was changed by this assessment. Paths below are authoritative evidence, not claims of newly executed model tests.

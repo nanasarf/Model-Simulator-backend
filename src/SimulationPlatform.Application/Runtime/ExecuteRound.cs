@@ -12,13 +12,14 @@ public sealed record ExecuteRoundResult(Guid ExecutionId, int RoundNumber, IRead
 
 public sealed class ExecuteRoundHandler(IRuntimeStore runtime, IRoundExecutionStore executions,
     IScenarioCatalog scenarios, ISimulationModelRegistry models, ITransactionRunner transactions, IClock clock,
-    IAuditWriter audit)
+    IAuditWriter audit, IRuntimeCommandGuard? guard = null)
 {
     public ValueTask<ExecuteRoundResult> HandleAsync(ExecuteRoundCommand command, CancellationToken ct) =>
         transactions.ExecuteAsync(token => ExecuteCoreAsync(command, token), ct);
 
     private async ValueTask<ExecuteRoundResult> ExecuteCoreAsync(ExecuteRoundCommand command, CancellationToken ct)
     {
+        if (guard is not null) await guard.ExecutionAsync(command, ct);
         var session = await runtime.FindSessionAsync(command.SessionId, ct)
             ?? throw new DomainException("session.not_found", "Session was not found.");
         if (session.Phase is not (SessionPhases.Locked or SessionPhases.Simulation))
@@ -33,6 +34,7 @@ public sealed class ExecuteRoundHandler(IRuntimeStore runtime, IRoundExecutionSt
         var prior = await runtime.FindLatestSnapshotAsync(session.Id, command.TeamId, ct)
             ?? throw new DomainException("state.not_initialized", "Team state is not initialized.");
         var actions = await executions.GetRoundActionsAsync(session.Id, command.TeamId, session.RoundNumber, ct);
+        if (guard is not null) await guard.InputsAsync(session.Id, actions, ct);
         var model = models.Resolve(session.ModelIdentifier, session.ModelVersion);
         var seedBytes = SHA256.HashData(Encoding.UTF8.GetBytes($"{session.Seed}:{command.TeamId:N}:{session.RoundNumber}"));
         var seed = BitConverter.ToInt32(seedBytes, 0);
@@ -40,13 +42,14 @@ public sealed class ExecuteRoundHandler(IRuntimeStore runtime, IRoundExecutionSt
             actions.Select(x => new RoundAction(x.ActionCode, x.Payload)).ToArray(), seed, session.RoundNumber), ct);
         await executions.AddSnapshotAsync(new(session.Id, command.TeamId, session.RoundNumber, session.ModelIdentifier,
             session.ModelVersion, result.State.Clone(), clock.UtcNow), ct);
-        session.Append("SimulationExecuted", command.ActorUserId, clock.UtcNow, new { command.ExecutionId, command.TeamId, result.Metrics });
+        var metrics = guard is null ? result.Metrics : await guard.MetricsAsync(session.Id, result.Metrics, ct);
+        session.Append("SimulationExecuted", command.ActorUserId, clock.UtcNow, new { command.ExecutionId, command.TeamId, Metrics = metrics });
         await executions.CompleteExecutionAsync(command.ExecutionId, clock.UtcNow, ct);
         if (await executions.AreAllTeamsCompleteAsync(session.Id, session.RoundNumber, ct))
             session.TransitionTo(SessionPhases.Results, scenario, command.ActorUserId, clock.UtcNow);
         await audit.WriteAsync(command.ActorUserId, "Runtime.RoundExecuted", "Session", session.Id.ToString(),
             command.TraceId, clock.UtcNow, ct);
         await runtime.SaveSessionAsync(session, ct);
-        return new(command.ExecutionId, session.RoundNumber, result.Metrics);
+        return new(command.ExecutionId, session.RoundNumber, metrics);
     }
 }

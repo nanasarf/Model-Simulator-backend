@@ -12,7 +12,8 @@ using SimulationPlatform.Simulations.Core.World;
 namespace SimulationPlatform.Infrastructure.Persistence;
 
 public sealed class EfWorldBootstrapReader(PlatformDbContext db, SessionReadAccess access,
-    ISimulationModelRegistry models, IWorldProjectorRegistry projectors, ILogger<EfWorldBootstrapReader> logger) : IWorldBootstrapReader
+    ISimulationModelRegistry models, IWorldProjectorRegistry projectors, ILogger<EfWorldBootstrapReader> logger,
+    IEnumerable<IScenarioGameplayPolicy>? gameplayPolicies = null) : IWorldBootstrapReader
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -33,15 +34,22 @@ public sealed class EfWorldBootstrapReader(PlatformDbContext db, SessionReadAcce
             throw SessionReadAccess.NotFound();
         var projector = projectors.Resolve(scope.Session.ModelIdentifier, scope.Session.ModelVersion, manifest.World);
         if (projector is null) return new(1, "projector-unavailable", null);
-        // Preserve existing student recovery's release gate, including its legacy Discussion phase.
+        // Shared release evidence keeps current results through Reflection without early disclosure.
         var session = scope.Session;
-        var source = await db.Snapshots.AsNoTracking().Where(x => x.SessionId == sessionId && x.TeamId == selectedTeam &&
-            (x.RoundNumber < session.RoundNumber || session.Phase == "Results" || session.Phase == "Discussion"))
-            .OrderByDescending(x => x.RoundNumber).FirstOrDefaultAsync(ct);
+        var source = await ReleasedSnapshotSelector.ReadAsync(db, session, selectedTeam.Value, manifest, false, ct);
         var model = models.Resolve(session.ModelIdentifier, session.ModelVersion);
         var state = source is null ? await model.InitializeAsync(new(manifest.ModelConfiguration, session.Seed), ct)
             : JsonSerializer.Deserialize<JsonElement>(source.StateJson);
         var visible = await model.GenerateVisibleStateAsync(new(state, new HashSet<string>()), ct);
+        if (ScenarioGameplayPolicies.Resolve(manifest, gameplayPolicies) is { } policy)
+        {
+            visible = policy.FilterVisibleState(visible);
+            var view = System.Text.Json.Nodes.JsonNode.Parse(visible.GetRawText())!.AsObject();
+            view["decisionPeriod"] = session.RoundNumber;
+            view["periodStatus"] = session.Status == "Paused" ? "paused" : session.Phase;
+            view["resultPeriod"] = source is { RoundNumber: > 0 } ? source.RoundNumber : null;
+            visible = JsonSerializer.SerializeToElement(view);
+        }
         var stampBytes = JsonSerializer.SerializeToUtf8Bytes(new { sessionId, teamId = selectedTeam,
             manifestHash = Convert.ToHexStringLower(frozen.ManifestHash), snapshotId = source?.Id,
             session.RoundNumber, session.Phase, session.Status, binding = manifest.World });
