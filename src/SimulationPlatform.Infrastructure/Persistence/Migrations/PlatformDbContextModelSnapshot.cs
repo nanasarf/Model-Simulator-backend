@@ -279,6 +279,106 @@ namespace SimulationPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("courses", "education");
                 });
 
+            modelBuilder.Entity("SimulationPlatform.Infrastructure.Persistence.DecisionSlotCorrectionRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ActionCode")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<long>("Generation")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("InstructorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Period")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTimeOffset>("ReopenedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TeamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("VoidedSubmissionId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VoidedSubmissionId");
+
+                    b.HasIndex("InstructorUserId", "IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("SessionId", "TeamId", "Period", "ActionCode", "Generation")
+                        .IsUnique();
+
+                    b.ToTable("decision_slot_corrections", "runtime");
+                });
+
+            modelBuilder.Entity("SimulationPlatform.Infrastructure.Persistence.DecisionSlotRow", b =>
+                {
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TeamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Period")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ActionCode")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("AssignmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ConfirmationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DesignatedUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("Generation")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RoleCode")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.HasKey("SessionId", "TeamId", "Period", "ActionCode");
+
+                    b.HasIndex("ConfirmationId");
+
+                    b.HasIndex("TeamId");
+
+                    b.ToTable("decision_slots", "runtime");
+                });
+
             modelBuilder.Entity("SimulationPlatform.Infrastructure.Persistence.EnrollmentRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1155,6 +1255,41 @@ namespace SimulationPlatform.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("OrganizationId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SimulationPlatform.Infrastructure.Persistence.DecisionSlotCorrectionRow", b =>
+                {
+                    b.HasOne("SimulationPlatform.Infrastructure.Persistence.ActionSubmissionRow", null)
+                        .WithMany()
+                        .HasForeignKey("VoidedSubmissionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SimulationPlatform.Infrastructure.Persistence.DecisionSlotRow", null)
+                        .WithMany()
+                        .HasForeignKey("SessionId", "TeamId", "Period", "ActionCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SimulationPlatform.Infrastructure.Persistence.DecisionSlotRow", b =>
+                {
+                    b.HasOne("SimulationPlatform.Infrastructure.Persistence.ActionSubmissionRow", null)
+                        .WithMany()
+                        .HasForeignKey("ConfirmationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SimulationPlatform.Infrastructure.Persistence.SessionRow", null)
+                        .WithMany()
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SimulationPlatform.Infrastructure.Persistence.TeamRow", null)
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

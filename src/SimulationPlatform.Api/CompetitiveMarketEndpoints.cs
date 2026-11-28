@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using SimulationPlatform.Identity.Authorization;
 using SimulationPlatform.Simulations.Economics.CompetitiveMarket;
+using SimulationPlatform.Application.Classrooms;
 
 namespace SimulationPlatform.Api;
 public static class CompetitiveMarketEndpoints
@@ -10,6 +11,19 @@ public static class CompetitiveMarketEndpoints
         var gameplay = e.MapGroup("/api/v1/economics/competitive-market/sessions/{sessionId:guid}").RequireAuthorization(PlatformPolicies.Instructor);
         gameplay.MapGet("/console", async (Guid sessionId, ClaimsPrincipal u, ICompetitiveMarketGameplay s, CancellationToken ct) => Results.Ok(await s.ConsoleAsync(Id(u), sessionId, ct)));
         gameplay.MapGet("/replay", async (Guid sessionId, ClaimsPrincipal u, ICompetitiveMarketGameplay s, CancellationToken ct) => Results.Ok(await s.ReplayAsync(Id(u), sessionId, ct)));
+        gameplay.MapGet("/decision-readiness", async (Guid sessionId, ClaimsPrincipal user, HttpContext http, IDecisionSlotService slots, CancellationToken ct) =>
+        {
+            http.Response.Headers.CacheControl = "private, no-store";
+            return Results.Ok(await slots.ReadinessAsync(Id(user), sessionId, ct));
+        }).Produces<InstructorDecisionReadiness>();
+        gameplay.MapPost("/quotation-slots/reopen", async (Guid sessionId, ReopenDecisionSlotRequest request, ClaimsPrincipal user,
+            HttpContext http, IDecisionSlotService slots, DecisionConflictRecovery recovery, CancellationToken ct) =>
+        {
+            http.Response.Headers.CacheControl = "private, no-store";
+            var key = http.Request.Headers["Idempotency-Key"].ToString(); var actor = Id(user);
+            return Results.Ok(await recovery.Run(sessionId, () => slots.ReopenAsync(actor, sessionId, request, key, ct).AsTask(),
+                fresh => fresh.GetRequiredService<IDecisionSlotService>().ReopenAsync(actor, sessionId, request, key, ct).AsTask()));
+        }).Produces<DecisionSlotCorrection>();
         e.MapGet("/api/v1/economics/competitive-market/sessions/{sessionId:guid}/workspace", async (Guid sessionId,
             ClaimsPrincipal user, HttpContext http, MarketWorkspaceReader reader, CancellationToken ct) =>
         {

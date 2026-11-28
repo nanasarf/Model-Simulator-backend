@@ -8,7 +8,8 @@ namespace SimulationPlatform.Application.Actions;
 
 public sealed record SubmitActionCommand(
     Guid SessionId, Guid TeamId, Guid UserId, Guid RoleAssignmentId,
-    string ActionCode, JsonElement Payload, string IdempotencyKey, int? ExpectedRound = null, string? ExpectedPhase = null);
+    string ActionCode, JsonElement Payload, string IdempotencyKey, int? ExpectedRound = null, string? ExpectedPhase = null,
+    long? ExpectedSlotGeneration = null);
 
 public sealed class SubmitActionHandler(
     IRuntimeStore store, IScenarioCatalog scenarios, ISimulationModelRegistry models, IClock clock,
@@ -56,6 +57,7 @@ public sealed class SubmitActionHandler(
         var submission = new ActionSubmission(Guid.NewGuid(), command.SessionId, session.RoundNumber, command.TeamId,
             command.UserId, command.RoleAssignmentId, command.ActionCode, command.Payload.Clone(), command.IdempotencyKey, clock.UtcNow, session.Phase);
         await store.AddSubmissionAsync(submission, cancellationToken);
+        if (guard is not null) await guard.ConfirmationAsync(submission, command.ExpectedSlotGeneration, cancellationToken);
         session.Append("ActionSubmitted", command.UserId, clock.UtcNow, new { submission.Id, command.TeamId, command.ActionCode });
         await store.SaveSessionAsync(session, cancellationToken);
         return submission;

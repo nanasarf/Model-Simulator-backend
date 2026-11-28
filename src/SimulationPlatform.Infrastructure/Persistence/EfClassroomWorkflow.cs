@@ -13,7 +13,8 @@ using Npgsql;
 namespace SimulationPlatform.Infrastructure.Persistence;
 
 public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDataContext identity,
-    ISimulationModelRegistry models, IClock clock, IEnumerable<IScenarioGameplayPolicy>? gameplayPolicies = null) : IClassroomWorkflow
+    ISimulationModelRegistry models, IClock clock, IEnumerable<IScenarioGameplayPolicy>? gameplayPolicies = null,
+    IDecisionSlotService? decisionSlots = null) : IClassroomWorkflow
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -279,6 +280,9 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
         if (ready && !await db.ActionSubmissions.AnyAsync(x => x.SessionId == sessionId && x.RoundNumber == session.RoundNumber &&
             x.UserId == studentId && x.SubmittedPhase == session.Phase, ct))
             throw Error("readiness.submission_required", "Submit the required work for this phase before becoming ready.");
+        if (ready && ScenarioGameplayPolicies.Resolve(manifest, gameplayPolicies)?.UsesConfirmationSlots == true &&
+            !await db.DecisionSlots.AnyAsync(x => x.SessionId == sessionId && x.Period == session.RoundNumber && x.DesignatedUserId == studentId && x.ConfirmationId != null, ct))
+            throw Error("readiness.confirmation_required", "Confirm the current reopened slot before becoming ready.");
         var row = await db.RoundReadiness.SingleOrDefaultAsync(x => x.SessionId == sessionId && x.RoundNumber == session.RoundNumber &&
             x.Phase == session.Phase && x.UserId == studentId, ct);
         if (row is null) db.RoundReadiness.Add(new RoundReadinessRow { Id = Guid.NewGuid(), SessionId = sessionId,
@@ -305,6 +309,8 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
                 if (assignments.Count(x => x.TeamId == team.Id && x.RoleCode == role.Code) < role.MinimumParticipants) throw Error("role.minimum_not_met", $"Team {team.Name} does not meet role {role.Name}'s minimum.");
             var model = models.Resolve(session.ModelIdentifier, session.ModelVersion);
             var state = await model.InitializeAsync(new(manifest.ModelConfiguration, StableSeed(session.Seed, team.Id, 0)), ct);
+            if (ScenarioGameplayPolicies.Resolve(manifest, gameplayPolicies)?.UsesConfirmationSlots == true)
+                await (decisionSlots ?? throw Error("scenario.gameplay_unavailable", "Confirmation slots are unavailable.")).InitializeAsync(sessionId, team.Id, session.RoundNumber, manifest, ct);
             db.Snapshots.Add(new SnapshotRow { Id = Guid.NewGuid(), SessionId = sessionId, TeamId = team.Id, RoundNumber = 0,
                 ModelIdentifier = session.ModelIdentifier, ModelVersion = session.ModelVersion, StateJson = state.GetRawText(), CreatedAt = clock.UtcNow });
         }
@@ -340,7 +346,12 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
         if (gameplay is not null && target == "Locked")
         {
             foreach (var team in await db.Teams.Where(x => x.SessionId == sessionId).Select(x => x.Id).ToListAsync(ct))
-                gameplay.ValidateExecution(manifest, await new EfRuntimeStore(db).GetRoundActionsAsync(sessionId, team, session.RoundNumber, ct));
+            {
+                var inputs = await new EfRuntimeStore(db).GetRoundActionsAsync(sessionId, team, session.RoundNumber, ct);
+                if (gameplay.UsesConfirmationSlots)
+                    inputs = await (decisionSlots ?? throw Error("scenario.gameplay_unavailable", "Confirmation slots are unavailable.")).EffectiveInputsAsync(sessionId, team, session.RoundNumber, inputs, ct);
+                gameplay.ValidateExecution(manifest, inputs);
+            }
         }
         if (gameplay is not null && target == "Results" &&
             await db.Executions.CountAsync(x => x.SessionId == sessionId && x.RoundNumber == session.RoundNumber && x.Status == "Completed", ct) !=
@@ -378,6 +389,12 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
         var visibleSubmissions = instructor ? currentRows : currentRows.Where(x => x.UserId == userId).ToList();
         var currentSubmissions = visibleSubmissions.Select(x => new RecoverySubmission(x.Id, x.RoleAssignmentId, x.ActionCode,
             "Submitted", x.SubmittedAt, instructor || x.UserId == userId ? JsonDocument.Parse(x.PayloadJson).RootElement.Clone() : null)).ToArray();
+        if (ScenarioGameplayPolicies.Resolve(manifest, gameplayPolicies)?.UsesConfirmationSlots == true)
+        {
+            var activeIds = await db.DecisionSlots.Where(x => x.SessionId == sessionId && x.Period == session.RoundNumber && x.ConfirmationId != null)
+                .Select(x => x.ConfirmationId!.Value).ToListAsync(ct);
+            currentSubmissions = currentSubmissions.Select(x => activeIds.Contains(x.SubmissionId) ? x : x with { Status = "Superseded" }).ToArray();
+        }
         JsonElement? visible = null;
         if (participant?.TeamId is Guid teamId)
         {

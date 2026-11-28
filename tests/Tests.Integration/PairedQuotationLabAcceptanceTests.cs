@@ -15,7 +15,7 @@ namespace Tests.Integration;
 public sealed partial class WorldFoundationAcceptanceTests
 {
     private sealed record Laboratory(Guid Instructor, Guid Session, Guid Scenario, Guid Definition, Guid Classroom, Guid[] Students, Guid[] Teams, Guid[] Assignments);
-    private async Task<Laboratory> Lab(ClassroomScope seed, RealJwtApiFactory factory, bool buyerPrivate = true)
+    private async Task<Laboratory> Lab(ClassroomScope seed, RealJwtApiFactory factory, bool buyerPrivate = true, int policyVersion = 1)
     {
         var existing = await seed.BuildTwoTeamSession();
         var students = new[] { existing.Students[0], existing.Students[1], await seed.AddUser(PlatformRoles.Student), await seed.AddUser(PlatformRoles.Student) };
@@ -24,7 +24,7 @@ public sealed partial class WorldFoundationAcceptanceTests
         var author = services.ServiceProvider.GetRequiredService<ICompetitiveMarketAuthoring>();
         var classroom = await seed.Platform.Sessions.Where(x => x.Id == existing.Session).Select(x => x.ClassroomId).SingleAsync();
         var definition = await workflow.CreateDefinitionAsync(existing.Instructor, "Paired laboratory", default);
-        var content = PairedQuotationLabPolicy.Template.Content;
+        var content = policyVersion == 2 ? PairedQuotationLabPolicyV2.Template.Content : PairedQuotationLabPolicy.Template.Content;
         content = content with { Roles = content.Roles.Select(x => x.Code == "BUYER" ? x with { SeePrivateInformation = buyerPrivate } : x).ToList() };
         var draft = await author.CreateAsync(existing.Instructor, definition, "Honeyville quotation lab", content, Guid.NewGuid().ToString(), default);
         var scenario = await author.PublishAsync(existing.Instructor, draft.Document.Id, draft.Document.Version, default);
@@ -47,12 +47,12 @@ public sealed partial class WorldFoundationAcceptanceTests
         return new(existing.Instructor, session, scenario, definition, classroom, students, teams, assignments);
     }
     private static async Task<HttpResponseMessage> Quote(HttpClient client, Laboratory lab, int index, object payload, string key,
-        string? code = null, int? expectedRound = 1, string? expectedPhase = "Decision", Guid? team = null)
+        string? code = null, int? expectedRound = 1, string? expectedPhase = "Decision", Guid? team = null, long? generation = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/sessions/{lab.Session}/actions");
         request.Headers.Add("Idempotency-Key", key);
         request.Content = JsonContent.Create(new { teamId = team ?? lab.Teams[index / 2], roleAssignmentId = lab.Assignments[index],
-            actionCode = code ?? (index % 2 == 0 ? MarketActions.SubmitBid : MarketActions.SubmitAsk), payload, expectedRound, expectedPhase });
+            actionCode = code ?? (index % 2 == 0 ? MarketActions.SubmitBid : MarketActions.SubmitAsk), payload, expectedRound, expectedPhase, expectedSlotGeneration = generation });
         return await client.SendAsync(request);
     }
     [Fact]

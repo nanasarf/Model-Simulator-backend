@@ -6,6 +6,8 @@ Status: architecture baseline, 2026-11-07. Subsequently authorized [Batch 1 back
 
 Implementation update, 2026-11-21: [Batch 4A backend delivery](bee-world-batch-4a.md) implements the subsequently authorized laboratory integration, including binding/objectives, ordinary HTTP quotations, safe workspace and released results. It changes no market equations or presence contract and does not implement the unresolved D3 amendment/fixed-unit policy or proceed to Batch 4B. Dated proposal/approval statements above and below describe their original stages; the delivery report is the current implementation reference.
 
+Implementation update, 2026-11-26: the approved [Batch 4C delivery](bee-world-batch-4c.md) adds explicit gameplay-v2 unit confirmation slots and audited instructor correction before execution. This supersedes earlier unresolved D3/no-correction proposals for the new opt-in policy only; v1/frozen scenarios, model equations and presence remain unchanged. The [v2 HTTP guide](bee-world-paired-quotation-v2.md) is the current consumer handoff.
+
 | Requested deliverable | Location |
 |---|---|
 | 1. Existing backend audit | [Audit: actual paths, interfaces, pipeline, permissions and gaps](bee-world-backend-audit.md) |

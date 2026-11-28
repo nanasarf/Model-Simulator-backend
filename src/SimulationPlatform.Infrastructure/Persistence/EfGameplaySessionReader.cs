@@ -9,7 +9,7 @@ using SimulationPlatform.Simulations.Core.Contracts;
 namespace SimulationPlatform.Infrastructure.Persistence;
 
 public sealed class EfGameplaySessionReader(PlatformDbContext db, SessionReadAccess access, ISimulationModelRegistry models,
-    IEnumerable<IScenarioGameplayPolicy> policies) : IGameplaySessionReader
+    IEnumerable<IScenarioGameplayPolicy> policies, IDecisionSlotService slots) : IGameplaySessionReader
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     public async ValueTask<GameplaySessionContext> ReadAsync(Guid userId, Guid sessionId, CancellationToken ct)
@@ -36,6 +36,7 @@ public sealed class EfGameplaySessionReader(PlatformDbContext db, SessionReadAcc
             JsonSerializer.Deserialize<JsonElement>(x.PayloadJson), x.IdempotencyKey, x.SubmittedAt, x.SubmittedPhase)).ToArray();
         var executed = await db.Executions.AsNoTracking().AnyAsync(x => x.SessionId == sessionId && x.TeamId == team && x.RoundNumber == session.RoundNumber && x.Status == "Completed", ct);
         return new(sessionId, session.ScenarioVersionId, session.Status, session.Phase, session.RoundNumber, userId, team, manifest,
-            roles, own, visible, snapshot is { RoundNumber: > 0 } ? snapshot.RoundNumber : null, executed, session.Version);
+            roles, own, visible, snapshot is { RoundNumber: > 0 } ? snapshot.RoundNumber : null, executed, session.Version,
+            policy?.UsesConfirmationSlots == true ? await slots.OwnSlotsAsync(userId, sessionId, team, session.RoundNumber, ct) : null);
     }
 }

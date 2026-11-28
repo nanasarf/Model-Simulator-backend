@@ -10,7 +10,7 @@ using SimulationPlatform.Domain.Runtime;
 namespace SimulationPlatform.Infrastructure.Persistence;
 
 public sealed class EfRuntimeCommandGuard(PlatformDbContext db, SessionReadAccess access,
-    IEnumerable<IScenarioGameplayPolicy> policies) : IRuntimeCommandGuard
+    IEnumerable<IScenarioGameplayPolicy> policies, IDecisionSlotService slots) : IRuntimeCommandGuard
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private async Task<ScenarioManifest> Manifest(Guid session, CancellationToken ct) =>
@@ -24,6 +24,8 @@ public sealed class EfRuntimeCommandGuard(PlatformDbContext db, SessionReadAcces
         var policy = ScenarioGameplayPolicies.Resolve(manifest, policies);
         if (policy is not null && (command.ExpectedRound is null || command.ExpectedPhase is null))
             throw new DomainException("decision.context_required", "Expected round and phase are required for this scenario.");
+        if (policy?.UsesConfirmationSlots == true && replay is not null)
+            await slots.ValidateSubmissionAsync(command, replay, manifest, ct);
         if (replay is not null) return; // Handler checks replay's original period/phase as part of key equivalence.
         if (command.ExpectedRound is int round && round != (replay?.RoundNumber ?? scope.Session.RoundNumber) ||
             command.ExpectedPhase is string phase && phase != (replay?.SubmittedPhase ?? scope.Session.Phase))
@@ -32,6 +34,7 @@ public sealed class EfRuntimeCommandGuard(PlatformDbContext db, SessionReadAcces
         if (policy is not null)
         {
             policy.ValidateManifest(manifest);
+            if (policy.UsesConfirmationSlots) await slots.ValidateSubmissionAsync(command, null, manifest, ct);
             var count = await db.ActionSubmissions.CountAsync(x => x.SessionId == command.SessionId && x.TeamId == command.TeamId &&
                 x.RoundNumber == scope.Session.RoundNumber && x.ActionCode == command.ActionCode, ct);
             policy.ValidateSubmission(manifest, command.ActionCode, command.Payload, count);
@@ -43,10 +46,11 @@ public sealed class EfRuntimeCommandGuard(PlatformDbContext db, SessionReadAcces
         if (scope.Session.Status != "Running") throw new DomainException("session.not_running", "The session is not running.");
         if (!await db.Teams.AnyAsync(x => x.Id == command.TeamId && x.SessionId == command.SessionId, ct)) throw SessionReadAccess.NotFound();
     }
-    public async ValueTask InputsAsync(Guid sessionId, IReadOnlyList<ActionSubmission> inputs, CancellationToken ct)
+    public async ValueTask<IReadOnlyList<ActionSubmission>> InputsAsync(Guid sessionId, Guid teamId, int period, IReadOnlyList<ActionSubmission> inputs, CancellationToken ct)
     {
         var manifest = await Manifest(sessionId, ct);
         var policy = ScenarioGameplayPolicies.Resolve(manifest, policies);
+        if (policy?.UsesConfirmationSlots == true) inputs = await slots.EffectiveInputsAsync(sessionId, teamId, period, inputs, ct);
         policy?.ValidateManifest(manifest);
         policy?.ValidateExecution(manifest, inputs);
         if (policy is not null)
@@ -54,6 +58,12 @@ public sealed class EfRuntimeCommandGuard(PlatformDbContext db, SessionReadAcces
                 if (!await db.Participants.AnyAsync(x => x.SessionId == sessionId && x.UserId == input.UserId && x.TeamId == input.TeamId && x.Status == "Active", ct) ||
                     !await db.RoleAssignments.AnyAsync(x => x.Id == input.RoleAssignmentId && x.SessionId == sessionId && x.UserId == input.UserId && x.TeamId == input.TeamId && x.RevokedAt == null, ct))
                     throw new DomainException("market.participant_changed", "A quoted participant or role is no longer active. Instructor review is required.");
+        return inputs;
+    }
+    public async ValueTask ConfirmationAsync(ActionSubmission submission, long? generation, CancellationToken ct)
+    {
+        if (ScenarioGameplayPolicies.Resolve(await Manifest(submission.SessionId, ct), policies)?.UsesConfirmationSlots == true)
+            await slots.ConfirmAsync(submission, generation, ct);
     }
     public async ValueTask<IReadOnlyDictionary<string, decimal>> MetricsAsync(Guid sessionId, IReadOnlyDictionary<string, decimal> metrics, CancellationToken ct) =>
         ScenarioGameplayPolicies.Resolve(await Manifest(sessionId, ct), policies)?.FilterMetrics(metrics) ?? metrics;

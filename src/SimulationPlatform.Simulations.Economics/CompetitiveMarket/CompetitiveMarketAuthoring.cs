@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using SimulationPlatform.Application.Classrooms;
 using SimulationPlatform.Domain.Common;
 using SimulationPlatform.Simulations.Core.World;
@@ -8,7 +9,8 @@ namespace SimulationPlatform.Simulations.Economics.CompetitiveMarket;
 
 public sealed record CompetitiveMarketRole(string Code, bool Enabled, bool SeePrivateInformation, List<string> Objectives);
 public sealed record CompetitiveMarketScenarioContent(string Briefing, List<string> LearningObjectives, List<string> DiscussionPrompts, List<string> DebriefPrompts, MarketConfiguration Configuration, int MaximumRounds, List<CompetitiveMarketRole> Roles, HashSet<string>? EnabledActions = null, HashSet<MarketAssessmentDimension>? AssessmentDimensions = null,
-    WorldBinding? World = null, bool PairedQuotationLaboratory = false);
+    WorldBinding? World = null, bool PairedQuotationLaboratory = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? GameplayPolicyVersion = null);
 public sealed record MarketAuthoringIssue(string Code, string Message);
 public sealed record MarketValidationReport(bool CanPublish, IReadOnlyList<MarketAuthoringIssue> Blockers, IReadOnlyList<MarketAuthoringIssue> Warnings);
 public sealed record MarketPreviewResult(int Seed, IReadOnlyList<MarketRoundResult> Rounds, IReadOnlyList<MarketAuthoringIssue> Diagnostics);
@@ -30,7 +32,7 @@ public sealed class CompetitiveMarketAuthoring(IScenarioDraftStore drafts, IClas
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private static readonly Dictionary<string, (string Action, string Capability, string View)> Roles = new() { ["BUYER"] = (MarketActions.SubmitBid, MarketCapabilities.Bid, MarketCapabilities.ViewBuyerInfo), ["SELLER"] = (MarketActions.SubmitAsk, MarketCapabilities.Ask, MarketCapabilities.ViewSellerInfo), ["GOVERNMENT"] = (MarketActions.Predict, MarketCapabilities.Predict, MarketCapabilities.ViewGovernment) };
-    public IReadOnlyList<CompetitiveMarketTemplate> Templates() => [.. CompetitiveMarketTemplates.All, PairedQuotationLabPolicy.Template];
+    public IReadOnlyList<CompetitiveMarketTemplate> Templates() => [.. CompetitiveMarketTemplates.All, PairedQuotationLabPolicy.Template, PairedQuotationLabPolicyV2.Template];
     public async ValueTask<CompetitiveMarketDraft> CreateAsync(Guid o, Guid d, string n, CompetitiveMarketScenarioContent c, string k, CancellationToken ct) => Wrap(await drafts.CreateAsync(o, d, n, JsonSerializer.SerializeToElement(c, JsonOptions), k, ct));
     public async ValueTask<CompetitiveMarketDraft> GetAsync(Guid o, Guid id, CancellationToken ct) => Wrap(await drafts.GetAsync(o, id, ct));
     public async ValueTask<CompetitiveMarketDraft> UpdateAsync(Guid o, Guid id, string n, CompetitiveMarketScenarioContent c, long v, CancellationToken ct) => Wrap(await drafts.UpdateAsync(o, id, n, JsonSerializer.SerializeToElement(c, JsonOptions), v, ct));
@@ -41,6 +43,8 @@ public sealed class CompetitiveMarketAuthoring(IScenarioDraftStore drafts, IClas
     public static MarketValidationReport ValidateContent(CompetitiveMarketScenarioContent c)
     {
         var b = new List<MarketAuthoringIssue>(); var w = new List<MarketAuthoringIssue>();
+        if (c.GameplayPolicyVersion is not (null or 1 or 2) || c.GameplayPolicyVersion is not null && !c.PairedQuotationLaboratory)
+            b.Add(new("GAMEPLAY_VERSION_INVALID", "Select an explicitly supported laboratory policy version."));
         if (c.World is not null && c.World != CompetitiveMarketWorldProjector.DefaultBinding)
             b.Add(new("WORLD_INCOMPATIBLE", "This model/version supports only the installed Honeyville binding."));
         if (c.Roles.GroupBy(x => x.Code).Any(x => x.Count() != 1))
@@ -51,8 +55,9 @@ public sealed class CompetitiveMarketAuthoring(IScenarioDraftStore drafts, IClas
         foreach (var s in m.ScheduledShocks ?? []) if (s.Round < 1 || s.Round > c.MaximumRounds || s.Type is not ("demand_increase" or "demand_decrease" or "supply_increase" or "supply_decrease")) b.Add(new("SHOCK_INVALID", $"Shock {s.Type} has invalid timing or type."));
         if (c.PairedQuotationLaboratory)
         {
-            w.Add(new("LAB_OPPORTUNITY_POLICY_UNRESOLVED", "Native quantity bounds are retained. Multiple distinct quotations block execution pending explicit amendment/opportunity approval."));
-            try { new PairedQuotationLabPolicy().ValidateManifest(Manifest(c)); }
+            if (c.GameplayPolicyVersion != 2)
+                w.Add(new("LAB_OPPORTUNITY_POLICY_UNRESOLVED", "Native quantity bounds are retained. Multiple distinct quotations block execution pending explicit amendment/opportunity approval."));
+            try { (c.GameplayPolicyVersion == 2 ? (IScenarioGameplayPolicy)new PairedQuotationLabPolicyV2() : new PairedQuotationLabPolicy()).ValidateManifest(Manifest(c)); }
             catch (DomainException error) { b.Add(new(error.Code, error.Message)); }
         }
         if (c.DiscussionPrompts.Count == 0) w.Add(new("DISCUSSION_MISSING", "Add discussion prompts.")); if (c.DebriefPrompts.Count == 0) w.Add(new("DEBRIEF_MISSING", "Add debrief prompts.")); return new(b.Count == 0, b, w);
@@ -76,7 +81,7 @@ public sealed class CompetitiveMarketAuthoring(IScenarioDraftStore drafts, IClas
         var p = JsonSerializer.SerializeToElement(new { c.Briefing, c.LearningObjectives, c.DiscussionPrompts, c.DebriefPrompts, c.AssessmentDimensions });
         return new("Economics.CompetitiveMarket", "1.0.0", 1, JsonSerializer.SerializeToElement(c.Configuration), phases, transitions,
             roles, actions, [], ["Decision"], c.MaximumRounds, p, c.World,
-            c.PairedQuotationLaboratory ? PairedQuotationLabPolicy.PolicyBinding : null);
+            c.PairedQuotationLaboratory ? c.GameplayPolicyVersion == 2 ? PairedQuotationLabPolicyV2.PolicyBinding : PairedQuotationLabPolicy.PolicyBinding : null);
     }
 }
 public static class CompetitiveMarketTemplates

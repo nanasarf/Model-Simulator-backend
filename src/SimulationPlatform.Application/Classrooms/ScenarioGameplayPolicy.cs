@@ -10,6 +10,7 @@ public sealed record ScenarioGameplayBinding(string Identifier, int Version);
 // never replace the mathematical runtime or infer individual outcomes.
 public interface IScenarioGameplayPolicy
 {
+    bool UsesConfirmationSlots => false;
     ScenarioGameplayBinding Binding { get; }
     void ValidateManifest(ScenarioManifest manifest);
     void ValidateSubmission(ScenarioManifest manifest, string action, JsonElement payload, int existingCount);

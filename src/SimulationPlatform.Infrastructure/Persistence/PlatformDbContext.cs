@@ -22,6 +22,8 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
     public DbSet<RoundReadinessRow> RoundReadiness => Set<RoundReadinessRow>();
     public DbSet<RoleAssignmentRow> RoleAssignments => Set<RoleAssignmentRow>();
     public DbSet<ActionSubmissionRow> ActionSubmissions => Set<ActionSubmissionRow>();
+    public DbSet<DecisionSlotRow> DecisionSlots => Set<DecisionSlotRow>();
+    public DbSet<DecisionSlotCorrectionRow> DecisionSlotCorrections => Set<DecisionSlotCorrectionRow>();
     public DbSet<SnapshotRow> Snapshots => Set<SnapshotRow>();
     public DbSet<EventRow> Events => Set<EventRow>();
     public DbSet<IdempotencyRow> IdempotencyRecords => Set<IdempotencyRow>();
@@ -54,6 +56,22 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
         b.Entity<RoundReadinessRow>(e => { e.ToTable("round_readiness", "runtime"); e.HasKey(x => x.Id); e.HasIndex(x => new { x.SessionId, x.RoundNumber, x.Phase, x.UserId }).IsUnique(); e.HasOne<SessionRow>().WithMany().HasForeignKey(x => x.SessionId); });
         b.Entity<RoleAssignmentRow>(e => { e.ToTable("role_assignments", "runtime"); e.HasKey(x => x.Id); e.Property(x => x.CapabilitiesJson).HasColumnType("jsonb"); e.HasIndex(x => new { x.SessionId, x.TeamId, x.UserId, x.RoleCode }).IsUnique().HasFilter("\"RevokedAt\" IS NULL"); e.HasOne<SessionRow>().WithMany().HasForeignKey(x => x.SessionId); e.HasOne<TeamRow>().WithMany().HasForeignKey(x => x.TeamId).OnDelete(DeleteBehavior.Restrict); });
         b.Entity<ActionSubmissionRow>(e => { e.ToTable("action_submissions", "runtime"); e.HasKey(x => x.Id); e.Property(x => x.PayloadJson).HasColumnType("jsonb"); e.HasIndex(x => new { x.UserId, x.IdempotencyKey }).IsUnique(); });
+        b.Entity<DecisionSlotRow>(e => {
+            e.ToTable("decision_slots", "runtime"); e.HasKey(x => new { x.SessionId, x.TeamId, x.Period, x.ActionCode });
+            e.Property(x => x.ActionCode).HasMaxLength(100); e.Property(x => x.RoleCode).HasMaxLength(100);
+            e.Property(x => x.Version).IsConcurrencyToken();
+            e.HasOne<SessionRow>().WithMany().HasForeignKey(x => x.SessionId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<TeamRow>().WithMany().HasForeignKey(x => x.TeamId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<ActionSubmissionRow>().WithMany().HasForeignKey(x => x.ConfirmationId).OnDelete(DeleteBehavior.Restrict);
+        });
+        b.Entity<DecisionSlotCorrectionRow>(e => {
+            e.ToTable("decision_slot_corrections", "runtime"); e.HasKey(x => x.Id);
+            e.Property(x => x.ActionCode).HasMaxLength(100); e.Property(x => x.Reason).HasMaxLength(2000); e.Property(x => x.IdempotencyKey).HasMaxLength(200);
+            e.HasIndex(x => new { x.InstructorUserId, x.IdempotencyKey }).IsUnique();
+            e.HasIndex(x => new { x.SessionId, x.TeamId, x.Period, x.ActionCode, x.Generation }).IsUnique();
+            e.HasOne<DecisionSlotRow>().WithMany().HasForeignKey(x => new { x.SessionId, x.TeamId, x.Period, x.ActionCode }).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<ActionSubmissionRow>().WithMany().HasForeignKey(x => x.VoidedSubmissionId).OnDelete(DeleteBehavior.Restrict);
+        });
         b.Entity<SnapshotRow>(e => { e.ToTable("snapshots", "runtime"); e.HasKey(x => x.Id); e.Property(x => x.StateJson).HasColumnType("jsonb"); e.HasIndex(x => new { x.SessionId, x.TeamId, x.RoundNumber }).IsUnique(); });
         b.Entity<EventRow>(e => { e.ToTable("events", "runtime"); e.HasKey(x => x.Id); e.Property(x => x.Sequence).UseIdentityByDefaultColumn(); e.Property(x => x.DataJson).HasColumnType("jsonb"); e.HasIndex(x => new { x.SessionId, x.Sequence }).IsUnique(); });
         b.Entity<IdempotencyRow>(e => { e.ToTable("idempotency_records", "runtime"); e.HasKey(x => x.Id); e.Property(x => x.RequestHash).HasMaxLength(32); e.HasIndex(x => new { x.UserId, x.Operation, x.Key }).IsUnique(); });

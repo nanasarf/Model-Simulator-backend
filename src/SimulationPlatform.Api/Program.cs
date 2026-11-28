@@ -185,6 +185,10 @@ builder.Services.AddScoped<IScenarioProposalApprovalService, ScenarioProposalApp
 builder.Services.AddScoped<IScenarioProposalRejectionService, ScenarioProposalRejectionService>();
 builder.Services.AddScoped<SubmitActionHandler>();
 builder.Services.AddScoped<IRuntimeCommandGuard, EfRuntimeCommandGuard>();
+builder.Services.AddScoped<SimulationPlatform.Application.Classrooms.IDecisionSlotService, EfDecisionSlotService>();
+builder.Services.AddSingleton<DecisionConflictRecovery>();
+builder.Services.AddSingleton<SimulationPlatform.Application.Classrooms.IScenarioGameplayPolicy,
+    SimulationPlatform.Simulations.Economics.CompetitiveMarket.PairedQuotationLabPolicyV2>();
 builder.Services.AddScoped<SimulationPlatform.Application.Classrooms.IGameplaySessionReader, EfGameplaySessionReader>();
 builder.Services.AddScoped<SimulationPlatform.Simulations.Economics.CompetitiveMarket.MarketWorkspaceReader>();
 builder.Services.AddSingleton<SimulationPlatform.Application.Classrooms.IScenarioGameplayPolicy,
@@ -288,7 +292,7 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
     {
         DomainException domain when domain.Code == "authorization.forbidden" =>
             (StatusCodes.Status403Forbidden, domain.Code, domain.Message),
-        DomainException domain when domain.Code.EndsWith(".not_found", StringComparison.Ordinal) =>
+        DomainException domain when domain.Code.EndsWith(".not_found", StringComparison.Ordinal) || domain.Code == "decision.slot_not_found" =>
             (StatusCodes.Status404NotFound, domain.Code, domain.Message),
         DomainException domain when domain.Code.EndsWith(".version_conflict", StringComparison.Ordinal) =>
             (StatusCodes.Status409Conflict, domain.Code, domain.Message),
@@ -296,6 +300,9 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
             (StatusCodes.Status400BadRequest, domain.Code, domain.Message),
         DomainException domain when domain.Code is "idempotency.conflict" or "round.already_executed" or
             "decision.stale" or
+            "market.quotation_already_confirmed" or "decision.slot_stale" or "decision.confirmation_superseded" or
+            "decision.slot_not_confirmed" or "decision.correction_closed" or "decision.correction_pending" or
+            "decision.designation_invalid" or
             "session.status_conflict" or "session.frozen" or "session.participation_change_not_allowed" or
             "session.admission_closed" or "role.capacity_reached" or "classroom.active_session" =>
             (StatusCodes.Status409Conflict, domain.Code, domain.Message),
@@ -369,7 +376,8 @@ app.MapGet("/api/v1/auth/me", async (ClaimsPrincipal principal, UserManager<Appl
 }).RequireAuthorization();
 app.MapGet("/api/v1/models", (IEnumerable<ISimulationModel> models) => models.Select(x => x.Descriptor));
 app.MapPost("/api/v1/sessions/{sessionId:guid}/actions", async (Guid sessionId, SubmitActionRequest request,
-    ClaimsPrincipal principal, HttpRequest httpRequest, PlatformDbContext db, SubmitActionHandler handler, CancellationToken cancellationToken) =>
+    ClaimsPrincipal principal, HttpRequest httpRequest, PlatformDbContext db, SubmitActionHandler handler,
+    DecisionConflictRecovery recovery, CancellationToken cancellationToken) =>
 {
     var subject = principal.FindFirstValue(ClaimTypes.NameIdentifier) ?? principal.FindFirstValue("sub");
     if (!Guid.TryParse(subject, out var userId)) return Results.Unauthorized();
@@ -378,8 +386,10 @@ app.MapPost("/api/v1/sessions/{sessionId:guid}/actions", async (Guid sessionId, 
     if (participant is null || participant.TeamId != request.TeamId) return Results.NotFound();
     if (!await db.Sessions.AnyAsync(x => x.Id == sessionId && x.Status == "Running", cancellationToken))
         throw new DomainException("session.not_running", "Decisions can only be submitted while the session is running.");
-    var result = await handler.HandleAsync(new(sessionId, request.TeamId, userId, request.RoleAssignmentId,
-        request.ActionCode, request.Payload, httpRequest.Headers["Idempotency-Key"].ToString(), request.ExpectedRound, request.ExpectedPhase), cancellationToken);
+    var command = new SubmitActionCommand(sessionId, request.TeamId, userId, request.RoleAssignmentId,
+        request.ActionCode, request.Payload, httpRequest.Headers["Idempotency-Key"].ToString(), request.ExpectedRound, request.ExpectedPhase, request.ExpectedSlotGeneration);
+    var result = await recovery.Run(sessionId, () => handler.HandleAsync(command, cancellationToken).AsTask(),
+        fresh => fresh.GetRequiredService<SubmitActionHandler>().HandleAsync(command, cancellationToken).AsTask());
     return Results.Accepted($"/api/v1/sessions/{sessionId}/actions/{result.Id}", result);
 }).RequireAuthorization(PlatformPolicies.Student);
 app.MapPost("/api/v1/sessions/{sessionId:guid}/rounds/current/execute", async (Guid sessionId,
@@ -410,7 +420,7 @@ app.MapAiScenarios();
 app.Run();
 
 public sealed record SubmitActionRequest(Guid TeamId, Guid RoleAssignmentId, string ActionCode, JsonElement Payload,
-    int? ExpectedRound = null, string? ExpectedPhase = null);
+    int? ExpectedRound = null, string? ExpectedPhase = null, long? ExpectedSlotGeneration = null);
 public sealed record RegisterRequest(string Email, string Password);
 public sealed record LoginRequest(string Email, string Password);
 public sealed record RefreshRequest(string RefreshToken);
