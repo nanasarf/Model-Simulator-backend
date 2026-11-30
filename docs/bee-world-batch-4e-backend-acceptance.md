@@ -1,5 +1,7 @@
 # Batch 4E-A — Live backend integration acceptance
 
+> **Current frontend handoff:** see [Batch 4E-H1 verified handoff](#batch-4e-h1--verified-frontend-handoff). The original 4E-A evidence below is preserved as historical evidence. H1 adds database-backed readiness, a clean committed build, a new live run, and usable privately provisioned accounts. This is the canonical report filename; do not substitute an inferred 4E-A/4E-B filename.
+
 ## Outcome and scope
 
 **PASS — the local backend completed a real policy-v2 quotation laboratory through Reflection and Completion against PostgreSQL, using separate instructor and student accounts and actual authenticated HTTP workflows.** The final opt-in run has **57 PASS cases, zero FAIL, zero BLOCKED**. The case-by-case expected/actual evidence, timestamps, account IDs, source fingerprints, scenario IDs and session IDs are in [the sanitized JSON record](acceptance/bee-world-4e-live.json). These are real network calls to a running Kestrel API, not WebApplicationFactory, mocked responses or browser fixtures.
@@ -176,3 +178,154 @@ Modified:
 - `tests/Tests.Integration/RuntimeRealtimeIsolationTests.cs` — factory activation and shared-registry regression.
 
 The three pre-existing classroom files are untouched. No changes were committed/pushed as part of this assignment. Backend local API acceptance is demonstrated. Remaining classroom readiness work is the separate live browser exercise with privately provisioned credentials, accessibility/proxy verification, and realistic participant/network testing. No scoring, new economic mechanics, distributed infrastructure or later batch has been started.
+
+## Batch 4E-H1 — Verified frontend handoff
+
+### Version and access
+
+**Implementation commit: `97cf58fdf35bdaa487f613f4ed7448e27f2c3ab4`. Development branch: `backend/bee-world-4e-handoff`.** The later handoff commit adds only this documentation, evidence and a read-only verification helper; it does not change the API implementation identified here. The live API was rebuilt from a **clean detached worktree** at this implementation commit, not from the main working tree containing unrelated lobby edits. No unrelated classroom changes are in the focused commit.
+
+Frontend access:
+
+- [Canonical acceptance report on the handoff branch](https://github.com/nanasarf/Model-Simulator-backend/blob/backend/bee-world-4e-handoff/docs/bee-world-batch-4e-backend-acceptance.md).
+- [Exact implementation commit](https://github.com/nanasarf/Model-Simulator-backend/commit/97cf58fdf35bdaa487f613f4ed7448e27f2c3ab4).
+- [V2 consumer contract](contracts/paired-quotation-v2.ts), its [v1 dependency](contracts/paired-quotation-v1.ts), and [protocol/integration guide](bee-world-paired-quotation-v2.md).
+- [Post-change live acceptance](acceptance/bee-world-4e-h1-live.json), [provisioning](acceptance/bee-world-4e-h1-provisioning.json), [independent account/database verification](acceptance/bee-world-4e-h1-verification.json), and [environment/build metadata](acceptance/bee-world-4e-h1-environment.json).
+
+To obtain the handoff without overwriting local work:
+
+```powershell
+git fetch origin backend/bee-world-4e-handoff
+# Read directly, or create a separate checkout; do not reset a dirty checkout.
+git show origin/backend/bee-world-4e-handoff:docs/bee-world-batch-4e-backend-acceptance.md
+```
+
+The backend agent's clean runtime checkout is `.artifacts/4e-h1-verified`. On Windows, existing deeply nested tracked artifacts required `git -c core.longpaths=true worktree add ...`; no repository-wide Git setting or unrelated tracked files were changed. The process metadata records its full executable path and SHA-256 of `SimulationPlatform.Api.dll`. The live record has commit `97cf58f...` and the empty production-diff SHA-256 (`e3b0c442...`), so its source is not dependent on the uncommitted lobby work.
+
+### Exact environment and readiness correction
+
+The verified local API remains **http://localhost:5070**, environment **Development**, one API instance, running the clean Release build. The PostgreSQL target is **`simulation_platform` on localhost port 5432**, in `modelsimulator-backend-postgres-1`, PostgreSQL **17.11**. No credentials or connection secrets are included here. H1 startup reported that both EF contexts were already up to date; it applied **no new migration**. The required `20261126062348_DecisionSlotsAndCorrections` entry was independently verified again.
+
+The Development initializer still catches startup migration failures so diagnostics can remain available. Previously an empty health-check registration let `/health` appear Healthy despite an incompatible schema. H1 adds `DatabaseReadinessHealthCheck` to **both `/health` and `/health/ready`**. It uses the same DI-configured Platform/Identity contexts as gameplay and authentication, with no independent probe connection string. It checks connectivity, pending migrations for both contexts, the explicit Batch 4C migration, actual slot/correction/Identity table reads and required Identity roles. Missing or unavailable prerequisites return **HTTP 503 Unhealthy**; compatible prerequisites return **HTTP 200 Healthy**. Provider errors, configuration and identity contents are not returned to callers. The registration has a five-second timeout; operators must treat any non-200 result or timeout as not ready.
+
+This is a readiness correction, not a global request-blocking middleware: Swagger may remain reachable for diagnosis, but its availability is not classroom readiness. Readiness is a current database check, not a guarantee that the database will remain available after it returns. No destructive migration or new schema was introduced. Regression tests verify missing roles, missing migration, missing real tables despite history, recovery after repair and an unreachable configured API database; schema changes occur only in disposable test databases.
+
+### Reproducible target verification
+
+Do not use migration output from an arbitrary database as evidence for this API. From the backend handoff checkout, run:
+
+```powershell
+Invoke-WebRequest http://localhost:5070/health/ready | Select-Object StatusCode,Content
+python -B scripts/verify-honeyville-handoff.py `
+  --url http://localhost:5070 `
+  --session d9ae276a-83f5-43f0-990b-e5e0cd32f6c9 `
+  --local-database `
+  --output "$env:TEMP/modelsimulator-handoff-verification.json"
+if ($LASTEXITCODE -ne 0) { throw 'Backend handoff is not verified' }
+```
+
+The helper performs real logins from private environment configuration, calls authenticated `/me` and the instructor/student APIs, validates different accounts in the same market, and correlates the **three IDs returned by this API** against `identity.users` in the named local database. It also verifies the required migration there. This correlation, combined with the API-scoped readiness check and explicit local API startup configuration, avoids claiming that a migration in another database validates this target. The helper prints only PASS/BLOCKED and an evidence path. It performs no membership, scenario or economic mutations; logins produce normal authentication audit/token records. Do not print its credential variables or raw login responses.
+
+For direct SQL inspection (no password in the command):
+
+```powershell
+docker exec modelsimulator-backend-postgres-1 psql -v ON_ERROR_STOP=1 `
+  -U simulation_platform -d simulation_platform `
+  -c 'SELECT current_database(); SELECT "MigrationId" FROM "__EFMigrationsHistory" WHERE "MigrationId" = ''20261126062348_DecisionSlotsAndCorrections'';'
+```
+
+On a different machine/environment, provide private credentials locally, deploy the exact implementation commit and repeat the checks against its actual target. `localhost` refers to this machine; this report does not expose a remotely hosted service. The local-database correlation flag deliberately refuses a non-local API URL.
+
+### Usable three-account setup
+
+H1 created and independently reauthenticated **three different accounts**, all through actual registration/login. The instructor's platform grant follows the established local instructor bootstrap; classroom admission requests/approval, session join, team and role selection and readiness all use authenticated APIs. No fake runtime membership was inserted.
+
+The reusable setup is separate from the completed acceptance experiments:
+
+| Resource | Verified identifier/state |
+|---|---|
+| Provisioning run | `3c8ccd3e0013` |
+| Classroom | `528168af-7829-4e5d-b263-375d38d124b2` |
+| Published v2 scenario | `d0d8f9cd-fd49-446b-987e-fe6e43dce0b2` |
+| Session | `d9ae276a-83f5-43f0-990b-e5e0cd32f6c9` |
+| Shared buyer/seller team | `9a46cb00-9e3f-4cc9-a787-0356a425d4dd` |
+| Current state | Running, Briefing, period 1, both quotation slots open |
+
+The published scenario explicitly selects the Honeyville v2 template. Buyer private-information disclosure is deliberately disabled by its frozen toggle; seller own-side disclosure is enabled, as in the acceptance experiment. The buyer/seller accounts have the corresponding authorized action and objective. Both were marked lobby-ready before launch. No quotation, correction or execution was performed in this handoff session. The instructor may advance to Decision; students then confirm independently and mark period readiness before instructor close/execution. No movement, presence connection or Phaser rendering is required for economic access.
+
+Credentials were generated and stored **only in the current Windows user's user-scoped environment configuration**, not in source, evidence, command arguments or this report. This is local user-profile configuration, not an encrypted credential vault; use the deployment's approved secret store on other systems. Required names, with no credential values:
+
+| Purpose | Variable names |
+|---|---|
+| Instructor | `MODEL_SIMULATOR_4E_INSTRUCTOR_EMAIL`, `MODEL_SIMULATOR_4E_INSTRUCTOR_PASSWORD` |
+| Buyer | `MODEL_SIMULATOR_4E_BUYER_EMAIL`, `MODEL_SIMULATOR_4E_BUYER_PASSWORD` |
+| Seller | `MODEL_SIMULATOR_4E_SELLER_EMAIL`, `MODEL_SIMULATOR_4E_SELLER_PASSWORD` |
+| Existing-instructor acceptance rerun | `MODEL_SIMULATOR_TEST_EMAIL`, `MODEL_SIMULATOR_TEST_PASSWORD` |
+| Optional operator-chosen new-account password | `MODEL_SIMULATOR_TEST_NEW_ACCOUNT_PASSWORD` |
+| API runtime secret configuration | `ConnectionStrings__Platform`, `Authentication__Jwt__Issuer`, `Authentication__Jwt__Audience`, `Authentication__Jwt__SigningKey` |
+| API runtime environment | `ASPNETCORE_ENVIRONMENT`, `AiGeneration__Enabled` |
+| Frontend proxy/origin | `API_PROXY_TARGET`, `VITE_API_ORIGIN` |
+| Existing frontend live-world test | `WORLD_STUDENT_EMAIL`, `WORLD_STUDENT_PASSWORD`, `WORLD_PEER_EMAIL`, `WORLD_PEER_PASSWORD`, `WORLD_SESSION_ID`, optional `API_ORIGIN` |
+
+Existing processes may not inherit newly written user variables. In a PowerShell process running as the same Windows user, load them without printing values:
+
+```powershell
+foreach ($role in @('INSTRUCTOR','BUYER','SELLER')) {
+  foreach ($field in @('EMAIL','PASSWORD')) {
+    $name = "MODEL_SIMULATOR_4E_${role}_${field}"
+    $value = [Environment]::GetEnvironmentVariable($name, 'User')
+    if ([string]::IsNullOrWhiteSpace($value)) { throw "Missing private setting: $name" }
+    [Environment]::SetEnvironmentVariable($name, $value, 'Process')
+  }
+}
+# Feed these process variables directly to the browser-test login fields; never echo them.
+```
+
+The read-only verification helper can read that user store directly, so the same-user frontend agent can verify this setup immediately without receiving passwords through chat. For the existing frontend `world-live.spec.ts`, privately map buyer variables to `WORLD_STUDENT_*`, seller variables to `WORLD_PEER_*`, and use the handoff session ID for `WORLD_SESSION_ID`; its two browser contexts remain independent. The complete three-role quotation browser exercise is still the frontend team's responsibility. Another OS user/CI runner cannot assume access to this profile; its operator must provision their own nonproduction accounts or supply approved secrets privately.
+
+To create another disposable three-account setup, the committed opt-in runner supports:
+
+```powershell
+python -B scripts/live-honeyville-acceptance.py --allow-test-data `
+  --bootstrap-local-instructor --prepare-only --store-user-environment `
+  --output "$env:TEMP/modelsimulator-handoff-provisioning.json"
+```
+
+The storage flag is Windows/local-bootstrap/prepare-only and **refuses to overwrite existing handoff variables**. Do not rerun it over this working setup. Review and deliberately retire old variables/accounts first, or omit the storage flag and supply privately configured test credentials. The normal existing-instructor path uses `MODEL_SIMULATOR_TEST_*` and never grants instructor privileges itself. Local bootstrap is not a production provisioning mechanism. No product-owner action is needed for the already prepared same-user setup.
+
+### Validated routes, SignalR and frontend configuration
+
+Identity uses real JWT login, configured issuer/audience/signing key and server-side Identity roles; students cannot use instructor readiness/correction/execute endpoints. Session membership and frozen scenario roles remain server-enforced. Validated HTTP routes include:
+
+- `/health`, `/health/ready`.
+- `/api/v1/auth/register`, `/api/v1/auth/login`, `/api/v1/auth/me`.
+- Normal classroom join-request/approval, session join, team/role and readiness APIs described above.
+- `/api/v1/economics/competitive-market/scenario-authoring/templates`, draft publication APIs, and `/api/v1/world/templates`.
+- `/api/v1/economics/competitive-market/sessions/{id}/workspace`, `/decision-readiness`, `/quotation-slots/reopen`.
+- `/api/v1/sessions/{id}/world/bootstrap`, `/actions`, `/rounds/current/readiness`, `/rounds/current/execute`, `/commands/advance-phase`.
+
+Actual WebSocket hubs `/hubs/sessions` (JoinSession/LeaveSession) and `/hubs/world` (EnterWorld/RecoverWorld/MoveWorld/LeaveWorld) passed again after the readiness change. The constructor-selection fix is in the implementation commit. Session invalidations, transient world presence and economic HTTP availability remain separate. Presence still requires one API instance; no distributed-state claim is made.
+
+Use the existing Vite same-origin `/api` and `/hubs` proxy, targeting the verified API URL. Keep `VITE_API_ORIGIN` unset/empty for this proxy arrangement. Direct cross-origin browser access is not configured; Swagger or Node connectivity does not prove browser CORS access. The final team execution automatically releases Results; refresh authoritative phase instead of sending a second release command.
+
+### Post-change validation, retention and constraints
+
+Historical 4E-A: **57 live PASS**, **294 regression PASS**, before the readiness correction; that evidence is preserved unchanged. H1: **58 live PASS**, including the new API readiness assertion, against clean commit `97cf58f...`; the empty source diff is recorded. Separate provisioning and independent three-login/database-correlation verification each passed **6 checks**. The fresh handoff session was not consumed by the acceptance run.
+
+H1 Release build passed with zero errors; restore/build emitted existing advisory/analyzer warnings. The two targeted readiness tests passed. Full clean-checkout regressions passed **141 unit**, **6 architecture**, **149 PostgreSQL integration** tests (**296 total**, zero failed/skipped); integration duration approximately 2m30s. The increase from 294 is the two new readiness tests, not additional economic features. These API results do not claim that Batch 4E-B browser acceptance has been performed.
+
+Full live rerun (creates separate synthetic resources; does not consume the handoff session):
+
+```powershell
+python -B scripts/live-honeyville-acceptance.py --allow-test-data `
+  --bootstrap-local-instructor `
+  --signalr-module "C:/Users/ennxk/COMSCI/ModelSimulator/ModelSimulator-frontend/Model-Simulator-frontend/node_modules/@microsoft/signalr" `
+  --output "$env:TEMP/modelsimulator-h1-live-rerun.json"
+if ($LASTEXITCODE -ne 0) { throw 'Live acceptance failed; inspect sanitized evidence' }
+```
+
+Use the existing-instructor environment path instead of local bootstrap outside this local development environment. Never add a production target merely to make the test run. All scripts require explicit test-data authorization or are read-only verification helpers.
+
+Cleanup remains owner-reviewed and non-destructive: identify this exact run/classroom and close/complete its test activity through supported APIs before archiving the classroom. Retain quotations/corrections/audit evidence. There is no supported full account/audit purge; do not invent cascade deletion SQL. Retire the six named user-scoped variables only when the frontend has finished and the operator approves; do not remove unrelated user environment values. The existing pre-migration backup remains outside the repository; no H1 database reset/restore occurred.
+
+Remaining constraints: this is a local development process, not a remotely reachable deployment; Windows user-scoped credentials do not transfer to another operator or CI host; browser/proxy/accessibility acceptance and 20–30-participant/network testing remain NOT RUN. Runtime readiness failures must block classroom acceptance even if Swagger serves. No frontend, economic model, scores or gameplay policy was changed.

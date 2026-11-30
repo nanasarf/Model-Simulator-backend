@@ -1,0 +1,70 @@
+{
+  "run": "3c8ccd3e0013",
+  "startedUtc": "2026-11-30T05:26:07.600753+00:00",
+  "url": "http://localhost:5070",
+  "cases": [
+    {
+      "case": "API health",
+      "status": "PASS",
+      "detail": "HTTP health endpoint"
+    },
+    {
+      "case": "API database readiness",
+      "status": "PASS",
+      "detail": "API-scoped migration, table and Identity readiness"
+    },
+    {
+      "case": "Instructor Identity authorization",
+      "status": "PASS",
+      "detail": "Real login and Identity role"
+    },
+    {
+      "case": "Classroom admission",
+      "status": "PASS",
+      "detail": "Four separate student accounts requested admission; instructor approved through API"
+    },
+    {
+      "case": "Private local credentials configured",
+      "status": "PASS",
+      "detail": "Six MODEL_SIMULATOR_4E_* variables stored for current Windows user; no credentials in evidence"
+    },
+    {
+      "case": "Three-account v2 handoff prepared",
+      "status": "PASS",
+      "detail": {
+        "sessionId": "d9ae276a-83f5-43f0-990b-e5e0cd32f6c9",
+        "teamId": "9a46cb00-9e3f-4cc9-a787-0356a425d4dd",
+        "phase": "Briefing"
+      }
+    }
+  ],
+  "resources": [
+    {
+      "classroomId": "528168af-7829-4e5d-b263-375d38d124b2",
+      "sessionId": "d9ae276a-83f5-43f0-990b-e5e0cd32f6c9",
+      "scenarioVersionId": "d0d8f9cd-fd49-446b-987e-fe6e43dce0b2",
+      "policyVersion": 2,
+      "teamIds": [
+        "9a46cb00-9e3f-4cc9-a787-0356a425d4dd"
+      ]
+    }
+  ],
+  "commit": "97cf58fdf35bdaa487f613f4ed7448e27f2c3ab4",
+  "apiProgramSha256": "74d34696825a90a75a5ec21596a6d8a888b24ed0edd1b11ddeff1385bf78077d",
+  "productionDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "accounts": [
+    {
+      "label": "instructor",
+      "userId": "dbcaa3b1-3fa2-4435-be9d-2ea64c73814a"
+    },
+    {
+      "label": "student0",
+      "userId": "7468bc28-6890-43df-85ef-a6c15e0b5890"
+    },
+    {
+      "label": "student1",
+      "userId": "e79b7de3-48ec-4e16-b81f-d35c0a8d4011"
+    }
+  ],
+  "finishedUtc": "2026-11-30T05:26:11.597522+00:00"
+}

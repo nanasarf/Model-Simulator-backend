@@ -1,0 +1,14 @@
+{
+  "apiUrl": "http://localhost:5070",
+  "environment": "Development",
+  "implementationCommit": "97cf58fdf35bdaa487f613f4ed7448e27f2c3ab4",
+  "branch": "backend/bee-world-4e-handoff",
+  "executablePath": "C:\\Users\\ennxk\\COMSCI\\ModelSimulator\\ModelSimulator-backend\\.artifacts\\4e-h1-verified\\src\\SimulationPlatform.Api\\bin\\Release\\net10.0\\SimulationPlatform.Api.exe",
+  "apiAssemblySha256": "31443AC53DB53772A895C75D714A9E01CBEA9048D2ABB9ABC45FF8578070A423",
+  "database": "simulation_platform",
+  "databaseHost": "localhost",
+  "databasePort": 5432,
+  "requiredMigration": "20261126062348_DecisionSlotsAndCorrections",
+  "readiness": "Healthy",
+  "verifiedUtc": "2026-11-30T05:28:31.6383558Z"
+}
