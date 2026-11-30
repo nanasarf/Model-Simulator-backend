@@ -1,0 +1,464 @@
+{
+  "run": "e51d060cc872",
+  "startedUtc": "2026-11-30T05:12:06.692904+00:00",
+  "url": "http://localhost:5070",
+  "cases": [
+    {
+      "case": "API health",
+      "status": "PASS",
+      "detail": "HTTP health endpoint"
+    },
+    {
+      "case": "Instructor Identity authorization",
+      "status": "PASS",
+      "detail": "Real login and Identity role"
+    },
+    {
+      "case": "Classroom admission",
+      "status": "PASS",
+      "detail": "Four separate student accounts requested admission; instructor approved through API"
+    },
+    {
+      "case": "Frozen policy and world binding",
+      "status": "PASS",
+      "detail": {
+        "sessionId": "3e41a544-aaf6-4734-8703-307573900e67",
+        "world": {
+          "templateId": "honeyville.market-foundation",
+          "templateVersion": "1.0.0",
+          "templateHash": "2a7c668ac2833226ad9631dec494a11847b3f04b78c6a3dbb14070c0dd906a79",
+          "projectorId": "Economics.CompetitiveMarket.World",
+          "projectorVersion": "1.0.0",
+          "schemaVersion": 1
+        }
+      }
+    },
+    {
+      "case": "Briefing has no released results",
+      "status": "PASS",
+      "detail": "No initialization result represented as outcome"
+    },
+    {
+      "case": "Frozen private-information toggle enforced",
+      "status": "PASS",
+      "detail": "Buyer toggle disabled; seller own-side capability retained"
+    },
+    {
+      "case": "Anonymous submission denied",
+      "status": "PASS",
+      "detail": {
+        "http": 401,
+        "code": null
+      }
+    },
+    {
+      "case": "Fixed quantity",
+      "status": "PASS",
+      "detail": {
+        "http": 422,
+        "code": "market.quantity_fixed"
+      }
+    },
+    {
+      "case": "Wrong-side submission denied",
+      "status": "PASS",
+      "detail": {
+        "http": 422,
+        "code": "capability.denied"
+      }
+    },
+    {
+      "case": "Missing confirmations block close",
+      "status": "PASS",
+      "detail": {
+        "http": 422,
+        "code": "round.not_ready"
+      }
+    },
+    {
+      "case": "Buyer confirmation without presence",
+      "status": "PASS",
+      "detail": {
+        "http": 202,
+        "code": null
+      }
+    },
+    {
+      "case": "Identical retry",
+      "status": "PASS",
+      "detail": {
+        "http": 202,
+        "code": null
+      }
+    },
+    {
+      "case": "Retry receipt identity",
+      "status": "PASS",
+      "detail": "Same durable acknowledgment"
+    },
+    {
+      "case": "Concurrent identical retries",
+      "status": "PASS",
+      "detail": "No second quotation opportunity"
+    },
+    {
+      "case": "Distinct confirmation conflicts",
+      "status": "PASS",
+      "detail": {
+        "http": 409,
+        "code": "market.quotation_already_confirmed"
+      }
+    },
+    {
+      "case": "Missing seller blocks readiness",
+      "status": "PASS",
+      "detail": "Required seller absent"
+    },
+    {
+      "case": "Student cannot reopen",
+      "status": "PASS",
+      "detail": {
+        "http": 403,
+        "code": null
+      }
+    },
+    {
+      "case": "Correction requires reason",
+      "status": "PASS",
+      "detail": {
+        "http": 422,
+        "code": "decision.correction_reason_required"
+      }
+    },
+    {
+      "case": "Instructor reopens",
+      "status": "PASS",
+      "detail": {
+        "http": 200,
+        "code": null
+      }
+    },
+    {
+      "case": "Reopened generation and audit",
+      "status": "PASS",
+      "detail": {
+        "generation": 1,
+        "correctionId": "761aeebd-b682-4484-9e30-dbe8e81ec33b"
+      }
+    },
+    {
+      "case": "Superseded retry rejected",
+      "status": "PASS",
+      "detail": {
+        "http": 409,
+        "code": "decision.confirmation_superseded"
+      }
+    },
+    {
+      "case": "Stale generation rejected",
+      "status": "PASS",
+      "detail": {
+        "http": 409,
+        "code": "decision.slot_stale"
+      }
+    },
+    {
+      "case": "Unresolved correction blocks execution",
+      "status": "PASS",
+      "detail": {
+        "http": 422,
+        "code": "round.not_ready"
+      }
+    },
+    {
+      "case": "Student deliberately reconfirms",
+      "status": "PASS",
+      "detail": {
+        "http": 202,
+        "code": null
+      }
+    },
+    {
+      "case": "Missing seller still blocks close",
+      "status": "PASS",
+      "detail": {
+        "http": 422,
+        "code": "round.not_ready"
+      }
+    },
+    {
+      "case": "Seller confirms",
+      "status": "PASS",
+      "detail": {
+        "http": 202,
+        "code": null
+      }
+    },
+    {
+      "case": "Concurrent distinct confirmations",
+      "status": "PASS",
+      "detail": {
+        "statuses": [
+          202,
+          409
+        ],
+        "selection": "first successfully committed"
+      }
+    },
+    {
+      "case": "Second market seller",
+      "status": "PASS",
+      "detail": {
+        "http": 202,
+        "code": null
+      }
+    },
+    {
+      "case": "Private opposing quotation absent",
+      "status": "PASS",
+      "detail": "Only own submitting-account receipts exposed"
+    },
+    {
+      "case": "Cross-team submission denied",
+      "status": "PASS",
+      "detail": {
+        "http": 404,
+        "code": null
+      }
+    },
+    {
+      "case": "Cross-team bootstrap denied",
+      "status": "PASS",
+      "detail": {
+        "http": 404,
+        "code": "session.not_found"
+      }
+    },
+    {
+      "case": "Decision requirements complete",
+      "status": "PASS",
+      "detail": "Complete requirements; execution still disabled until Locked"
+    },
+    {
+      "case": "Authoritative execution readiness",
+      "status": "PASS",
+      "detail": "Both independent markets executable in Locked"
+    },
+    {
+      "case": "Double execution rejected",
+      "status": "PASS",
+      "detail": {
+        "http": 409,
+        "code": "round.already_executed"
+      }
+    },
+    {
+      "case": "Unreleased results protected",
+      "status": "PASS",
+      "detail": "Executed but awaiting instructor release"
+    },
+    {
+      "case": "Unreleased projection protected",
+      "status": "PASS",
+      "detail": "No economic result before release"
+    },
+    {
+      "case": "Reopening after execution rejected",
+      "status": "PASS",
+      "detail": {
+        "http": 409,
+        "code": "decision.correction_closed"
+      }
+    },
+    {
+      "case": "Release blocked until all teams execute",
+      "status": "PASS",
+      "detail": {
+        "http": 422,
+        "code": "round.not_executed"
+      }
+    },
+    {
+      "case": "Final instructor execution releases Results",
+      "status": "PASS",
+      "detail": "Existing handler automatically transitions after all teams complete"
+    },
+    {
+      "case": "Corrected quotation sets midpoint",
+      "status": "PASS",
+      "detail": {
+        "period": 1,
+        "price": "50",
+        "quantity": 1,
+        "expected": "(80 + 20) / 2 = 50; superseded bid 100 excluded"
+      }
+    },
+    {
+      "case": "Non-crossing quotations do not trade",
+      "status": "PASS",
+      "detail": "Bid 50 or 55 is below ask 80"
+    },
+    {
+      "case": "Reflection result period",
+      "status": "PASS",
+      "detail": "Origin period retained"
+    },
+    {
+      "case": "Completed result period",
+      "status": "PASS",
+      "detail": "Origin period retained"
+    },
+    {
+      "case": "Earlier policy compatibility",
+      "status": "PASS",
+      "detail": {
+        "sessionId": "9a88e2c1-cc52-4ec2-be6c-da5c4e5b353a"
+      }
+    },
+    {
+      "case": "Policy v1 unchanged quantity limit 0",
+      "status": "PASS",
+      "detail": "Native quantity limit retained; no slot generation required"
+    },
+    {
+      "case": "Policy v1 unchanged quantity limit 1",
+      "status": "PASS",
+      "detail": "Native quantity limit retained; no slot generation required"
+    },
+    {
+      "case": "Policy v1 unchanged quantity limit 2",
+      "status": "PASS",
+      "detail": "Native quantity limit retained; no slot generation required"
+    },
+    {
+      "case": "Policy v1 unchanged quantity limit 3",
+      "status": "PASS",
+      "detail": "Native quantity limit retained; no slot generation required"
+    },
+    {
+      "case": "Existing cross-session target rejected",
+      "status": "PASS",
+      "detail": {
+        "http": 404,
+        "code": null
+      }
+    },
+    {
+      "case": "Unknown-session privacy",
+      "status": "PASS",
+      "detail": {
+        "http": 404,
+        "code": "session.not_found"
+      }
+    },
+    {
+      "case": "Live SignalR transports and recovery",
+      "status": "PASS",
+      "detail": "Session authorization; two-account world roster; accepted movement; bounds/stale/paused rejection; leave cleanup; transport restart and snapshot recovery passed."
+    },
+    {
+      "case": "Policy v1 native two-unit submission 0",
+      "status": "PASS",
+      "detail": {
+        "http": 202,
+        "code": null
+      }
+    },
+    {
+      "case": "Policy v1 native two-unit submission 1",
+      "status": "PASS",
+      "detail": {
+        "http": 202,
+        "code": null
+      }
+    },
+    {
+      "case": "Policy v1 native two-unit submission 2",
+      "status": "PASS",
+      "detail": {
+        "http": 202,
+        "code": null
+      }
+    },
+    {
+      "case": "Policy v1 native two-unit submission 3",
+      "status": "PASS",
+      "detail": {
+        "http": 202,
+        "code": null
+      }
+    },
+    {
+      "case": "Policy v1 native execution unchanged",
+      "status": "PASS",
+      "detail": "Two-unit quote remains two units at midpoint 60; no v2 restriction leaked"
+    },
+    {
+      "case": "Fresh v2 browser test session prepared",
+      "status": "PASS",
+      "detail": {
+        "sessionId": "02c92050-9fcf-4a23-9eb3-caca981d96a0",
+        "phase": "Briefing",
+        "confirmations": 0
+      }
+    }
+  ],
+  "resources": [
+    {
+      "classroomId": "06a9ec07-5725-4c96-9fa2-1e2daddaa994",
+      "sessionId": "3e41a544-aaf6-4734-8703-307573900e67",
+      "scenarioVersionId": "be0b78b0-2c3a-4daf-9f27-a414f42826e6",
+      "policyVersion": 2,
+      "teamIds": [
+        "3ca3902f-7fbf-427f-b4ba-350fa7c375d3",
+        "b8767bcc-482e-4060-a864-c0f769a2777e"
+      ]
+    },
+    {
+      "classroomId": "06a9ec07-5725-4c96-9fa2-1e2daddaa994",
+      "sessionId": "9a88e2c1-cc52-4ec2-be6c-da5c4e5b353a",
+      "scenarioVersionId": "161ed2f8-3e29-457b-9d6e-46a6d3c165bc",
+      "policyVersion": 1,
+      "teamIds": [
+        "8658459e-f1b0-4e0f-89d6-cd50b6a8858a",
+        "e0f53d49-0f92-46ec-aecb-cb50519ef6b3"
+      ]
+    },
+    {
+      "classroomId": "06a9ec07-5725-4c96-9fa2-1e2daddaa994",
+      "sessionId": "02c92050-9fcf-4a23-9eb3-caca981d96a0",
+      "scenarioVersionId": "738fa115-cf77-4d8b-9d72-771c1eb203f8",
+      "policyVersion": 2,
+      "teamIds": [
+        "e9664f47-a35a-429c-9e44-4c0885cf5fe1",
+        "40fb320e-4f3c-421f-a193-d595c969073e"
+      ]
+    }
+  ],
+  "commit": "a792323fd1ad31724476a17de24ad826de8d96df",
+  "apiProgramSha256": "991206d9d6468749369f7f16bf157400fef4fe73fb7538adc3487a1a4f7edb1b",
+  "productionDiffSha256": "a746c4e58c6b3e21522dad52d1a52b822447d7c7f79fa58c193eb43ac74b3a27",
+  "accounts": [
+    {
+      "label": "instructor",
+      "userId": "cacb73ce-ed4b-4c8d-a3cb-f1697eaf6a0e"
+    },
+    {
+      "label": "student0",
+      "userId": "f3ad4022-723d-4dc9-a18c-ebf219b01c39"
+    },
+    {
+      "label": "student1",
+      "userId": "cca9070c-a750-452c-a2ab-7db2737fab15"
+    },
+    {
+      "label": "student2",
+      "userId": "0092f5f5-dc14-450a-8b7b-b54624660d48"
+    },
+    {
+      "label": "student3",
+      "userId": "44f1a645-c34e-4ce8-8413-6bbe0c961b97"
+    }
+  ],
+  "finishedUtc": "2026-11-30T05:12:11.977146+00:00"
+}

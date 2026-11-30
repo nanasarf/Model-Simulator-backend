@@ -40,7 +40,7 @@ builder.Logging.AddJsonConsole();
 builder.Logging.AddDebug();
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
     context.ProblemDetails.Extensions["traceId"] = context.HttpContext.TraceIdentifier);
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks().AddCheck<DatabaseReadinessHealthCheck>("database", timeout: TimeSpan.FromSeconds(5));
 builder.Services.AddSignalR();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -333,6 +333,7 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
 }));
 
 app.MapHealthChecks("/health");
+app.MapHealthChecks("/health/ready");
 app.MapPost("/api/v1/auth/register", async (RegisterRequest request, UserManager<ApplicationUser> users, IClock clock, PlatformDbContext auditDb, HttpContext http) =>
 {
     var user = new ApplicationUser { Id = Guid.NewGuid(), UserName = request.Email.Trim(), Email = request.Email.Trim(), CreatedAt = clock.UtcNow };
@@ -427,6 +428,7 @@ public sealed record RefreshRequest(string RefreshToken);
 public sealed record ExecuteRoundRequest(Guid TeamId, Guid ExecutionId);
 public sealed record OwnedSessionResource(Guid OwnerUserId) : IOwnedResource;
 [Authorize]
+[method: Microsoft.Extensions.DependencyInjection.ActivatorUtilitiesConstructor]
 public sealed class SessionHub(PlatformDbContext db, SessionConnectionRegistry connections) : Microsoft.AspNetCore.SignalR.Hub
 {
     public SessionHub(PlatformDbContext db) : this(db, new SessionConnectionRegistry()) { }

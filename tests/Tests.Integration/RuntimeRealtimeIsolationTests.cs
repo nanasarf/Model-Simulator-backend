@@ -2,12 +2,28 @@ using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.DependencyInjection;
 using SimulationPlatform.Application.Abstractions;
 using Tests.Integration;
 
 namespace Tests.Integration;
 public sealed class RuntimeRealtimeIsolationTests(ClassroomDatabase database) : IClassFixture<ClassroomDatabase>
 {
+    [Fact]
+    public async Task SignalR_factory_selects_the_shared_registry_constructor()
+    {
+        await using var scope = await database.CreateScope();
+        var registry = new SessionConnectionRegistry();
+        using var services = new ServiceCollection().AddSingleton(scope.Platform).AddSingleton(registry).BuildServiceProvider();
+        var factory = ActivatorUtilities.CreateFactory(typeof(SessionHub), Type.EmptyTypes);
+        var hub = Assert.IsType<SessionHub>(factory(services, []));
+        var ids = await scope.BuildTwoTeamSession();
+        hub.Context = new Caller(ids.Students[0], "Student");
+        hub.Groups = new RecordingGroups();
+        await hub.JoinSession(ids.Session);
+        Assert.Contains("security-connection", registry.RemoveFromSession(ids.Students[0], ids.Session));
+    }
+
     [Fact]
     public async Task Student_hub_join_requires_participation_and_cannot_select_a_private_group()
     {
