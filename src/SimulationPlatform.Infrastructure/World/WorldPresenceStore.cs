@@ -98,6 +98,20 @@ public sealed class WorldPresenceStore(TimeProvider clock, WorldPresenceBroadcas
             return Change(move.SessionId, room, "moved", actor.Player);
         }
     }
+    // Smooth only transport jitter for a current controller. Move still performs
+    // every rate/lease/sequence/speed/geometry check after this bounded wait.
+    public TimeSpan MovementDelay(PresenceAdmission admission, string connection, WorldMove move)
+    {
+        lock (gate)
+        {
+            var (room, actor) = Require(admission.SessionId, admission.UserId, connection);
+            if (!admission.CanMove || move.ProtocolVersion != 1 || move.Epoch != room.Epoch ||
+                move.LeaseId != actor.Lease || actor.Controller != connection || move.Sequence <= actor.Player.Sequence)
+                return TimeSpan.Zero;
+            var remaining = 90 - clock.GetElapsedTime(actor.AttemptAt, clock.GetTimestamp()).TotalMilliseconds;
+            return remaining > 0 ? TimeSpan.FromMilliseconds(Math.Ceiling(remaining) + 1) : TimeSpan.Zero;
+        }
+    }
     public (Guid Session, Guid User, string Connection)[] Members()
     {
         lock (gate) return rooms.SelectMany(r => r.Value.Actors.SelectMany(a => a.Value.Connections.Keys

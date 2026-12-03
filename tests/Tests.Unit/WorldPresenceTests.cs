@@ -33,6 +33,19 @@ public sealed class WorldPresenceTests
         Assert.Single(store.Remove("b")); Assert.Empty(store.Members());
     }
     [Fact]
+    public void Jitter_delay_preserves_strict_store_throttle_and_does_not_defer_stale_leases()
+    {
+        var clock = new Clock(); var store = new WorldPresenceStore(clock); var who = Admission(); var snapshot = store.Enter(who, "a").Snapshot;
+        clock.Advance(.1); store.Move(who, "a", Move(snapshot)); clock.Advance(.05);
+        var next = Move(snapshot, 2, 1020);
+        Assert.InRange(store.MovementDelay(who, "a", next).TotalMilliseconds, 40, 42);
+        Assert.Throws<InvalidOperationException>(() => store.Move(who, "a", next));
+        clock.Advance(.042); Assert.Equal(2, store.Move(who, "a", next).Event.Player.Sequence);
+        Assert.Equal(TimeSpan.Zero, store.MovementDelay(who, "a", next));
+        Assert.Equal(TimeSpan.Zero, store.MovementDelay(who, "a", next with { Sequence = 3, LeaseId = Guid.NewGuid() }));
+    }
+
+    [Fact]
     public void Sequence_rate_epoch_and_speed_are_validated_without_state_corruption()
     {
         var clock = new Clock(); var store = new WorldPresenceStore(clock); var who = Admission(); var snap = store.Enter(who, "a").Snapshot;

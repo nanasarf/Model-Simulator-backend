@@ -19,7 +19,7 @@ public sealed class WorldPresenceAccess(SessionReadAccess access, PlatformDbCont
 {
     public async Task<PresenceAdmission> Require(Guid userId, Guid sessionId, CancellationToken ct)
     {
-        var user = await users.FindByIdAsync(userId.ToString());
+        var user = await users.Users.AsNoTracking().SingleOrDefaultAsync(x => x.Id == userId, ct);
         if (user is null || !user.IsActive) throw new HubException("session.not_found");
         var roles = await users.GetRolesAsync(user);
         var instructor = roles.Contains(PlatformRoles.Instructor) || roles.Contains(PlatformRoles.Administrator);
@@ -61,6 +61,12 @@ public sealed class WorldPresenceHub(WorldPresenceStore store, WorldPresenceAcce
     });
     public Task<PresencePlayer> MoveWorld(WorldMove request) => Execute(request.SessionId, async admission =>
     {
+        var delay = store.MovementDelay(admission, Context.ConnectionId, request);
+        if (delay > TimeSpan.Zero)
+        {
+            await Task.Delay(delay, Context.ConnectionAborted);
+            admission = await access.Require(UserId, request.SessionId, Context.ConnectionAborted);
+        }
         var change = store.Move(admission, Context.ConnectionId, request);
         await delivery.Send(change);
         return change.Event.Player;
