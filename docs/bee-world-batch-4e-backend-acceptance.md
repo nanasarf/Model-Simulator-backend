@@ -218,7 +218,7 @@ Do not use migration output from an arbitrary database as evidence for this API.
 Invoke-WebRequest http://localhost:5070/health/ready | Select-Object StatusCode,Content
 python -B scripts/verify-honeyville-handoff.py `
   --url http://localhost:5070 `
-  --session d9ae276a-83f5-43f0-990b-e5e0cd32f6c9 `
+  --session d45dc91c-f672-4152-a6d7-6104b9a034d6 `
   --local-database `
   --output "$env:TEMP/modelsimulator-handoff-verification.json"
 if ($LASTEXITCODE -ne 0) { throw 'Backend handoff is not verified' }
@@ -242,16 +242,20 @@ H1 created and independently reauthenticated **three different accounts**, all t
 
 The reusable setup is separate from the completed acceptance experiments:
 
+**Reverified 2026-12-02 America/Chicago (2026-12-03 UTC):** the originally provisioned session `d9ae276a-83f5-43f0-990b-e5e0cd32f6c9` has since reached Completion (buyer generation 5). It was preserved unchanged. A fresh session was launched through the normal APIs using the same published scenario and the same three independently authenticated accounts. Use the renewed IDs below. [Renewal metadata](acceptance/bee-world-4e-h1-renewed-session.json) and [six passing reverification checks](acceptance/bee-world-4e-h1-reverification.json) confirm ready database, three logins, same-team role assignments and database identity/migration correlation. The serving clean-worktree API assembly SHA-256 remains `31443AC53DB53772A895C75D714A9E01CBEA9048D2ABB9ABC45FF8578070A423`, matching the original H1 build. Credentials and runtime code were not changed. The 58-case live and 296-test regression results remain historical; no new full-suite run is claimed for this documentation/session refresh.
+
 | Resource | Verified identifier/state |
 |---|---|
 | Provisioning run | `3c8ccd3e0013` |
 | Classroom | `528168af-7829-4e5d-b263-375d38d124b2` |
 | Published v2 scenario | `d0d8f9cd-fd49-446b-987e-fe6e43dce0b2` |
-| Session | `d9ae276a-83f5-43f0-990b-e5e0cd32f6c9` |
-| Shared buyer/seller team | `9a46cb00-9e3f-4cc9-a787-0356a425d4dd` |
+| Session | `d45dc91c-f672-4152-a6d7-6104b9a034d6` |
+| Shared buyer/seller team | `9e98e452-ca11-440d-86d2-8c74a3b15ed3` |
 | Current state | Running, Briefing, period 1, both quotation slots open |
 
 The published scenario explicitly selects the Honeyville v2 template. Buyer private-information disclosure is deliberately disabled by its frozen toggle; seller own-side disclosure is enabled, as in the acceptance experiment. The buyer/seller accounts have the corresponding authorized action and objective. Both were marked lobby-ready before launch. No quotation, correction or execution was performed in this handoff session. The instructor may advance to Decision; students then confirm independently and mark period readiness before instructor close/execution. No movement, presence connection or Phaser rendering is required for economic access.
+
+The initial-state verifier intentionally requires open slots. After the frontend consumes this session it may report BLOCKED on that assertion even though authentication still works. For another fresh experiment, the instructor creates a new session using the same published scenario, creates a team and opens admission; the same enrolled buyer and seller join, select that team and their respective roles, mark lobby readiness, and the instructor starts it. Record the new session/team IDs and rerun the verifier. Do not reopen or erase a completed period or replace credentials just to restore an initial-state test.
 
 Credentials were generated and stored **only in the current Windows user's user-scoped environment configuration**, not in source, evidence, command arguments or this report. This is local user-profile configuration, not an encrypted credential vault; use the deployment's approved secret store on other systems. Required names, with no credential values:
 

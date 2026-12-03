@@ -1,0 +1,55 @@
+{
+  "url": "http://localhost:5070",
+  "sessionId": "d45dc91c-f672-4152-a6d7-6104b9a034d6",
+  "cases": [
+    {
+      "case": "API database readiness",
+      "status": "PASS"
+    },
+    {
+      "case": "INSTRUCTOR authenticated session access",
+      "status": "PASS"
+    },
+    {
+      "case": "BUYER authenticated session access",
+      "status": "PASS"
+    },
+    {
+      "case": "SELLER authenticated session access",
+      "status": "PASS"
+    },
+    {
+      "case": "Separate buyer/seller accounts in same market",
+      "status": "PASS"
+    },
+    {
+      "case": "API identities correlated with migrated local target database",
+      "status": "PASS"
+    }
+  ],
+  "accounts": [
+    {
+      "role": "INSTRUCTOR",
+      "userId": "dbcaa3b1-3fa2-4435-be9d-2ea64c73814a"
+    },
+    {
+      "role": "BUYER",
+      "userId": "7468bc28-6890-43df-85ef-a6c15e0b5890"
+    },
+    {
+      "role": "SELLER",
+      "userId": "e79b7de3-48ec-4e16-b81f-d35c0a8d4011"
+    }
+  ],
+  "teamId": "9e98e452-ca11-440d-86d2-8c74a3b15ed3",
+  "phase": "Briefing",
+  "database": {
+    "database": "simulation_platform",
+    "migration": "20261126062348_DecisionSlotsAndCorrections",
+    "accountIds": [
+      "7468bc28-6890-43df-85ef-a6c15e0b5890",
+      "dbcaa3b1-3fa2-4435-be9d-2ea64c73814a",
+      "e79b7de3-48ec-4e16-b81f-d35c0a8d4011"
+    ]
+  }
+}
