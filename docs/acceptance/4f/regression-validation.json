@@ -1,0 +1,14 @@
+{
+  "sourceCommit": "a28200ffce98c936f087c40d14a25c46311bea3a",
+  "runtimeImplementation": "97cf58fdf35bdaa487f613f4ed7448e27f2c3ab4",
+  "build": "PASS",
+  "buildWarnings": 43,
+  "unitPassed": 141,
+  "architecturePassed": 6,
+  "postgresIntegrationPassed": 149,
+  "postgresDurationSeconds": 154,
+  "failed": 0,
+  "skipped": 0,
+  "runtimeChanges": false,
+  "capturedUtc": "2026-12-03T07:20:23.3641422Z"
+}

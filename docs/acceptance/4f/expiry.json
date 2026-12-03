@@ -1,0 +1,22 @@
+{
+  "startedUtc": "2026-12-03T07:03:40.419Z",
+  "expectedTokenLifetimeSeconds": 3,
+  "cases": [
+    {
+      "name": "Fresh HTTP authentication",
+      "status": "PASS"
+    },
+    {
+      "name": "World transport closes on token expiration",
+      "status": "PASS"
+    },
+    {
+      "name": "Expired HTTP denied after skew",
+      "status": "PASS"
+    }
+  ],
+  "worldConnectionClosed": true,
+  "expiredHttpStatus": 401,
+  "sessionConnectionStateAfterExpiry": "Connected",
+  "finishedUtc": "2026-12-03T07:04:14.018Z"
+}

@@ -1,0 +1,562 @@
+{
+  "runs": [
+    {
+      "file": "results.json",
+      "run": "640448a6f398",
+      "students": 2,
+      "status": "PASS",
+      "blocker": null,
+      "seconds": 6,
+      "admissionConcurrency": 10,
+      "confirmationConcurrency": 30,
+      "readinessConcurrency": 30,
+      "retries": 4,
+      "moveAttempts": 102,
+      "movesAccepted": 86,
+      "movementRejections": {
+        "world.rate_limited": 16
+      },
+      "acceptedMovesPerSecond": 14.333333333333334,
+      "observedMovedDeliveries": 174,
+      "wsPayloadSentBytes": 33988,
+      "wsPayloadReceivedBytes": 130088,
+      "revisionRegressions": 35,
+      "reconnectMs": 40.60070000000087,
+      "classroomReconnectMs": null,
+      "resources": {
+        "samples": 12,
+        "cpuPercentOf12LogicalProcessorsP95": 9.672262650945997,
+        "cpuPercentOf12LogicalProcessorsMax": 9.672262650945997,
+        "peakPrivateMiB": 160.234375,
+        "peakWorkingSetMiB": 263.31640625,
+        "peakDbConnectionsIncludingProbe": 5,
+        "peakObservedLockWaiters": 0,
+        "privateMiBFirst": 84.23046875,
+        "privateMiBLast": 160.234375
+      },
+      "databaseCounterDelta": {
+        "xact_commit": 1930,
+        "xact_rollback": 21,
+        "deadlocks": 0,
+        "conflicts": 0,
+        "temp_bytes": 0,
+        "blks_read": 46,
+        "blks_hit": 24200,
+        "tup_returned": 15561,
+        "tup_fetched": 12781,
+        "sessions": 18,
+        "sessions_abandoned": 0,
+        "sessions_fatal": 0,
+        "session_time": 44258.486000000004,
+        "active_time": 274.12300000000005,
+        "idle_in_transaction_time": 1653.327
+      },
+      "latencyMs": {
+        "http": {
+          "count": 16,
+          "p50": 33.15109999999913,
+          "p95": 113.95479999999998,
+          "p99": 113.95479999999998,
+          "max": 113.95479999999998
+        },
+        "register": {
+          "count": 3,
+          "p50": 139.54610000000002,
+          "p95": 280.9779,
+          "p99": 280.9779,
+          "max": 280.9779
+        },
+        "login": {
+          "count": 3,
+          "p50": 71.58120000000008,
+          "p95": 133.25660000000005,
+          "p99": 133.25660000000005,
+          "max": 133.25660000000005
+        },
+        "admission": {
+          "count": 2,
+          "p50": 97.7498999999998,
+          "p95": 97.96130000000016,
+          "p99": 97.96130000000016,
+          "max": 97.96130000000016
+        },
+        "approve": {
+          "count": 2,
+          "p50": 42.76599999999985,
+          "p95": 43.91229999999996,
+          "p99": 43.91229999999996,
+          "max": 43.91229999999996
+        },
+        "join": {
+          "count": 2,
+          "p50": 221.17369999999983,
+          "p95": 250.6133000000002,
+          "p99": 250.6133000000002,
+          "max": 250.6133000000002
+        },
+        "selectTeam": {
+          "count": 2,
+          "p50": 51.94459999999981,
+          "p95": 177.73759999999993,
+          "p99": 177.73759999999993,
+          "max": 177.73759999999993
+        },
+        "selectRole": {
+          "count": 2,
+          "p50": 30.189699999999903,
+          "p95": 62.160599999999704,
+          "p99": 62.160599999999704,
+          "max": 62.160599999999704
+        },
+        "lobbyReady": {
+          "count": 2,
+          "p50": 14.113900000000285,
+          "p95": 113.4715000000001,
+          "p99": 113.4715000000001,
+          "max": 113.4715000000001
+        },
+        "launch": {
+          "count": 1,
+          "p50": 97.49569999999994,
+          "p95": 97.49569999999994,
+          "p99": 97.49569999999994,
+          "max": 97.49569999999994
+        },
+        "workspace": {
+          "count": 5,
+          "p50": 30.652900000000045,
+          "p95": 115.64210000000003,
+          "p99": 115.64210000000003,
+          "max": 115.64210000000003
+        },
+        "bootstrap": {
+          "count": 2,
+          "p50": 45.69960000000037,
+          "p95": 110.93259999999964,
+          "p99": 110.93259999999964,
+          "max": 110.93259999999964
+        },
+        "hub.JoinSession": {
+          "count": 2,
+          "p50": 22.6234000000004,
+          "p95": 23.010699999999815,
+          "p99": 23.010699999999815,
+          "max": 23.010699999999815
+        },
+        "hub.EnterWorld": {
+          "count": 5,
+          "p50": 10.420900000000984,
+          "p95": 41.13140000000021,
+          "p99": 41.13140000000021,
+          "max": 41.13140000000021
+        },
+        "connectAndEnter": {
+          "count": 2,
+          "p50": 125.0626000000002,
+          "p95": 131.88269999999966,
+          "p99": 131.88269999999966,
+          "max": 131.88269999999966
+        },
+        "hub.RecoverWorld": {
+          "count": 3,
+          "p50": 12.722200000000157,
+          "p95": 13.407900000000154,
+          "p99": 13.407900000000154,
+          "max": 13.407900000000154
+        },
+        "advance.Decision": {
+          "count": 1,
+          "p50": 28.01610000000028,
+          "p95": 28.01610000000028,
+          "p99": 28.01610000000028,
+          "max": 28.01610000000028
+        },
+        "broadcastDelivery": {
+          "count": 172,
+          "p50": 10.896699999999782,
+          "p95": 16.184700000000248,
+          "p99": 81.33939999999984,
+          "max": 81.50869999999941
+        },
+        "movement": {
+          "count": 102,
+          "p50": 11.000699999999597,
+          "p95": 14.293299999999817,
+          "p99": 52.6246000000001,
+          "max": 81.42950000000019
+        },
+        "confirm": {
+          "count": 3,
+          "p50": 39.767400000000634,
+          "p95": 198.4475999999995,
+          "p99": 198.4475999999995,
+          "max": 198.4475999999995
+        },
+        "expected.missing": {
+          "count": 1,
+          "p50": 23.769800000000032,
+          "p95": 23.769800000000032,
+          "p99": 23.769800000000032,
+          "max": 23.769800000000032
+        },
+        "idempotentRetry": {
+          "count": 1,
+          "p50": 64.01080000000002,
+          "p95": 64.01080000000002,
+          "p99": 64.01080000000002,
+          "max": 64.01080000000002
+        },
+        "expected.conflict": {
+          "count": 1,
+          "p50": 25.924399999999878,
+          "p95": 25.924399999999878,
+          "p99": 25.924399999999878,
+          "max": 25.924399999999878
+        },
+        "expected.wrongRole": {
+          "count": 1,
+          "p50": 17.731799999999566,
+          "p95": 17.731799999999566,
+          "p99": 17.731799999999566,
+          "max": 17.731799999999566
+        },
+        "expected.crossSession": {
+          "count": 1,
+          "p50": 14.516500000000633,
+          "p95": 14.516500000000633,
+          "p99": 14.516500000000633,
+          "max": 14.516500000000633
+        },
+        "expected.instructorOnly": {
+          "count": 1,
+          "p50": 9.264200000000528,
+          "p95": 9.264200000000528,
+          "p99": 9.264200000000528,
+          "max": 9.264200000000528
+        },
+        "correction": {
+          "count": 1,
+          "p50": 91.17869999999948,
+          "p95": 91.17869999999948,
+          "p99": 91.17869999999948,
+          "max": 91.17869999999948
+        },
+        "expected.staleRetry": {
+          "count": 1,
+          "p50": 17.006799999999203,
+          "p95": 17.006799999999203,
+          "p99": 17.006799999999203,
+          "max": 17.006799999999203
+        },
+        "expected.unresolved": {
+          "count": 1,
+          "p50": 14.561999999999898,
+          "p95": 14.561999999999898,
+          "p99": 14.561999999999898,
+          "max": 14.561999999999898
+        },
+        "roundReady": {
+          "count": 2,
+          "p50": 51.759000000000015,
+          "p95": 132.24079999999958,
+          "p99": 132.24079999999958,
+          "max": 132.24079999999958
+        },
+        "advance.Locked": {
+          "count": 1,
+          "p50": 62.77459999999974,
+          "p95": 62.77459999999974,
+          "p99": 62.77459999999974,
+          "max": 62.77459999999974
+        },
+        "instructorReadiness": {
+          "count": 2,
+          "p50": 24.054799999999886,
+          "p95": 58.15930000000026,
+          "p99": 58.15930000000026,
+          "max": 58.15930000000026
+        },
+        "execute": {
+          "count": 1,
+          "p50": 131.72749999999996,
+          "p95": 131.72749999999996,
+          "p99": 131.72749999999996,
+          "max": 131.72749999999996
+        },
+        "result": {
+          "count": 2,
+          "p50": 36.44350000000031,
+          "p95": 36.492300000000796,
+          "p99": 36.492300000000796,
+          "max": 36.492300000000796
+        },
+        "hub.MoveWorld": {
+          "count": 4,
+          "p50": 10.58639999999832,
+          "p95": 22.164300000000367,
+          "p99": 22.164300000000367,
+          "max": 22.164300000000367
+        },
+        "hub.LeaveWorld": {
+          "count": 3,
+          "p50": 1.7157999999999447,
+          "p95": 2.092800000000352,
+          "p99": 2.092800000000352,
+          "max": 2.092800000000352
+        },
+        "advance.Reflection": {
+          "count": 1,
+          "p50": 23.470500000001266,
+          "p95": 23.470500000001266,
+          "p99": 23.470500000001266,
+          "max": 23.470500000001266
+        },
+        "advance.Completed": {
+          "count": 1,
+          "p50": 19.881999999999607,
+          "p95": 19.881999999999607,
+          "p99": 19.881999999999607,
+          "max": 19.881999999999607
+        },
+        "hub.LeaveSession": {
+          "count": 2,
+          "p50": 3.5847999999987223,
+          "p95": 3.6679000000003725,
+          "p99": 3.6679000000003725,
+          "max": 3.6679000000003725
+        }
+      },
+      "httpRequests": 69,
+      "httpStatuses": {
+        "200": 31,
+        "201": 9,
+        "202": 6,
+        "204": 12,
+        "403": 1,
+        "404": 1,
+        "409": 6,
+        "422": 3
+      },
+      "clientPeakRss": null,
+      "checksPassed": 19
+    }
+  ],
+  "sqlDiagnostics": [
+    {
+      "file": "api.jsonl",
+      "commandCount": 1580,
+      "sqlCommandLatencyMs": {
+        "p50": 1.0,
+        "p95": 2.0,
+        "p99": 4.0,
+        "total": 1919.0
+      },
+      "routes": {
+        "/health/ready": {
+          "requests": 2,
+          "commandCount": 16,
+          "commandsPerRequestP50": 8,
+          "commandsPerRequestP95": 8
+        },
+        "/api/v1/auth/register": {
+          "requests": 3,
+          "commandCount": 30,
+          "commandsPerRequestP50": 10,
+          "commandsPerRequestP95": 10
+        },
+        "/api/v1/auth/login": {
+          "requests": 3,
+          "commandCount": 12,
+          "commandsPerRequestP50": 4,
+          "commandsPerRequestP95": 4
+        },
+        "/api/v1/courses": {
+          "requests": 1,
+          "commandCount": 4,
+          "commandsPerRequestP50": 4,
+          "commandsPerRequestP95": 4
+        },
+        "/api/v1/courses/{id}/classrooms": {
+          "requests": 1,
+          "commandCount": 5,
+          "commandsPerRequestP50": 5,
+          "commandsPerRequestP95": 5
+        },
+        "/api/v1/classrooms/{id}/join-code/rotate": {
+          "requests": 1,
+          "commandCount": 6,
+          "commandsPerRequestP50": 6,
+          "commandsPerRequestP95": 6
+        },
+        "/api/v1/classroom-join-requests": {
+          "requests": 2,
+          "commandCount": 12,
+          "commandsPerRequestP50": 6,
+          "commandsPerRequestP95": 6
+        },
+        "/api/v1/classrooms/{id}/join-requests/{id}/approve": {
+          "requests": 2,
+          "commandCount": 12,
+          "commandsPerRequestP50": 6,
+          "commandsPerRequestP95": 6
+        },
+        "/api/v1/economics/competitive-market/scenario-authoring/templates": {
+          "requests": 1,
+          "commandCount": 2,
+          "commandsPerRequestP50": 2,
+          "commandsPerRequestP95": 2
+        },
+        "/api/v1/simulation-definitions": {
+          "requests": 1,
+          "commandCount": 3,
+          "commandsPerRequestP50": 3,
+          "commandsPerRequestP95": 3
+        },
+        "/api/v1/economics/competitive-market/scenario-authoring/drafts": {
+          "requests": 1,
+          "commandCount": 5,
+          "commandsPerRequestP50": 5,
+          "commandsPerRequestP95": 5
+        },
+        "/api/v1/economics/competitive-market/scenario-authoring/drafts/{id}/publish": {
+          "requests": 1,
+          "commandCount": 6,
+          "commandsPerRequestP50": 6,
+          "commandsPerRequestP95": 6
+        },
+        "/api/v1/classrooms/{id}/sessions": {
+          "requests": 1,
+          "commandCount": 5,
+          "commandsPerRequestP50": 5,
+          "commandsPerRequestP95": 5
+        },
+        "/api/v1/sessions/{id}/teams": {
+          "requests": 1,
+          "commandCount": 5,
+          "commandsPerRequestP50": 5,
+          "commandsPerRequestP95": 5
+        },
+        "/api/v1/sessions/{id}/open": {
+          "requests": 1,
+          "commandCount": 5,
+          "commandsPerRequestP50": 5,
+          "commandsPerRequestP95": 5
+        },
+        "/api/v1/sessions/{id}/join": {
+          "requests": 3,
+          "commandCount": 36,
+          "commandsPerRequestP50": 15,
+          "commandsPerRequestP95": 15
+        },
+        "/api/v1/sessions/{id}/participants/me/team": {
+          "requests": 3,
+          "commandCount": 48,
+          "commandsPerRequestP50": 19,
+          "commandsPerRequestP95": 19
+        },
+        "/api/v1/sessions/{id}/participants/me/role": {
+          "requests": 2,
+          "commandCount": 36,
+          "commandsPerRequestP50": 18,
+          "commandsPerRequestP95": 18
+        },
+        "/api/v1/sessions/{id}/participants/me/readiness": {
+          "requests": 3,
+          "commandCount": 18,
+          "commandsPerRequestP50": 6,
+          "commandsPerRequestP95": 6
+        },
+        "/api/v1/sessions/{id}/commands/start": {
+          "requests": 1,
+          "commandCount": 10,
+          "commandsPerRequestP50": 10,
+          "commandsPerRequestP95": 10
+        },
+        "/api/v1/economics/competitive-market/sessions/{id}/workspace": {
+          "requests": 9,
+          "commandCount": 117,
+          "commandsPerRequestP50": 14,
+          "commandsPerRequestP95": 16
+        },
+        "/api/v1/sessions/{id}/world/bootstrap": {
+          "requests": 2,
+          "commandCount": 16,
+          "commandsPerRequestP50": 8,
+          "commandsPerRequestP95": 8
+        },
+        "/hubs/sessions/negotiate": {
+          "requests": 2,
+          "commandCount": 4,
+          "commandsPerRequestP50": 2,
+          "commandsPerRequestP95": 2
+        },
+        "/hubs/sessions": {
+          "requests": 2,
+          "commandCount": 6,
+          "commandsPerRequestP50": 3,
+          "commandsPerRequestP95": 3
+        },
+        "/hubs/world/negotiate": {
+          "requests": 4,
+          "commandCount": 8,
+          "commandsPerRequestP50": 2,
+          "commandsPerRequestP95": 2
+        },
+        "/hubs/world": {
+          "requests": 4,
+          "commandCount": 577,
+          "commandsPerRequestP50": 41,
+          "commandsPerRequestP95": 267
+        },
+        "/api/v1/sessions/{id}/commands/advance-phase": {
+          "requests": 6,
+          "commandCount": 41,
+          "commandsPerRequestP50": 5,
+          "commandsPerRequestP95": 14
+        },
+        "/api/v1/sessions/{id}/actions": {
+          "requests": 7,
+          "commandCount": 114,
+          "commandsPerRequestP50": 12,
+          "commandsPerRequestP95": 25
+        },
+        "/api/v1/economics/competitive-market/sessions/{id}/quotation-slots/reopen": {
+          "requests": 2,
+          "commandCount": 15,
+          "commandsPerRequestP50": 2,
+          "commandsPerRequestP95": 13
+        },
+        "/api/v1/sessions/{id}/rounds/current/readiness": {
+          "requests": 3,
+          "commandCount": 27,
+          "commandsPerRequestP50": 9,
+          "commandsPerRequestP95": 9
+        },
+        "/api/v1/economics/competitive-market/sessions/{id}/decision-readiness": {
+          "requests": 2,
+          "commandCount": 32,
+          "commandsPerRequestP50": 16,
+          "commandsPerRequestP95": 16
+        },
+        "/api/v1/sessions/{id}/rounds/current/execute": {
+          "requests": 1,
+          "commandCount": 28,
+          "commandsPerRequestP50": 28,
+          "commandsPerRequestP95": 28
+        },
+        "/api/v1/sessions/{id}/commands/pause": {
+          "requests": 1,
+          "commandCount": 4,
+          "commandsPerRequestP50": 4,
+          "commandsPerRequestP95": 4
+        },
+        "/api/v1/sessions/{id}/commands/resume": {
+          "requests": 1,
+          "commandCount": 4,
+          "commandsPerRequestP50": 4,
+          "commandsPerRequestP95": 4
+        }
+      }
+    }
+  ]
+}
