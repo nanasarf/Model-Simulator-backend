@@ -1,0 +1,19 @@
+{
+  "logs": [
+    {
+      "file": "api.jsonl",
+      "errorLogOccurrences": {
+        "40001": 677,
+        "concurrent update": 72,
+        "read/write dependencies": 605
+      },
+      "transactionDurationMs": [],
+      "queueSamples": 0,
+      "queuePeak": {
+        "Streams": null,
+        "Pending": null
+      },
+      "queueFinal": null
+    }
+  ]
+}

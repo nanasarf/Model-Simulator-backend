@@ -1,0 +1,20 @@
+{
+  "database": "simulation_4f_20261203083837_ac7896",
+  "apiUrl": "http://localhost:5072",
+  "apiPid": 8444,
+  "apiDirectory": "C:\\Users\\ennxk\\COMSCI\\ModelSimulator\\ModelSimulator-backend\\.artifacts\\4g-final\\src\\SimulationPlatform.Api",
+  "assemblySha256": "FA8AC1610B60614370254114DEF474B01B0B50A5FCC7C7ED551528A7951AD264",
+  "apiCommit": "a47e22cfa24a63f9100e5a77325da42c15c585d9",
+  "harnessCommit": "a47e22cfa24a63f9100e5a77325da42c15c585d9",
+  "cpu": {
+    "Name": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "NumberOfCores": 6,
+    "NumberOfLogicalProcessors": 12
+  },
+  "ramBytes": 16905072640,
+  "sqlDiagnostics": false,
+  "transactionDiagnostics": true,
+  "instanceCount": 1,
+  "network": "localhost generator/API; Docker PostgreSQL on same workstation",
+  "createdUtc": "2026-12-03T08:38:41.6848042Z"
+}

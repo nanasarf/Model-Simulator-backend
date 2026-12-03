@@ -1,0 +1,69 @@
+{
+  "runtimeCommit": "a47e22cfa24a63f9100e5a77325da42c15c585d9",
+  "runtimeAssemblySha256": "FA8AC1610B60614370254114DEF474B01B0B50A5FCC7C7ED551528A7951AD264",
+  "releaseBuild": {
+    "warnings": 22,
+    "errors": 0,
+    "status": "PASS"
+  },
+  "suites": [
+    {
+      "start": "2026-12-03T02:42:54.6630608-06:00",
+      "passed": 146,
+      "total": 146,
+      "failed": 0,
+      "suite": "Tests.Unit",
+      "finish": "2026-12-03T02:42:56.4652681-06:00"
+    },
+    {
+      "start": "2026-12-03T02:42:57.3589583-06:00",
+      "passed": 6,
+      "total": 6,
+      "failed": 0,
+      "suite": "Tests.Architecture",
+      "finish": "2026-12-03T02:42:58.0526947-06:00"
+    },
+    {
+      "start": "2026-12-03T02:42:58.9247971-06:00",
+      "passed": 151,
+      "total": 151,
+      "failed": 0,
+      "suite": "Tests.Integration",
+      "finish": "2026-12-03T02:44:12.6957929-06:00"
+    }
+  ],
+  "targetedAdmission": {
+    "passed": 6,
+    "reviewRaceIterations": 6,
+    "failed": 0
+  },
+  "initialRegression": {
+    "failure": "Rejected request retained enrollment",
+    "runtimeCommit": "76b8ffa82ead6e4d47fa3613b815e7a88229ca05",
+    "integrationFailed": 1,
+    "integrationPassed": 150,
+    "failedTest": "ApproveAndReject_Concurrent_ProducesOneTerminalOutcome",
+    "unitPassed": 146,
+    "resolution": "Advance existing concurrency token on both terminal review transitions",
+    "architecturePassed": 6
+  },
+  "liveFinal": {
+    "securityAssertionsPassed": 30,
+    "securityStudents": 6,
+    "clientRetries": 0,
+    "consumerSeconds": 20,
+    "matrixStudents": [
+      6,
+      20,
+      30
+    ],
+    "consumerStudents": 30
+  },
+  "longSoakRuntime": "76b8ffa82ead6e4d47fa3613b815e7a88229ca05",
+  "limits": [
+    "No long soak repeated after admission-only fix",
+    "Local single-instance environment only",
+    "Thirty-student combined confirmation p95 target missed",
+    "Proxy movement latency target missed"
+  ]
+}

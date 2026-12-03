@@ -64,6 +64,7 @@ def main():
                         'peakWorkingSetMiB':max((s['workingSet']/2**20 for s in window),default=None),
                         'peakDbConnectionsIncludingProbe':max((s['database']['connections'] for s in window if s.get('database')),default=None),
                         'peakObservedLockWaiters':max((s['database']['lockWaiters'] for s in window if s.get('database')),default=None),
+                        'peakObservedAdvisoryWaiters':max((s['database'].get('advisoryWaiters',0) for s in window if s.get('database')),default=None),
                         'privateMiBFirst':window[0]['privateBytes']/2**20 if window else None,
                         'privateMiBLast':window[-1]['privateBytes']/2**20 if window else None}
             delta = {k:v-profile['dbBefore'][k] for k,v in profile.get('dbAfter',{}).items() if isinstance(v,(float,int))}

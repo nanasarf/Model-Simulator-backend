@@ -17,6 +17,8 @@ const modulePath = path.resolve(args['--signalr-module']);
 const signalr = require(modulePath);
 const WS = require(require.resolve('ws', { paths: [modulePath] }));
 const output = path.resolve(args['--output']);
+const maxAttempts=Number(args['--max-attempts']||5);
+if(!Number.isInteger(maxAttempts)||maxAttempts<1||maxAttempts>5)throw Error('Client attempts must remain bounded at 1..5');
 const admissionConcurrency=Number(args['--admission-concurrency']||10);
 const confirmationConcurrency=Number(args['--confirmation-concurrency']||30);
 const readinessConcurrency=Number(args['--readiness-concurrency']||30);
@@ -24,7 +26,7 @@ if([admissionConcurrency,confirmationConcurrency,readinessConcurrency].some(x=>!
 const result = { startedUtc: new Date().toISOString(), database: args['--database'], url: base,
   commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding:'utf8'}).trim(), seconds,
   harnessSha256:crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex'),
-  admissionConcurrency,confirmationConcurrency,readinessConcurrency,profiles: [], safety: { maxStudents: 30, requestTimeoutMs: 15000, perSizeDeadlineMs: 300000 } };
+  admissionConcurrency,confirmationConcurrency,readinessConcurrency,maxAttempts,profiles: [], safety: { maxStudents: 30, requestTimeoutMs: 15000, perSizeDeadlineMs: 300000 } };
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 function summarize(xs) {
   const values=[...xs].sort((a,b)=>a-b);
@@ -44,7 +46,7 @@ function assert(condition, name, detail) {
 function addMetric(name, value) { (current.metrics[name] ||= []).push(value); }
 async function http(actor, method, route, body, key, name='http', expected=[200,201,202,204], retry=true) {
   const started=performance.now(); let response, value;
-  for (let attempt=0;attempt<5;attempt++) {
+  for (let attempt=0;attempt<maxAttempts;attempt++) {
     const headers={'Content-Type':'application/json','traceparent':`00-${crypto.randomBytes(16).toString('hex')}-${crypto.randomBytes(8).toString('hex')}-01`};
     if(actor) headers.Authorization='Bearer '+actor.token;
     if(key) headers['Idempotency-Key']=key;
@@ -56,8 +58,8 @@ async function http(actor, method, route, body, key, name='http', expected=[200,
     current.httpRequests++; current.httpResponseBytes+=Buffer.byteLength(raw); current.httpRequestBytes+=encoded?Buffer.byteLength(encoded):0;
     addMetric(name+'.attempt',performance.now()-then);
     current.statuses[response.status]=(current.statuses[response.status]||0)+1;
-    if(retry && response.status===409 && ['concurrency.conflict','persistence.duplicate'].includes(value?.title) && attempt<4) {
-      current.retries++; await pause(40*(attempt+1)+Math.random()*60); continue;
+    if(retry && response.status===409 && ['concurrency.conflict','persistence.duplicate'].includes(value?.title) && attempt<maxAttempts-1) {
+      current.retries++;current.retriesByOperation[name]=(current.retriesByOperation[name]||0)+1; await pause(40*(attempt+1)+Math.random()*60); continue;
     }
     break;
   }
@@ -142,7 +144,7 @@ async function walk(actor,index,end) {
 }
 async function executeSize(n) {
   current={run:crypto.randomBytes(6).toString('hex'),students:n,markets:n/2,metrics:{},checks:[],failures:[],statuses:{},
-    httpRequests:0,httpRequestBytes:0,httpResponseBytes:0,wsSentBytes:0,wsReceivedBytes:0,retries:0,moveAttempts:0,movesAccepted:0,
+    httpRequests:0,httpRequestBytes:0,httpResponseBytes:0,wsSentBytes:0,wsReceivedBytes:0,retries:0,retriesByOperation:{},moveAttempts:0,movesAccepted:0,
     moveRejections:{},missedMovementSlots:0,presenceEvents:0,movedDeliveries:0,revisionRegressions:0,closedConnections:0};
   result.profiles.push(current); allHubs=[]; sent.clear(); const deadline=setTimeout(()=>{
     abort=true;current.status='FAIL';current.blocker='Hard per-size deadline exceeded';current.finishedUtc=new Date().toISOString();
@@ -257,9 +259,11 @@ async function executeSize(n) {
     }
     // Withhold the last seller to verify an incomplete market blocks closure.
     const confirmation=await mapLimit(students.slice(0,-1),Math.min(confirmationConcurrency,n),async(a,i)=>{
-      if(n<=6)await pause(i*50);
+      if(n<=6&&!args['--burst'])await pause(i*50);
       a.key=current.run+'-quote-'+i; a.body=body(a,fixtures[i]);
-      a.receipt=await api(a,'POST',root+'/actions',a.body,a.key,'confirm');return a.receipt;
+      a.receipt=await api(a,'POST',root+'/actions',a.body,a.key,'confirm');
+      if(args['--interleaved-readiness'])await api(a,'PUT',root+'/rounds/current/readiness',{ready:true},undefined,'interleavedReady');
+      return a.receipt;
     });
     const missing=await http(owner,'POST',root+'/commands/advance-phase',{targetPhase:'Locked'},undefined,'expected.missing',[422],false);
     assert(missing.status===422,'Missing seller blocks closure');

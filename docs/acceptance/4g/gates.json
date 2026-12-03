@@ -1,0 +1,21 @@
+{
+  "finalRuntime": "a47e22cfa24a63f9100e5a77325da42c15c585d9",
+  "A_correctness_security": "PASS in exercised cases",
+  "B_admission_decision_integrity": "PASS: 6/20/30 final matrix, zero client retries",
+  "C_presence_ordering": "PASS: no observed healthy reorder/recovery churn; genuine restart recovery works",
+  "D_bounded_resources": "PASS for tested short/two-minute scope; not multi-hour certification",
+  "E_compatibility": "PASS: unchanged wire DTOs and existing model/policy suites",
+  "P2_responsiveness": "FAIL in thirty-student combined confirmation and delayed-network movement",
+  "thirtyStudentCombinedConfirmationP95Ms": 1078.7311,
+  "confirmationP95TargetMs": 1000,
+  "delayedSixStudentMovementP95Ms": 625.5,
+  "movementP95TargetMs": 250,
+  "longSoakRuntime": "76b8ffa82ead6e4d47fa3613b815e7a88229ca05",
+  "finalRuntimeLongSoak": "NOT RUN after admission-only correction; short final matrix/consumer/security repeated",
+  "readiness": {
+    "6": "READY WITH CONDITIONS",
+    "20": "READY WITH CONDITIONS",
+    "30": "NOT READY for unrestricted acceptance"
+  },
+  "testProcesses": "Dedicated API/proxy stopped; shared 5070 preserved; acceptance databases retained"
+}

@@ -1,0 +1,645 @@
+{
+  "startedUtc": "2026-12-03T07:55:26.962Z",
+  "database": "simulation_4f_20261203073634_c58f1a",
+  "url": "http://localhost:5072",
+  "commit": "c694e15e0048a49f200238a648a9b1ef05becde7",
+  "seconds": 20,
+  "harnessSha256": "c5a711f131c0ae7cb201c869ae26045ebdd620353dcea018d62d2c2b73b2a3c8",
+  "admissionConcurrency": 1,
+  "confirmationConcurrency": 2,
+  "readinessConcurrency": 2,
+  "profiles": [
+    {
+      "run": "89c64f91a21e",
+      "students": 6,
+      "markets": 3,
+      "checks": [
+        {
+          "name": "API database ready",
+          "status": "PASS"
+        },
+        {
+          "name": "Complete unique roster",
+          "status": "PASS"
+        },
+        {
+          "name": "Actual consumer recovers complete unique roster",
+          "status": "PASS"
+        }
+      ],
+      "failures": [],
+      "statuses": {
+        "200": 49,
+        "201": 15,
+        "202": 6,
+        "204": 8
+      },
+      "httpRequests": 78,
+      "httpRequestBytes": 3937,
+      "httpResponseBytes": 68899,
+      "wsSentBytes": 261947,
+      "wsReceivedBytes": 2868450,
+      "retries": 0,
+      "moveAttempts": 672,
+      "movesAccepted": 670,
+      "moveRejections": {
+        "world.rate_limited": 2
+      },
+      "missedMovementSlots": 0,
+      "presenceEvents": 4077,
+      "movedDeliveries": 4020,
+      "revisionRegressions": 649,
+      "closedConnections": 19,
+      "dbBefore": {
+        "xact_commit": 29839,
+        "xact_rollback": 381,
+        "deadlocks": 0,
+        "conflicts": 0,
+        "temp_bytes": 0,
+        "blks_read": 67,
+        "blks_hit": 305135,
+        "tup_returned": 687552,
+        "tup_fetched": 163257,
+        "sessions": 85,
+        "sessions_abandoned": 0,
+        "sessions_fatal": 0,
+        "session_time": 20785115.43,
+        "active_time": 6460.919,
+        "idle_in_transaction_time": 22147.907
+      },
+      "startedUtc": "2026-12-03T07:55:27.206Z",
+      "classroomId": "afd88c4b-3dbf-416f-85cf-1a522e7c3270",
+      "sessionId": "2bafcbf7-ab48-4215-9755-39179b17383e",
+      "scenarioVersionId": "81b2d90c-37f9-4be0-8fcf-3b577846fe01",
+      "admissionDurationMs": 1487.4482,
+      "frontendPresenceSourceSha256": "26e37049c2196af238a0b83678a47e9cc2d4db55907c3a7c076ef5fd266aa409",
+      "frontendStatusMs": {
+        "initial": 0.40190000000006876,
+        "connecting": 125.84730000000059,
+        "reconnecting": 46115.72119999994,
+        "connected": 83307.51859999992
+      },
+      "frontendTransitions": 798,
+      "frontendRecoveryCalls": 391,
+      "revisionGaps": 943,
+      "frontendDurationMs": 21596.5706,
+      "frontendConnectedDutyFraction": 0.643055555394742,
+      "dbAfter": {
+        "xact_commit": 42310,
+        "xact_rollback": 393,
+        "deadlocks": 0,
+        "conflicts": 0,
+        "temp_bytes": 0,
+        "blks_read": 67,
+        "blks_hit": 348745,
+        "tup_returned": 884577,
+        "tup_fetched": 182957,
+        "sessions": 98,
+        "sessions_abandoned": 0,
+        "sessions_fatal": 0,
+        "session_time": 20963398.207,
+        "active_time": 7290.453,
+        "idle_in_transaction_time": 22411.831
+      },
+      "elapsedMs": 23504.989700000002,
+      "status": "PASS",
+      "clientCpuMicroseconds": {
+        "user": 1016000,
+        "system": 359000
+      },
+      "clientPeakRss": 103612416,
+      "latencyMs": {
+        "http.attempt": {
+          "count": 15,
+          "p50": 10.5089999999999,
+          "p95": 59.43549999999999,
+          "p99": 59.43549999999999,
+          "max": 59.43549999999999
+        },
+        "http": {
+          "count": 15,
+          "p50": 10.559600000000046,
+          "p95": 59.54679999999999,
+          "p99": 59.54679999999999,
+          "max": 59.54679999999999
+        },
+        "register.attempt": {
+          "count": 7,
+          "p50": 158.53430000000003,
+          "p95": 164.59940000000006,
+          "p99": 164.59940000000006,
+          "max": 164.59940000000006
+        },
+        "register": {
+          "count": 7,
+          "p50": 158.55329999999992,
+          "p95": 164.6173,
+          "p99": 164.6173,
+          "max": 164.6173
+        },
+        "login.attempt": {
+          "count": 7,
+          "p50": 71.71640000000002,
+          "p95": 75.10590000000002,
+          "p99": 75.10590000000002,
+          "max": 75.10590000000002
+        },
+        "login": {
+          "count": 7,
+          "p50": 71.77659999999992,
+          "p95": 75.15729999999996,
+          "p99": 75.15729999999996,
+          "max": 75.15729999999996
+        },
+        "admission.attempt": {
+          "count": 6,
+          "p50": 17.842499999999973,
+          "p95": 22.88889999999992,
+          "p99": 22.88889999999992,
+          "max": 22.88889999999992
+        },
+        "admission": {
+          "count": 6,
+          "p50": 17.904899999999998,
+          "p95": 22.940400000000068,
+          "p99": 22.940400000000068,
+          "max": 22.940400000000068
+        },
+        "approve.attempt": {
+          "count": 6,
+          "p50": 14.865800000000036,
+          "p95": 18.79920000000004,
+          "p99": 18.79920000000004,
+          "max": 18.79920000000004
+        },
+        "approve": {
+          "count": 6,
+          "p50": 14.914800000000014,
+          "p95": 18.827499999999986,
+          "p99": 18.827499999999986,
+          "max": 18.827499999999986
+        },
+        "join.attempt": {
+          "count": 6,
+          "p50": 17.989599999999882,
+          "p95": 22.63220000000001,
+          "p99": 22.63220000000001,
+          "max": 22.63220000000001
+        },
+        "join": {
+          "count": 6,
+          "p50": 18.033999999999878,
+          "p95": 22.67470000000003,
+          "p99": 22.67470000000003,
+          "max": 22.67470000000003
+        },
+        "selectTeam.attempt": {
+          "count": 6,
+          "p50": 20.749199999999973,
+          "p95": 21.2503999999999,
+          "p99": 21.2503999999999,
+          "max": 21.2503999999999
+        },
+        "selectTeam": {
+          "count": 6,
+          "p50": 20.79639999999995,
+          "p95": 21.310699999999997,
+          "p99": 21.310699999999997,
+          "max": 21.310699999999997
+        },
+        "selectRole.attempt": {
+          "count": 6,
+          "p50": 20.113399999999956,
+          "p95": 21.38449999999989,
+          "p99": 21.38449999999989,
+          "max": 21.38449999999989
+        },
+        "selectRole": {
+          "count": 6,
+          "p50": 20.16930000000002,
+          "p95": 21.44470000000001,
+          "p99": 21.44470000000001,
+          "max": 21.44470000000001
+        },
+        "lobbyReady.attempt": {
+          "count": 6,
+          "p50": 10.04379999999992,
+          "p95": 11.410100000000057,
+          "p99": 11.410100000000057,
+          "max": 11.410100000000057
+        },
+        "lobbyReady": {
+          "count": 6,
+          "p50": 10.090099999999893,
+          "p95": 11.457299999999805,
+          "p99": 11.457299999999805,
+          "max": 11.457299999999805
+        },
+        "launch.attempt": {
+          "count": 1,
+          "p50": 19.551800000000185,
+          "p95": 19.551800000000185,
+          "p99": 19.551800000000185,
+          "max": 19.551800000000185
+        },
+        "launch": {
+          "count": 1,
+          "p50": 19.613599999999906,
+          "p95": 19.613599999999906,
+          "p99": 19.613599999999906,
+          "max": 19.613599999999906
+        },
+        "hub.JoinSession": {
+          "count": 7,
+          "p50": 4.092200000000048,
+          "p95": 4.674400000000105,
+          "p99": 4.674400000000105,
+          "max": 4.674400000000105
+        },
+        "workspace.attempt": {
+          "count": 6,
+          "p50": 22.012699999999995,
+          "p95": 25.232500000000073,
+          "p99": 25.232500000000073,
+          "max": 25.232500000000073
+        },
+        "workspace": {
+          "count": 6,
+          "p50": 22.05899999999997,
+          "p95": 25.280099999999948,
+          "p99": 25.280099999999948,
+          "max": 25.280099999999948
+        },
+        "bootstrap.attempt": {
+          "count": 6,
+          "p50": 15.053900000000112,
+          "p95": 17.80639999999994,
+          "p99": 17.80639999999994,
+          "max": 17.80639999999994
+        },
+        "bootstrap": {
+          "count": 6,
+          "p50": 15.09089999999992,
+          "p95": 17.849099999999908,
+          "p99": 17.849099999999908,
+          "max": 17.849099999999908
+        },
+        "hub.EnterWorld": {
+          "count": 6,
+          "p50": 7.201500000000124,
+          "p95": 8.059799999999996,
+          "p99": 8.059799999999996,
+          "max": 8.059799999999996
+        },
+        "connectAndEnter": {
+          "count": 6,
+          "p50": 51.37720000000013,
+          "p95": 56.7503999999999,
+          "p99": 56.7503999999999,
+          "max": 56.7503999999999
+        },
+        "hub.RecoverWorld": {
+          "count": 1,
+          "p50": 5.801799999999957,
+          "p95": 5.801799999999957,
+          "p99": 5.801799999999957,
+          "max": 5.801799999999957
+        },
+        "broadcastDelivery": {
+          "count": 4020,
+          "p50": 8.436600000000908,
+          "p95": 9.530399999999645,
+          "p99": 15.95010000000002,
+          "max": 76.0551000000014
+        },
+        "movement": {
+          "count": 670,
+          "p50": 8.494800000000396,
+          "p95": 9.572599999999511,
+          "p99": 15.991799999999785,
+          "max": 76.02160000000003
+        }
+      },
+      "finishedUtc": "2026-12-03T07:55:50.517Z"
+    },
+    {
+      "run": "70ff76361a08",
+      "students": 30,
+      "markets": 15,
+      "checks": [
+        {
+          "name": "API database ready",
+          "status": "PASS"
+        },
+        {
+          "name": "Complete unique roster",
+          "status": "PASS"
+        },
+        {
+          "name": "Actual consumer recovers complete unique roster",
+          "status": "PASS"
+        }
+      ],
+      "failures": [],
+      "statuses": {
+        "200": 217,
+        "201": 51,
+        "202": 30,
+        "204": 32
+      },
+      "httpRequests": 330,
+      "httpRequestBytes": 11639,
+      "httpResponseBytes": 757344,
+      "wsSentBytes": 1221635,
+      "wsReceivedBytes": 60542079,
+      "retries": 0,
+      "moveAttempts": 2707,
+      "movesAccepted": 2701,
+      "moveRejections": {
+        "world.rate_limited": 6
+      },
+      "missedMovementSlots": 0,
+      "presenceEvents": 82395,
+      "movedDeliveries": 81030,
+      "revisionRegressions": 10295,
+      "closedConnections": 91,
+      "dbBefore": {
+        "xact_commit": 42426,
+        "xact_rollback": 393,
+        "deadlocks": 0,
+        "conflicts": 0,
+        "temp_bytes": 0,
+        "blks_read": 67,
+        "blks_hit": 349170,
+        "tup_returned": 886179,
+        "tup_fetched": 183134,
+        "sessions": 99,
+        "sessions_abandoned": 0,
+        "sessions_fatal": 0,
+        "session_time": 20975584.472,
+        "active_time": 7299.861,
+        "idle_in_transaction_time": 22412.494
+      },
+      "startedUtc": "2026-12-03T07:55:50.646Z",
+      "classroomId": "cb4217f0-31f2-4f2f-b3e8-498bd1aa1c4f",
+      "sessionId": "9862692a-6e3f-49f8-949f-837c7ecaff76",
+      "scenarioVersionId": "1b1efd42-3dec-416b-b99b-137c0ca9918d",
+      "revisionGaps": 17179,
+      "admissionDurationMs": 4173.983,
+      "frontendPresenceSourceSha256": "26e37049c2196af238a0b83678a47e9cc2d4db55907c3a7c076ef5fd266aa409",
+      "frontendStatusMs": {
+        "initial": 0.31829999999172287,
+        "connecting": 2287.407399999993,
+        "reconnecting": 303567.0744999987,
+        "connected": 345903.6198000016
+      },
+      "frontendTransitions": 5809,
+      "frontendRecoveryCalls": 2734,
+      "frontendDurationMs": 21730.7533,
+      "frontendConnectedDutyFraction": 0.5307236687483092,
+      "dbAfter": {
+        "xact_commit": 105300,
+        "xact_rollback": 453,
+        "deadlocks": 0,
+        "conflicts": 0,
+        "temp_bytes": 0,
+        "blks_read": 67,
+        "blks_hit": 492565,
+        "tup_returned": 2227779,
+        "tup_fetched": 246040,
+        "sessions": 127,
+        "sessions_abandoned": 0,
+        "sessions_fatal": 0,
+        "session_time": 21703585.539,
+        "active_time": 11695.16,
+        "idle_in_transaction_time": 23707.219
+      },
+      "elapsedMs": 26080.224600000005,
+      "status": "PASS",
+      "clientCpuMicroseconds": {
+        "user": 3125000,
+        "system": 828000
+      },
+      "clientPeakRss": 121098240,
+      "latencyMs": {
+        "http.attempt": {
+          "count": 27,
+          "p50": 10.549299999998766,
+          "p95": 13.485499999998865,
+          "p99": 16.162899999999354,
+          "max": 16.162899999999354
+        },
+        "http": {
+          "count": 27,
+          "p50": 10.59939999999915,
+          "p95": 13.539899999999761,
+          "p99": 16.221700000001874,
+          "max": 16.221700000001874
+        },
+        "register.attempt": {
+          "count": 31,
+          "p50": 93.6137000000017,
+          "p95": 110.83510000000024,
+          "p99": 118.16790000000037,
+          "max": 118.16790000000037
+        },
+        "register": {
+          "count": 31,
+          "p50": 93.6286,
+          "p95": 110.85220000000118,
+          "p99": 118.1948999999986,
+          "max": 118.1948999999986
+        },
+        "login.attempt": {
+          "count": 31,
+          "p50": 88.23489999999947,
+          "p95": 111.60510000000068,
+          "p99": 113.34669999999824,
+          "max": 113.34669999999824
+        },
+        "login": {
+          "count": 31,
+          "p50": 88.28389999999854,
+          "p95": 111.66960000000108,
+          "p99": 113.41410000000178,
+          "max": 113.41410000000178
+        },
+        "admission.attempt": {
+          "count": 30,
+          "p50": 12.515300000002753,
+          "p95": 15.666600000000471,
+          "p99": 16.175899999998364,
+          "max": 16.175899999998364
+        },
+        "admission": {
+          "count": 30,
+          "p50": 12.555100000001403,
+          "p95": 15.707500000000437,
+          "p99": 16.231800000001385,
+          "max": 16.231800000001385
+        },
+        "approve.attempt": {
+          "count": 30,
+          "p50": 11.462599999998929,
+          "p95": 17.656800000000658,
+          "p99": 17.669200000000274,
+          "max": 17.669200000000274
+        },
+        "approve": {
+          "count": 30,
+          "p50": 11.529300000001967,
+          "p95": 17.677700000000186,
+          "p99": 17.690999999998894,
+          "max": 17.690999999998894
+        },
+        "join.attempt": {
+          "count": 30,
+          "p50": 17.158299999999144,
+          "p95": 18.944899999998597,
+          "p99": 22.46650000000227,
+          "max": 22.46650000000227
+        },
+        "join": {
+          "count": 30,
+          "p50": 17.20260000000053,
+          "p95": 18.990899999997055,
+          "p99": 22.525499999999738,
+          "max": 22.525499999999738
+        },
+        "selectTeam.attempt": {
+          "count": 30,
+          "p50": 19.56880000000092,
+          "p95": 22.89969999999812,
+          "p99": 23.6916999999994,
+          "max": 23.6916999999994
+        },
+        "selectTeam": {
+          "count": 30,
+          "p50": 19.617600000001403,
+          "p95": 22.948300000000017,
+          "p99": 23.743800000000192,
+          "max": 23.743800000000192
+        },
+        "selectRole.attempt": {
+          "count": 30,
+          "p50": 19.426500000001397,
+          "p95": 23.058899999999994,
+          "p99": 25.872800000001007,
+          "max": 25.872800000001007
+        },
+        "selectRole": {
+          "count": 30,
+          "p50": 19.502799999998388,
+          "p95": 23.11290000000008,
+          "p99": 25.922500000000582,
+          "max": 25.922500000000582
+        },
+        "lobbyReady.attempt": {
+          "count": 30,
+          "p50": 9.520300000000134,
+          "p95": 11.022899999999936,
+          "p99": 11.459100000000035,
+          "max": 11.459100000000035
+        },
+        "lobbyReady": {
+          "count": 30,
+          "p50": 9.570899999998801,
+          "p95": 11.08299999999872,
+          "p99": 11.509200000000419,
+          "max": 11.509200000000419
+        },
+        "launch.attempt": {
+          "count": 1,
+          "p50": 78.61459999999715,
+          "p95": 78.61459999999715,
+          "p99": 78.61459999999715,
+          "max": 78.61459999999715
+        },
+        "launch": {
+          "count": 1,
+          "p50": 78.66440000000148,
+          "p95": 78.66440000000148,
+          "p99": 78.66440000000148,
+          "max": 78.66440000000148
+        },
+        "hub.JoinSession": {
+          "count": 31,
+          "p50": 14.144199999998818,
+          "p95": 20.60099999999875,
+          "p99": 21.347499999999854,
+          "max": 21.347499999999854
+        },
+        "workspace.attempt": {
+          "count": 30,
+          "p50": 68.11869999999908,
+          "p95": 164.6446999999971,
+          "p99": 166.2693999999974,
+          "max": 166.2693999999974
+        },
+        "workspace": {
+          "count": 30,
+          "p50": 68.16900000000169,
+          "p95": 164.9643999999971,
+          "p99": 166.3101999999999,
+          "max": 166.3101999999999
+        },
+        "bootstrap.attempt": {
+          "count": 30,
+          "p50": 49.02180000000226,
+          "p95": 139.46660000000338,
+          "p99": 153.9507999999987,
+          "max": 153.9507999999987
+        },
+        "bootstrap": {
+          "count": 30,
+          "p50": 49.09480000000258,
+          "p95": 139.55069999999978,
+          "p99": 154.00990000000093,
+          "max": 154.00990000000093
+        },
+        "hub.EnterWorld": {
+          "count": 30,
+          "p50": 15.379000000000815,
+          "p95": 19.49369999999908,
+          "p99": 20.7696999999971,
+          "max": 20.7696999999971
+        },
+        "connectAndEnter": {
+          "count": 30,
+          "p50": 196.03579999999783,
+          "p95": 210.82300000000032,
+          "p99": 220.71640000000116,
+          "max": 220.71640000000116
+        },
+        "hub.RecoverWorld": {
+          "count": 1,
+          "p50": 6.01050000000032,
+          "p95": 6.01050000000032,
+          "p99": 6.01050000000032,
+          "max": 6.01050000000032
+        },
+        "broadcastDelivery": {
+          "count": 81030,
+          "p50": 19.93499999999767,
+          "p95": 27.290099999998347,
+          "p99": 39.05450000000201,
+          "max": 103.77970000000278
+        },
+        "movement": {
+          "count": 2701,
+          "p50": 20.036099999997532,
+          "p95": 27.35000000000582,
+          "p99": 39.737999999997555,
+          "max": 102.26460000000225
+        }
+      },
+      "finishedUtc": "2026-12-03T07:56:16.632Z"
+    }
+  ],
+  "safety": {
+    "maxStudents": 30,
+    "requestTimeoutMs": 15000,
+    "perSizeDeadlineMs": 300000
+  },
+  "finishedUtc": "2026-12-03T07:56:16.633Z"
+}

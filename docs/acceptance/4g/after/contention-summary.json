@@ -1,0 +1,284 @@
+{
+  "logs": [
+    {
+      "file": "api.jsonl",
+      "errorLogOccurrences": {},
+      "transactionDurationMs": [
+        {
+          "isolation": "ReadCommitted",
+          "route": "/api/v1/auth/register",
+          "count": 281,
+          "p50": 2.7430000000000003,
+          "p95": 3.9389999999999996,
+          "p99": 4.7,
+          "max": 5.381
+        },
+        {
+          "isolation": "ReadCommitted",
+          "route": "/api/v1/classroom-join-requests",
+          "count": 264,
+          "p50": 4.6160000000000005,
+          "p95": 6.1739999999999995,
+          "p99": 32.984,
+          "max": 47.789
+        },
+        {
+          "isolation": "ReadCommitted",
+          "route": "/api/v1/classrooms/{id}/join-code/rotate",
+          "count": 16,
+          "p50": 2.7030000000000003,
+          "p95": 3.87,
+          "p99": 3.87,
+          "max": 3.87
+        },
+        {
+          "isolation": "ReadCommitted",
+          "route": "/api/v1/classrooms/{id}/join-requests/{id}/approve",
+          "count": 264,
+          "p50": 6.637,
+          "p95": 9.279,
+          "p99": 29.116,
+          "max": 66.349
+        },
+        {
+          "isolation": "ReadCommitted",
+          "route": "/api/v1/economics/competitive-market/scenario-authoring/drafts",
+          "count": 16,
+          "p50": 3.1220000000000003,
+          "p95": 4.173,
+          "p99": 4.173,
+          "max": 4.173
+        },
+        {
+          "isolation": "RepeatableRead",
+          "route": "/api/v1/economics/competitive-market/sessions/{id}/decision-readiness",
+          "count": 89,
+          "p50": 66.471,
+          "p95": 126.54899999999999,
+          "p99": 230.23,
+          "max": 230.23
+        },
+        {
+          "isolation": "RepeatableRead",
+          "route": "/api/v1/economics/competitive-market/sessions/{id}/workspace",
+          "count": 1897,
+          "p50": 33.029999999999994,
+          "p95": 59.509,
+          "p99": 95.80199999999999,
+          "max": 136.08
+        },
+        {
+          "isolation": "RepeatableRead",
+          "route": "/api/v1/sessions/{id}/world/bootstrap",
+          "count": 274,
+          "p50": 10.632000000000001,
+          "p95": 27.54,
+          "p99": 35.275,
+          "max": 38.614000000000004
+        },
+        {
+          "isolation": "Serializable",
+          "route": "/api/v1/classrooms/{id}/sessions",
+          "count": 17,
+          "p50": 7.702,
+          "p95": 118.346,
+          "p99": 118.346,
+          "max": 118.346
+        },
+        {
+          "isolation": "Serializable",
+          "route": "/api/v1/courses",
+          "count": 16,
+          "p50": 4.473000000000001,
+          "p95": 41.38,
+          "p99": 41.38,
+          "max": 41.38
+        },
+        {
+          "isolation": "Serializable",
+          "route": "/api/v1/courses/{id}/classrooms",
+          "count": 17,
+          "p50": 5.777,
+          "p95": 49.467,
+          "p99": 49.467,
+          "max": 49.467
+        },
+        {
+          "isolation": "Serializable",
+          "route": "/api/v1/economics/competitive-market/scenario-authoring/drafts/{id}/publish",
+          "count": 16,
+          "p50": 7.115,
+          "p95": 76.779,
+          "p99": 76.779,
+          "max": 76.779
+        },
+        {
+          "isolation": "Serializable",
+          "route": "/api/v1/economics/competitive-market/sessions/{id}/quotation-slots/reopen",
+          "count": 12,
+          "p50": 14.265,
+          "p95": 78.859,
+          "p99": 78.859,
+          "max": 78.859
+        },
+        {
+          "isolation": "Serializable",
+          "route": "/api/v1/sessions/{id}/actions",
+          "count": 244,
+          "p50": 20.820999999999998,
+          "p95": 42.053,
+          "p99": 79.00699999999999,
+          "max": 170.016
+        },
+        {
+          "isolation": "Serializable",
+          "route": "/api/v1/sessions/{id}/commands/advance-phase",
+          "count": 64,
+          "p50": 6.275,
+          "p95": 59.003,
+          "p99": 75.52799999999999,
+          "max": 75.52799999999999
+        },
+        {
+          "isolation": "Serializable",
+          "route": "/api/v1/sessions/{id}/commands/pause",
+          "count": 10,
+          "p50": 5.532,
+          "p95": 11.173,
+          "p99": 11.173,
+          "max": 11.173
+        },
+        {
+          "isolation": "Serializable",
+          "route": "/api/v1/sessions/{id}/commands/resume",
+          "count": 10,
+          "p50": 5.4079999999999995,
+          "p95": 6.087000000000001,
+          "p99": 6.087000000000001,
+          "max": 6.087000000000001
+        },
+        {
+          "isolation": "Serializable",
+          "route": "/api/v1/sessions/{id}/commands/start",
+          "count": 16,
+          "p50": 65.47699999999999,
+          "p95": 83.204,
+          "p99": 83.204,
+          "max": 83.204
+        },
+        {
+          "isolation": "Serializable",
+          "route": "/api/v1/sessions/{id}/join",
+          "count": 264,
+          "p50": 6.2059999999999995,
+          "p95": 8.753,
+          "p99": 10.98,
+          "max": 52.164
+        },
+        {
+          "isolation": "Serializable",
+          "route": "/api/v1/sessions/{id}/open",
+          "count": 16,
+          "p50": 5.4990000000000006,
+          "p95": 14.312999999999999,
+          "p99": 14.312999999999999,
+          "max": 14.312999999999999
+        },
+        {
+          "isolation": "Serializable",
+          "route": "/api/v1/sessions/{id}/participants/me/readiness",
+          "count": 264,
+          "p50": 5.899,
+          "p95": 7.849,
+          "p99": 9.761000000000001,
+          "max": 20.176
+        },
+        {
+          "isolation": "Serializable",
+          "route": "/api/v1/sessions/{id}/participants/me/role",
+          "count": 264,
+          "p50": 8.472999999999999,
+          "p95": 11.57,
+          "p99": 13.889000000000001,
+          "max": 36.623999999999995
+        },
+        {
+          "isolation": "Serializable",
+          "route": "/api/v1/sessions/{id}/participants/me/team",
+          "count": 264,
+          "p50": 8.642000000000001,
+          "p95": 11.504999999999999,
+          "p99": 16.907,
+          "max": 46.127
+        },
+        {
+          "isolation": "Serializable",
+          "route": "/api/v1/sessions/{id}/rounds/current/execute",
+          "count": 89,
+          "p50": 22.592000000000002,
+          "p95": 33.168000000000006,
+          "p99": 106.421,
+          "max": 106.421
+        },
+        {
+          "isolation": "Serializable",
+          "route": "/api/v1/sessions/{id}/rounds/current/readiness",
+          "count": 229,
+          "p50": 9.135000000000002,
+          "p95": 17.06,
+          "p99": 27.358,
+          "max": 94.41
+        },
+        {
+          "isolation": "Serializable",
+          "route": "/api/v1/sessions/{id}/teams",
+          "count": 132,
+          "p50": 6.038,
+          "p95": 7.971000000000001,
+          "p99": 9.417,
+          "max": 43.077
+        },
+        {
+          "isolation": "Serializable",
+          "route": "/api/v1/simulation-definitions",
+          "count": 16,
+          "p50": 3.298,
+          "p95": 14.296,
+          "p99": 14.296,
+          "max": 14.296
+        }
+      ],
+      "queueSamples": 631,
+      "queueIdleSamples": 299,
+      "queuePeak": {
+        "Streams": 1,
+        "Pending": 15
+      },
+      "queueFinal": {
+        "Streams": 1,
+        "Pending": 0,
+        "Dropped": 0,
+        "Dispatched": 95860,
+        "Failures": 0
+      }
+    },
+    {
+      "file": "restarted-api.jsonl",
+      "errorLogOccurrences": {},
+      "transactionDurationMs": [],
+      "queueSamples": 34,
+      "queueIdleSamples": 25,
+      "queuePeak": {
+        "Streams": 1,
+        "Pending": 0
+      },
+      "queueFinal": {
+        "Streams": 0,
+        "Pending": 0,
+        "Dropped": 0,
+        "Dispatched": 92,
+        "Failures": 0
+      }
+    }
+  ]
+}

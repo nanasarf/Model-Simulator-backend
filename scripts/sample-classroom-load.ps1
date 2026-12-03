@@ -5,7 +5,7 @@ $deadline = [DateTime]::UtcNow.AddMinutes(15)
 while (-not (Test-Path -LiteralPath $StopFile) -and [DateTime]::UtcNow -lt $deadline) {
     $process = Get-Process -Id $ApiProcessId -ErrorAction SilentlyContinue
     if (-not $process) { break }
-    $query = "SELECT json_build_object('connections',count(*),'active',count(*) FILTER(WHERE state='active'),'lockWaiters',count(*) FILTER(WHERE wait_event_type='Lock'),'waiting',count(*) FILTER(WHERE wait_event IS NOT NULL))::text FROM pg_stat_activity WHERE datname='$Database';"
+    $query = "SELECT json_build_object('connections',count(*),'active',count(*) FILTER(WHERE state='active'),'lockWaiters',count(*) FILTER(WHERE wait_event_type='Lock'),'advisoryWaiters',count(*) FILTER(WHERE wait_event='advisory'),'waiting',count(*) FILTER(WHERE wait_event IS NOT NULL))::text FROM pg_stat_activity WHERE datname='$Database';"
     $raw = docker exec modelsimulator-backend-postgres-1 psql -U simulation_platform -d $Database -Atc $query
     $databaseSample = if ($LASTEXITCODE -eq 0) { $raw | ConvertFrom-Json } else { $null }
     [ordered]@{ utc=[DateTime]::UtcNow.ToString('o'); apiPid=$ApiProcessId; cpuMs=$process.TotalProcessorTime.TotalMilliseconds;
