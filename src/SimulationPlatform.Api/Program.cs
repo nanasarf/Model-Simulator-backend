@@ -134,7 +134,10 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddHostedService<DatabaseInitializer>();
 builder.Services.AddSingleton<IIntegrationEventPublisher, SignalRIntegrationEventPublisher>();
 builder.Services.AddSingleton<SessionConnectionRegistry>();
-builder.Services.AddSingleton<SimulationPlatform.Infrastructure.World.WorldPresenceStore>();
+builder.Services.AddSingleton<SimulationPlatform.Infrastructure.World.WorldPresenceBroadcastQueue>(sp =>
+    new(sp.GetRequiredService<TimeProvider>(), (change, ct) => sp.GetRequiredService<WorldPresenceDelivery>().Broadcast(change, ct)));
+builder.Services.AddSingleton<SimulationPlatform.Infrastructure.World.WorldPresenceStore>(sp =>
+    new(sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<SimulationPlatform.Infrastructure.World.WorldPresenceBroadcastQueue>()));
 builder.Services.AddScoped<WorldPresenceAccess>();
 builder.Services.AddSingleton(new WorldNavigationRegistration(
     SimulationPlatform.Simulations.Economics.CompetitiveMarket.World.CompetitiveMarketWorldProjector.DefaultBinding));

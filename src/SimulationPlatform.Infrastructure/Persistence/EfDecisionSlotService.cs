@@ -110,7 +110,7 @@ public sealed class EfDecisionSlotService(PlatformDbContext db, SessionReadAcces
     }
 
     public ValueTask<DecisionSlotCorrection> ReopenAsync(Guid instructor, Guid sessionId, ReopenDecisionSlotRequest request, string key, CancellationToken ct) =>
-        transactions.ExecuteAsync(async token =>
+        transactions.ExecuteForSessionAsync(sessionId, async token =>
         {
             var scope = await access.RequireAsync(instructor, true, sessionId, token);
             if (string.IsNullOrWhiteSpace(key) || key.Length > 200) throw new DomainException("idempotency.required", "A bounded idempotency key is required.");

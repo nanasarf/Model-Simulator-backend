@@ -15,7 +15,7 @@ public sealed class ExecuteRoundHandler(IRuntimeStore runtime, IRoundExecutionSt
     IAuditWriter audit, IRuntimeCommandGuard? guard = null)
 {
     public ValueTask<ExecuteRoundResult> HandleAsync(ExecuteRoundCommand command, CancellationToken ct) =>
-        transactions.ExecuteAsync(token => ExecuteCoreAsync(command, token), ct);
+        transactions.ExecuteForSessionAsync(command.SessionId, token => ExecuteCoreAsync(command, token), ct);
 
     private async ValueTask<ExecuteRoundResult> ExecuteCoreAsync(ExecuteRoundCommand command, CancellationToken ct)
     {

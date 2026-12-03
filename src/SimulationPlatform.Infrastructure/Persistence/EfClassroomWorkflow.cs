@@ -158,7 +158,7 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
             TraceId = "participant-lifecycle", MetadataJson = "{}", OccurredAt = clock.UtcNow });
         await db.SaveChangesAsync(ct);
         return true;
-    }, ct).AsVoid();
+    }, ct, sessionId).AsVoid();
 
     public ValueTask RemoveParticipantAsync(Guid instructorId, Guid sessionId, Guid participantId, string? reason, string traceId, CancellationToken ct) => Tx(async () =>
     {
@@ -178,7 +178,7 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
             MetadataJson = JsonSerializer.Serialize(new { reason = normalizedReason }, JsonOptions), OccurredAt = clock.UtcNow });
         await db.SaveChangesAsync(ct);
         return true;
-    }, ct).AsVoid();
+    }, ct, sessionId).AsVoid();
 
     public async ValueTask<Guid> CreateTeamAsync(Guid actor, Guid sessionId, string name, CancellationToken ct)
     {
@@ -196,7 +196,7 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
                 db.Teams.Add(row); Event(sessionId, session.RoundNumber, actor, "TeamCreated", new { teamId = row.Id, row.Name });
                 Message("TeamChanged", sessionId, new { sessionId, teamId = row.Id }); session.Version++;
                 await db.SaveChangesAsync(ct); return row.Id;
-            }, ct);
+            }, ct, sessionId);
         }
         catch (Exception ex) when (HasPostgresState(ex, PostgresErrorCodes.UniqueViolation) || HasPostgresState(ex, PostgresErrorCodes.SerializationFailure))
         {
@@ -221,7 +221,7 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
         session.Version++;
         Event(sessionId, session.RoundNumber, actor, "ParticipantJoined", new { teamId, userId = studentId });
         Message("ParticipantJoined", sessionId, new { sessionId, teamId, userId = studentId }); await db.SaveChangesAsync(ct); return true;
-    }, ct).AsVoid();
+    }, ct, sessionId).AsVoid();
 
     public ValueTask<Guid> AssignRoleAsync(Guid actor, Guid sessionId, Guid teamId, Guid studentId, string roleCode, CancellationToken ct) => Tx(async () =>
     {
@@ -241,18 +241,18 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
         Message("RoleAssignmentChanged", sessionId, new { sessionId, teamId, userId = studentId, roleCode });
         Audit(actor, "Role.Assigned", "Session", sessionId); session.Version++;
         await db.SaveChangesAsync(ct); return row.Id;
-    }, ct);
+    }, ct, sessionId);
 
     public ValueTask RenameTeamAsync(Guid actor, Guid sessionId, Guid teamId, string name, long expectedVersion, string idempotencyKey, CancellationToken ct) => Tx(async () =>
-    { if(await Idempotent(actor,"Team.Rename",idempotencyKey,new {sessionId,teamId,name,expectedVersion},ct)) return true; var s=await OwnedSession(actor,sessionId,ct); EnsureDraft(s); EnsureVersion(s,expectedVersion); Required(name,nameof(name)); var t=await db.Teams.SingleOrDefaultAsync(x=>x.Id==teamId&&x.SessionId==sessionId,ct)??throw Error("team.not_found","Team was not found."); t.Name=name.Trim(); s.Version++; Audit(actor,"Team.Renamed","Team",teamId); await SaveIdempotency(actor,"Team.Rename",idempotencyKey,new {sessionId,teamId,name,expectedVersion},null,ct); await db.SaveChangesAsync(ct); return true; },ct).AsVoid();
+    { if(await Idempotent(actor,"Team.Rename",idempotencyKey,new {sessionId,teamId,name,expectedVersion},ct)) return true; var s=await OwnedSession(actor,sessionId,ct); EnsureDraft(s); EnsureVersion(s,expectedVersion); Required(name,nameof(name)); var t=await db.Teams.SingleOrDefaultAsync(x=>x.Id==teamId&&x.SessionId==sessionId,ct)??throw Error("team.not_found","Team was not found."); t.Name=name.Trim(); s.Version++; Audit(actor,"Team.Renamed","Team",teamId); await SaveIdempotency(actor,"Team.Rename",idempotencyKey,new {sessionId,teamId,name,expectedVersion},null,ct); await db.SaveChangesAsync(ct); return true; },ct, sessionId).AsVoid();
     public ValueTask DeleteTeamAsync(Guid actor, Guid sessionId, Guid teamId, long expectedVersion, string idempotencyKey, CancellationToken ct) => Tx(async () =>
-    { if(await Idempotent(actor,"Team.Delete",idempotencyKey,new {sessionId,teamId,expectedVersion},ct)) return true; var s=await OwnedSession(actor,sessionId,ct); EnsureDraft(s); EnsureVersion(s,expectedVersion); var t=await db.Teams.SingleOrDefaultAsync(x=>x.Id==teamId&&x.SessionId==sessionId,ct)??throw Error("team.not_found","Team was not found."); if(await db.Participants.AnyAsync(x=>x.TeamId==teamId,ct)) throw Error("team.not_empty","Remove team members before deleting the team."); db.Teams.Remove(t); s.Version++; Audit(actor,"Team.Deleted","Team",teamId); await SaveIdempotency(actor,"Team.Delete",idempotencyKey,new {sessionId,teamId,expectedVersion},null,ct); await db.SaveChangesAsync(ct); return true; },ct).AsVoid();
+    { if(await Idempotent(actor,"Team.Delete",idempotencyKey,new {sessionId,teamId,expectedVersion},ct)) return true; var s=await OwnedSession(actor,sessionId,ct); EnsureDraft(s); EnsureVersion(s,expectedVersion); var t=await db.Teams.SingleOrDefaultAsync(x=>x.Id==teamId&&x.SessionId==sessionId,ct)??throw Error("team.not_found","Team was not found."); if(await db.Participants.AnyAsync(x=>x.TeamId==teamId,ct)) throw Error("team.not_empty","Remove team members before deleting the team."); db.Teams.Remove(t); s.Version++; Audit(actor,"Team.Deleted","Team",teamId); await SaveIdempotency(actor,"Team.Delete",idempotencyKey,new {sessionId,teamId,expectedVersion},null,ct); await db.SaveChangesAsync(ct); return true; },ct, sessionId).AsVoid();
     public ValueTask RemoveTeamMemberAsync(Guid actor, Guid sessionId, Guid teamId, Guid studentId, long expectedVersion, string idempotencyKey, CancellationToken ct) => Tx(async () =>
-    { if(await Idempotent(actor,"Participant.Remove",idempotencyKey,new {sessionId,teamId,studentId,expectedVersion},ct)) return true; var s=await OwnedSession(actor,sessionId,ct); EnsureDraft(s); EnsureVersion(s,expectedVersion); var p=await db.Participants.SingleOrDefaultAsync(x=>x.SessionId==sessionId&&x.Status==ParticipationStatuses.Active&&x.TeamId==teamId&&x.UserId==studentId,ct)??throw Error("participant.not_found","Participant was not on this team."); p.TeamId=null; p.IsReady=false; p.ReadyAt=null; p.Version++; foreach(var r in await db.RoleAssignments.Where(x=>x.SessionId==sessionId&&x.UserId==studentId&&x.RevokedAt==null).ToListAsync(ct)) r.RevokedAt=clock.UtcNow; s.Version++; Audit(actor,"Participant.Removed","Session",sessionId); await SaveIdempotency(actor,"Participant.Remove",idempotencyKey,new {sessionId,teamId,studentId,expectedVersion},null,ct); await db.SaveChangesAsync(ct); return true; },ct).AsVoid();
+    { if(await Idempotent(actor,"Participant.Remove",idempotencyKey,new {sessionId,teamId,studentId,expectedVersion},ct)) return true; var s=await OwnedSession(actor,sessionId,ct); EnsureDraft(s); EnsureVersion(s,expectedVersion); var p=await db.Participants.SingleOrDefaultAsync(x=>x.SessionId==sessionId&&x.Status==ParticipationStatuses.Active&&x.TeamId==teamId&&x.UserId==studentId,ct)??throw Error("participant.not_found","Participant was not on this team."); p.TeamId=null; p.IsReady=false; p.ReadyAt=null; p.Version++; foreach(var r in await db.RoleAssignments.Where(x=>x.SessionId==sessionId&&x.UserId==studentId&&x.RevokedAt==null).ToListAsync(ct)) r.RevokedAt=clock.UtcNow; s.Version++; Audit(actor,"Participant.Removed","Session",sessionId); await SaveIdempotency(actor,"Participant.Remove",idempotencyKey,new {sessionId,teamId,studentId,expectedVersion},null,ct); await db.SaveChangesAsync(ct); return true; },ct, sessionId).AsVoid();
     public ValueTask MoveTeamMemberAsync(Guid actor, Guid sessionId, Guid studentId, Guid targetTeamId, long expectedVersion, string idempotencyKey, CancellationToken ct) => Tx(async () =>
-    { if(await Idempotent(actor,"Participant.Move",idempotencyKey,new {sessionId,studentId,targetTeamId,expectedVersion},ct)) return true; var s=await OwnedSession(actor,sessionId,ct); EnsureDraft(s); EnsureVersion(s,expectedVersion); if(!await db.Teams.AnyAsync(x=>x.Id==targetTeamId&&x.SessionId==sessionId,ct)) throw Error("team.not_found","Target team was not found."); var p=await db.Participants.SingleOrDefaultAsync(x=>x.SessionId==sessionId&&x.Status==ParticipationStatuses.Active&&x.UserId==studentId,ct)??throw Error("participant.not_found","Active participant was not found."); if(p.TeamId==targetTeamId)return true; p.TeamId=targetTeamId; p.IsReady=false; p.ReadyAt=null; p.Version++; foreach(var r in await db.RoleAssignments.Where(x=>x.SessionId==sessionId&&x.UserId==studentId&&x.RevokedAt==null).ToListAsync(ct)) r.RevokedAt=clock.UtcNow; s.Version++; Audit(actor,"Participant.Moved","Session",sessionId); await SaveIdempotency(actor,"Participant.Move",idempotencyKey,new {sessionId,studentId,targetTeamId,expectedVersion},null,ct); await db.SaveChangesAsync(ct); return true; },ct).AsVoid();
+    { if(await Idempotent(actor,"Participant.Move",idempotencyKey,new {sessionId,studentId,targetTeamId,expectedVersion},ct)) return true; var s=await OwnedSession(actor,sessionId,ct); EnsureDraft(s); EnsureVersion(s,expectedVersion); if(!await db.Teams.AnyAsync(x=>x.Id==targetTeamId&&x.SessionId==sessionId,ct)) throw Error("team.not_found","Target team was not found."); var p=await db.Participants.SingleOrDefaultAsync(x=>x.SessionId==sessionId&&x.Status==ParticipationStatuses.Active&&x.UserId==studentId,ct)??throw Error("participant.not_found","Active participant was not found."); if(p.TeamId==targetTeamId)return true; p.TeamId=targetTeamId; p.IsReady=false; p.ReadyAt=null; p.Version++; foreach(var r in await db.RoleAssignments.Where(x=>x.SessionId==sessionId&&x.UserId==studentId&&x.RevokedAt==null).ToListAsync(ct)) r.RevokedAt=clock.UtcNow; s.Version++; Audit(actor,"Participant.Moved","Session",sessionId); await SaveIdempotency(actor,"Participant.Move",idempotencyKey,new {sessionId,studentId,targetTeamId,expectedVersion},null,ct); await db.SaveChangesAsync(ct); return true; },ct, sessionId).AsVoid();
     public ValueTask UnassignRoleAsync(Guid actor, Guid sessionId, Guid assignmentId, long expectedVersion, string idempotencyKey, CancellationToken ct) => Tx(async () =>
-    { if(await Idempotent(actor,"Role.Unassign",idempotencyKey,new {sessionId,assignmentId,expectedVersion},ct)) return true; var s=await OwnedSession(actor,sessionId,ct); EnsureDraft(s); EnsureVersion(s,expectedVersion); var r=await db.RoleAssignments.SingleOrDefaultAsync(x=>x.Id==assignmentId&&x.SessionId==sessionId&&x.RevokedAt==null,ct)??throw Error("role_assignment.not_found","Role assignment was not found."); r.RevokedAt=clock.UtcNow; s.Version++; Audit(actor,"Role.Unassigned","Session",sessionId); await SaveIdempotency(actor,"Role.Unassign",idempotencyKey,new {sessionId,assignmentId,expectedVersion},null,ct); await db.SaveChangesAsync(ct); return true; },ct).AsVoid();
+    { if(await Idempotent(actor,"Role.Unassign",idempotencyKey,new {sessionId,assignmentId,expectedVersion},ct)) return true; var s=await OwnedSession(actor,sessionId,ct); EnsureDraft(s); EnsureVersion(s,expectedVersion); var r=await db.RoleAssignments.SingleOrDefaultAsync(x=>x.Id==assignmentId&&x.SessionId==sessionId&&x.RevokedAt==null,ct)??throw Error("role_assignment.not_found","Role assignment was not found."); r.RevokedAt=clock.UtcNow; s.Version++; Audit(actor,"Role.Unassigned","Session",sessionId); await SaveIdempotency(actor,"Role.Unassign",idempotencyKey,new {sessionId,assignmentId,expectedVersion},null,ct); await db.SaveChangesAsync(ct); return true; },ct, sessionId).AsVoid();
 
     public ValueTask SetReadyAsync(Guid studentId, Guid sessionId, bool ready, CancellationToken ct) => Tx(async () =>
     {
@@ -265,7 +265,7 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
         participant.Version++;
         Event(sessionId, session.RoundNumber, studentId, "ParticipantReadyChanged", new { userId = studentId, ready });
         Message("ParticipantReadyChanged", sessionId, new { sessionId, userId = studentId, ready }); await db.SaveChangesAsync(ct); return true;
-    }, ct).AsVoid();
+    }, ct, sessionId).AsVoid();
 
     public ValueTask SetRoundReadyAsync(Guid studentId, Guid sessionId, bool ready, CancellationToken ct) => Tx(async () =>
     {
@@ -291,7 +291,7 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
         Event(sessionId, session.RoundNumber, studentId, "RoundReadinessChanged", new { userId = studentId, session.Phase, ready });
         Message("ParticipantReadyChanged", sessionId, new { sessionId, roundNumber = session.RoundNumber, phase = session.Phase, userId = studentId, ready });
         await db.SaveChangesAsync(ct); return true;
-    }, ct).AsVoid();
+    }, ct, sessionId).AsVoid();
 
     public ValueTask StartSessionAsync(Guid actor, Guid sessionId, CancellationToken ct) => Tx(async () =>
     {
@@ -318,7 +318,7 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
         Event(sessionId, session.RoundNumber, actor, "SessionStarted", new { session.Phase });
         Message("SessionStateChanged", sessionId, new { sessionId, status = session.Status, phase = session.Phase });
         Audit(actor, "Session.Started", "Session", sessionId); await db.SaveChangesAsync(ct); return true;
-    }, ct).AsVoid();
+    }, ct, sessionId).AsVoid();
 
     public ValueTask PauseSessionAsync(Guid actor, Guid sessionId, CancellationToken ct) => ChangeStatus(actor, sessionId, "Running", "Paused", "SessionPaused", ct);
     public ValueTask ResumeSessionAsync(Guid actor, Guid sessionId, CancellationToken ct) => ChangeStatus(actor, sessionId, "Paused", "Running", "SessionResumed", ct);
@@ -368,7 +368,7 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
         Event(sessionId, session.RoundNumber, actor, "RoundPhaseChanged", new { previous, current = target });
         Message("RoundPhaseChanged", sessionId, new { sessionId, previous, current = target, session.Version });
         Audit(actor, "Round.PhaseAdvanced", "Session", sessionId); await db.SaveChangesAsync(ct); return true;
-    }, ct).AsVoid();
+    }, ct, sessionId).AsVoid();
 
     public async ValueTask<SessionRecoveryView> RecoverAsync(Guid userId, bool instructor, Guid sessionId, CancellationToken ct)
     {
@@ -462,7 +462,7 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
         session.Status = target; session.Version++; Event(sessionId, session.RoundNumber, actor, eventType, new { status = target });
         Message(eventType, sessionId, new { sessionId, status = target, session.Version }); Audit(actor, $"Session.{target}", "Session", sessionId);
         await db.SaveChangesAsync(ct); return true;
-    }, ct).AsVoid();
+    }, ct, sessionId).AsVoid();
 
     private async Task<CourseRow> OwnedCourse(Guid actor, Guid id, CancellationToken ct) => await db.Courses.SingleOrDefaultAsync(x => x.Id == id && x.OwnerUserId == actor, ct) ?? throw Error("course.not_found", "Course was not found.");
     private async Task<ClassroomRow> OwnedClassroom(Guid actor, Guid id, CancellationToken ct) => await db.Classrooms.Join(db.Courses, x => x.CourseId, x => x.Id, (room, course) => new { room, course.OwnerUserId }).Where(x => x.room.Id == id && x.OwnerUserId == actor).Select(x => x.room).SingleOrDefaultAsync(ct) ?? throw Error("classroom.not_found", "Classroom was not found.");
@@ -546,10 +546,14 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
     private void Audit(Guid actor, string action, string type, Guid id) => db.AuditRecords.Add(new AuditRow { Id = Guid.NewGuid(), ActorUserId = actor, Action = action, ResourceType = type, ResourceId = id.ToString(), TraceId = "workflow", MetadataJson = "{}", OccurredAt = clock.UtcNow });
     private void Event(Guid sessionId, int round, Guid? actor, string type, object data) => db.Events.Add(new EventRow { Id = Guid.NewGuid(), SessionId = sessionId, RoundNumber = round, ActorId = actor, Type = type, DataJson = JsonSerializer.Serialize(data, JsonOptions), OccurredAt = clock.UtcNow });
     private OutboxMessage Message(string type, Guid aggregate, object payload) { var row = new OutboxMessage { Id = Guid.NewGuid(), Type = type, AggregateId = aggregate, PayloadJson = JsonSerializer.Serialize(payload, JsonOptions), OccurredAt = clock.UtcNow, NextAttemptAt = clock.UtcNow }; db.Outbox.Add(row); return row; }
-    private async ValueTask<T> Tx<T>(Func<Task<T>> operation, CancellationToken ct)
+    private async ValueTask<T> Tx<T>(Func<Task<T>> operation, CancellationToken ct, Guid? sessionId = null)
     {
         var strategy = db.Database.CreateExecutionStrategy();
-        return await strategy.ExecuteAsync(async () => { await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, ct); var result = await operation(); await transaction.CommitAsync(ct); return result; });
+        return await strategy.ExecuteAsync(async () => {
+            await using var lease = sessionId is Guid id ? await SessionCommandLease.Acquire(db, id, ct) : null;
+            await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, ct);
+            var result = await operation(); await transaction.CommitAsync(ct); return result;
+        });
     }
 }
 

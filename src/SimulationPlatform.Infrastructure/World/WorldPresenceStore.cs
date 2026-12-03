@@ -3,14 +3,18 @@ using SimulationPlatform.Application.World;
 namespace SimulationPlatform.Infrastructure.World;
 
 // One process owns all rooms. The lock also orders snapshot fences against mutations.
-public sealed class WorldPresenceStore(TimeProvider clock)
+public sealed class WorldPresenceStore(TimeProvider clock, WorldPresenceBroadcastQueue? broadcasts = null)
 {
     private readonly object gate = new();
     private readonly Dictionary<Guid, Room> rooms = [];
     public const int MaxRooms = 128, MaxPlayers = 64, MaxConnections = 4;
     public const double Speed = 170, Radius = 10;
     public static readonly TimeSpan Lifetime = TimeSpan.FromSeconds(30);
-    public sealed record Delivery(PresenceEvent Event, string[] Connections);
+    public sealed record Delivery(PresenceEvent Event, string[] Connections)
+    {
+        // Internal delivery acknowledgment; never serialized in the v1 wire contracts.
+        public Task DispatchCompletion { get; internal set; } = Task.CompletedTask;
+    }
     private sealed class Room
     {
         public Guid Epoch = Guid.NewGuid();
@@ -161,7 +165,11 @@ public sealed class WorldPresenceStore(TimeProvider clock)
     private PresenceSnapshot Snapshot(Guid session, Room room, Actor actor, string connection) =>
         new(1, session, room.Epoch, room.Revision, HoneyvilleGeometry.Version, actor.Player.PlayerId,
             actor.Controller == connection ? actor.Lease : Guid.Empty, room.Actors.Values.Select(a => a.Player).OrderBy(p => p.PlayerId).ToArray());
-    private Delivery Change(Guid session, Room room, string kind, PresencePlayer player) =>
-        new(new(1, session, room.Epoch, ++room.Revision, kind, player, clock.GetUtcNow()),
+    private Delivery Change(Guid session, Room room, string kind, PresencePlayer player)
+    {
+        var change = new Delivery(new(1, session, room.Epoch, ++room.Revision, kind, player, clock.GetUtcNow()),
             room.Actors.Values.SelectMany(a => a.Connections.Keys).ToArray());
+        broadcasts?.Publish(change);
+        return change;
+    }
 }

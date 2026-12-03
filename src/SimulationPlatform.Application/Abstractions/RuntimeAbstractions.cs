@@ -22,6 +22,9 @@ public interface IScenarioCatalog
 public interface ITransactionRunner
 {
     ValueTask<T> ExecuteAsync<T>(Func<CancellationToken, ValueTask<T>> operation, CancellationToken cancellationToken);
+    // Adapters may coordinate a session before taking their transaction snapshot.
+    ValueTask<T> ExecuteForSessionAsync<T>(Guid sessionId, Func<CancellationToken, ValueTask<T>> operation, CancellationToken cancellationToken)
+        => ExecuteAsync(operation, cancellationToken);
 }
 
 public interface IRoundExecutionStore

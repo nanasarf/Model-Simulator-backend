@@ -98,15 +98,20 @@ public sealed class WorldPresenceHub(WorldPresenceStore store, WorldPresenceAcce
     }
 }
 
-public sealed class WorldPresenceDelivery(IHubContext<WorldPresenceHub> hub, ILogger<WorldPresenceDelivery> logger)
+public sealed class WorldPresenceDelivery(IHubContext<WorldPresenceHub> hub, ILogger<WorldPresenceDelivery> logger,
+    WorldPresenceBroadcastQueue queue)
 {
-    public async Task Send(WorldPresenceStore.Delivery change)
+    public Task Send(WorldPresenceStore.Delivery change) => change.DispatchCompletion;
+    public WorldPresenceBroadcastQueue.Statistics Statistics => queue.ReadStatistics();
+    public async Task<bool> Broadcast(WorldPresenceStore.Delivery change, CancellationToken ct)
     {
-        if (change.Connections.Length == 0) return;
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(1));
-        try { await hub.Clients.Clients(change.Connections).SendAsync("WorldPresenceChanged", change.Event, deadline.Token); }
+        try
+        {
+            await hub.Clients.Clients(change.Connections).SendAsync("WorldPresenceChanged", change.Event, ct);
+            return true;
+        }
         catch (Exception error) when (error is not OutOfMemoryException)
-        { logger.LogWarning("Presence delivery failed ({ErrorType}); clients recover by snapshot", error.GetType().Name); }
+        { logger.LogWarning("Presence delivery failed ({ErrorType}); clients recover by snapshot", error.GetType().Name); return false; }
     }
 }
 
@@ -120,6 +125,9 @@ public sealed class WorldPresenceCleanup(IServiceScopeFactory scopes, WorldPrese
     }
     public async Task Sweep(CancellationToken ct)
     {
+        var stats = delivery.Statistics;
+        logger.LogInformation("Presence delivery: Streams={Streams} Pending={Pending} Dropped={Dropped} Dispatched={Dispatched} Failures={Failures}",
+            stats.Streams, stats.Pending, stats.Dropped, stats.Dispatched, stats.Failures);
         foreach (var change in store.Expire()) await delivery.Send(change);
         await Parallel.ForEachAsync(store.Members(), new ParallelOptions { MaxDegreeOfParallelism = 8, CancellationToken = ct }, async (member, token) =>
         {

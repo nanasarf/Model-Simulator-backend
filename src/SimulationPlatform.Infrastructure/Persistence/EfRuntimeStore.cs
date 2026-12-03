@@ -86,7 +86,8 @@ public sealed class EfRuntimeStore(PlatformDbContext db) : IRuntimeStore, IScena
     {
         var row = await db.Sessions.SingleAsync(x => x.Id == session.Id, ct);
         row.Phase = session.Phase; row.RoundNumber = session.RoundNumber; row.Version = session.Version;
-        var existingIds = await db.Events.Where(x => x.SessionId == session.Id).Select(x => x.Id).ToHashSetAsync(ct);
+        var candidateIds = session.Events.Select(x => x.Id).ToArray();
+        var existingIds = await db.Events.Where(x => candidateIds.Contains(x.Id)).Select(x => x.Id).ToHashSetAsync(ct);
         foreach (var item in session.Events.Where(x => !existingIds.Contains(x.Id)))
             db.Events.Add(new EventRow { Id = item.Id, SessionId = item.SessionId, RoundNumber = item.RoundNumber,
                 ActorId = item.ActorId, Type = item.Type, DataJson = item.Data.GetRawText(), OccurredAt = item.OccurredAt });

@@ -46,7 +46,7 @@ public sealed partial class EfClassroomWorkflow
         Audit(instructorId, $"Session.{(open ? "Opened" : "Closed")}", "Session", sessionId);
         await db.SaveChangesAsync(ct);
         return true;
-    }, ct).AsVoid();
+    }, ct, sessionId).AsVoid();
 
     public async ValueTask<IReadOnlyList<ClassroomSessionItem>> ListClassroomSessionsForMemberAsync(Guid memberId, Guid classroomId, CancellationToken ct)
     {
@@ -107,7 +107,7 @@ public sealed partial class EfClassroomWorkflow
             Message("SessionParticipantJoined", sessionId, new { sessionId, participantId = participant.Id, userId = memberId });
             await db.SaveChangesAsync(ct);
             return true;
-        }, ct);
+        }, ct, sessionId);
         return await GetLobbyAsync(memberId, sessionId, ct);
     }
 
@@ -132,7 +132,7 @@ public sealed partial class EfClassroomWorkflow
             Message("ParticipantJoined", sessionId, new { sessionId, teamId, userId = memberId });
             await db.SaveChangesAsync(ct);
             return true;
-        }, ct);
+        }, ct, sessionId);
         return await GetLobbyAsync(memberId, sessionId, ct);
     }
 
@@ -160,7 +160,7 @@ public sealed partial class EfClassroomWorkflow
             Message("RoleAssignmentChanged", sessionId, new { sessionId, teamId, userId = memberId, roleCode });
             await db.SaveChangesAsync(ct);
             return true;
-        }, ct);
+        }, ct, sessionId);
         return await GetLobbyAsync(memberId, sessionId, ct);
     }
 

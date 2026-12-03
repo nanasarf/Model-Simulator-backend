@@ -16,7 +16,7 @@ public sealed class SubmitActionHandler(
     ITransactionRunner transactions, IActionRuleEvaluator rules, IRuntimeCommandGuard? guard = null)
 {
     public ValueTask<ActionSubmission> HandleAsync(SubmitActionCommand command, CancellationToken cancellationToken) =>
-        transactions.ExecuteAsync(ct => HandleCoreAsync(command, ct), cancellationToken);
+        transactions.ExecuteForSessionAsync(command.SessionId, ct => HandleCoreAsync(command, ct), cancellationToken);
 
     private async ValueTask<ActionSubmission> HandleCoreAsync(SubmitActionCommand command, CancellationToken cancellationToken)
     {
