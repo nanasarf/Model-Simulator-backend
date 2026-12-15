@@ -377,6 +377,11 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
         var participant = await db.Participants.AsNoTracking().SingleOrDefaultAsync(x => x.SessionId == sessionId && x.UserId == userId && x.Status == ParticipationStatuses.Active, ct);
         if (!instructor && participant is null) throw Error("session.not_found", "Session was not found.");
         var manifest = await Manifest(sessionId, ct);
+        // An unavailable policy is still authoritative metadata. Do not interpret it
+        // as native gameplay or expose state whose disclosure rules cannot be applied.
+        if (manifest.Gameplay is not null && gameplayPolicies?.Any(p => p.Binding == manifest.Gameplay) != true)
+            return new(session.Id, session.Status, session.Phase, session.RoundNumber, session.ModelIdentifier, session.ModelVersion,
+                participant?.TeamId, [], [], [], null, session.Version, [], manifest.Gameplay);
         var assignments = await db.RoleAssignments.AsNoTracking().Where(x => x.SessionId == sessionId && x.RevokedAt == null).ToListAsync(ct);
         var visibleAssignments = instructor ? assignments : assignments.Where(x => x.UserId == userId && x.TeamId == participant?.TeamId).ToList();
         var capabilities = visibleAssignments.SelectMany(x => RecoveryCapabilities(x.CapabilitiesJson, instructor)).ToHashSet();
@@ -413,7 +418,8 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
             visibleAssignments.Select(x => new RecoveryRoleAssignment(x.Id, x.TeamId, x.RoleCode,
                 RecoveryCapabilities(x.CapabilitiesJson, instructor))).ToArray(),
             availableActions, currentSubmissions, visible, session.Version,
-            people.Select(x => new ParticipantView(x.UserId, x.TeamId, x.IsReady, assignments.Where(a => a.UserId == x.UserId).Select(a => a.RoleCode).ToArray())).ToArray());
+            people.Select(x => new ParticipantView(x.UserId, x.TeamId, x.IsReady, assignments.Where(a => a.UserId == x.UserId).Select(a => a.RoleCode).ToArray())).ToArray(),
+            manifest.Gameplay);
     }
 
     public async ValueTask<IReadOnlyList<HistoryItem>> HistoryAsync(Guid userId, bool instructor, Guid sessionId, CancellationToken ct)

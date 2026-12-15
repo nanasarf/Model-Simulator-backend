@@ -24,7 +24,8 @@ public sealed record RecoverySubmission(Guid SubmissionId, Guid RoleAssignmentId
 public sealed record SessionRecoveryView(Guid SessionId, string Status, string Phase, int RoundNumber,
     string ModelIdentifier, string ModelVersion, Guid? TeamId, IReadOnlyList<RecoveryRoleAssignment> RoleAssignments,
     IReadOnlyList<RecoveryActionDefinition> AvailableActions, IReadOnlyList<RecoverySubmission> CurrentRoundSubmissions,
-    JsonElement? VisibleState, long Version, IReadOnlyList<ParticipantView> Participants);
+    JsonElement? VisibleState, long Version, IReadOnlyList<ParticipantView> Participants,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] ScenarioGameplayBinding? Gameplay = null);
 public sealed record ParticipantView(Guid UserId, Guid? TeamId, bool IsReady, IReadOnlyList<string> Roles);
 public sealed record HistoryItem(long Sequence, int RoundNumber, string Type, DateTimeOffset OccurredAt, JsonElement Data);
 public sealed record RoundReadinessView(Guid UserId, int RoundNumber, string Phase, bool IsReady, DateTimeOffset ChangedAt);
