@@ -1,0 +1,196 @@
+{
+  "baseMain": "295afb083a19cb979a39c5e61e097c06e7f0348f",
+  "implementationCommit": "22655191a91be7fe72c66ac3a562da14f839f988",
+  "branch": "backend/bee-world-4h-c1",
+  "fullReleaseBuild": {
+    "status": "PASS",
+    "errors": 0,
+    "warnings": 91
+  },
+  "committedApiRebuild": {
+    "status": "PASS",
+    "errors": 0,
+    "warnings": 28
+  },
+  "suites": [
+    {
+      "suite": "Tests.Unit",
+      "total": 151,
+      "passed": 151,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    {
+      "suite": "Tests.Architecture",
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    {
+      "suite": "Tests.Integration",
+      "total": 160,
+      "passed": 160,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    {
+      "suite": "focused-unit",
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    {
+      "suite": "focused-integration",
+      "total": 9,
+      "passed": 9,
+      "failed": 0,
+      "notExecuted": 0
+    }
+  ],
+  "typescriptContract": "PASS: existing tsc --noEmit --strict --target ES2020",
+  "preservedOriginalFiles": [
+    {
+      "path": "docs/acceptance/4g/live-environment-handoff-20261215.json",
+      "sha256": "7600909ce71cc820634ed937820be92474786201f3c6d20308f23687003c976c"
+    },
+    {
+      "path": "docs/acceptance/4h-b/cleanup-inventory-20261215.json",
+      "sha256": "f68a577d152342ceea32c15ded39fcb1f4e8bb56b3e8b0d16b4135e8b1c10918"
+    },
+    {
+      "path": "docs/bee-world-batch-4g-backend.md",
+      "sha256": "88e8e3d2efaf0ad4b6086480ec94de528dcccdfff1cd48a736bb3ad9a81935f7"
+    },
+    {
+      "path": "docs/bee-world-test-environment-cleanup.md",
+      "sha256": "7fcf10cc48deb233999e4afe8debe755a275a4b19c83afb68e9ce575fbec7039"
+    },
+    {
+      "path": "docs/classroom-session-workflow.md",
+      "sha256": "948c3325d859226ea6bbec8a4aec8ecf2c21d92306a7bf38a71bb60dc0b44435"
+    },
+    {
+      "path": "docs/milestone-7-competitive-market.md",
+      "sha256": "d6d9ce55947126e11d3a98bad5f0a25566f36e598de5c8cecc8a3ee6c8b44a95"
+    },
+    {
+      "path": "src/SimulationPlatform.Application/Classrooms/WorkflowContracts.cs",
+      "sha256": "fbe72c556c9cc86e17666010c6d6b3e78c2c26e5c16bc7af011445bd089039a5"
+    },
+    {
+      "path": "src/SimulationPlatform.Infrastructure/Persistence/EfClassroomWorkflow.Lobby.cs",
+      "sha256": "cc16a32f553ca8a627b693963bb5cfb13bbe0ecebc269cd41792cdb5609f045d"
+    },
+    {
+      "path": "src/SimulationPlatform.Infrastructure/Persistence/EfClassroomWorkflow.cs",
+      "sha256": "39bb2dbf687d3f49937ea11d1874a1632206e9d0e8dfae9da76fbfb68b4eb2d2"
+    },
+    {
+      "path": "src/SimulationPlatform.Simulations.Economics/CompetitiveMarket/MarketWorkspace.cs",
+      "sha256": "4b83d25ab4845d68cc45760991d04bb8ea74fc1bfdec79525f080961a2fe1b68"
+    },
+    {
+      "path": "tests/Tests.Integration/ClassroomSessionLobbyTests.cs",
+      "sha256": "3c9ed4fa109e7e74f0b83032fcee18f5df2a4bb183651d93dad06216f9bd7721"
+    },
+    {
+      "path": "tests/Tests.Integration/PairedQuotationLabAcceptanceTests.cs",
+      "sha256": "09f3d0a8e61533570deb6534d0db55160f949f872bb1c9ee52e7822c08162304"
+    },
+    {
+      "path": "tests/Tests.Integration/RuntimeRoleIsolationTests.cs",
+      "sha256": "45581d25191296f7acfc7845deb481af58d6b0176f887af9dc9009181371f5ec"
+    }
+  ],
+  "runtime": {
+    "sourceCommit": "22655191a91be7fe72c66ac3a562da14f839f988",
+    "branch": "backend/bee-world-4h-c1",
+    "apiUrl": "http://localhost:5070",
+    "environment": "Development",
+    "apiPid": 24084,
+    "apiDirectory": "C:\\Users\\ennxk\\COMSCI\\ModelSimulator\\ModelSimulator-backend\\.artifacts\\4h-c1\\src\\SimulationPlatform.Api",
+    "assemblySha256": "2459963FCA21E5D7BFAEA860A5D8EC8458A2E871125D1732CDD82766DF26A388",
+    "productVersion": "1.0.0+22655191a91be7fe72c66ac3a562da14f839f988",
+    "database": "simulation_platform",
+    "schemaChanges": false,
+    "startedUtc": "2026-12-15T23:24:12.3536378Z"
+  },
+  "live": {
+    "verifiedUtc": "2026-12-15T23:24:53.840633+00:00",
+    "cases": [
+      {
+        "case": "C1 API readiness",
+        "status": "PASS"
+      },
+      {
+        "case": "INSTRUCTOR ordinary authenticated login",
+        "status": "PASS"
+      },
+      {
+        "case": "INSTRUCTOR authoritative frozen v2 metadata",
+        "status": "PASS"
+      },
+      {
+        "case": "INSTRUCTOR no raw manifest/config disclosure",
+        "status": "PASS"
+      },
+      {
+        "case": "BUYER ordinary authenticated login",
+        "status": "PASS"
+      },
+      {
+        "case": "BUYER authoritative frozen v2 metadata",
+        "status": "PASS"
+      },
+      {
+        "case": "BUYER no raw manifest/config disclosure",
+        "status": "PASS"
+      },
+      {
+        "case": "SELLER ordinary authenticated login",
+        "status": "PASS"
+      },
+      {
+        "case": "SELLER authoritative frozen v2 metadata",
+        "status": "PASS"
+      },
+      {
+        "case": "SELLER no raw manifest/config disclosure",
+        "status": "PASS"
+      },
+      {
+        "case": "BUYER existing v2 workspace unchanged",
+        "status": "PASS"
+      },
+      {
+        "case": "SELLER existing v2 workspace unchanged",
+        "status": "PASS"
+      },
+      {
+        "case": "Actual Vite proxy returns new field",
+        "status": "PASS"
+      },
+      {
+        "case": "Anonymous recovery rejected",
+        "status": "PASS"
+      },
+      {
+        "case": "Student instructor-view escalation rejected",
+        "status": "PASS"
+      },
+      {
+        "case": "Foreign legacy session stays inaccessible",
+        "status": "PASS"
+      }
+    ],
+    "sourceCommit": "22655191a91be7fe72c66ac3a562da14f839f988",
+    "actualLegacyMemberHttp": "NOT RUN: configured handoff accounts are not authorized members",
+    "frontendBrowserAcceptance": "NOT RUN"
+  },
+  "schemaChanges": false,
+  "historicalManifestWrites": false,
+  "specializedWorkspaceBroadened": false,
+  "mainIntegrated": false
+}
