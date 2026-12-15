@@ -1,0 +1,1372 @@
+{
+  "integrationProductionCommit": "62fb62be3d47680003d433cea8351384388e590b",
+  "originalMain": "a792323fd1ad31724476a17de24ad826de8d96df",
+  "preservation": [
+    {
+      "path": "docs/acceptance/4g/live-environment-handoff-20261215.json",
+      "sha256": "7600909ce71cc820634ed937820be92474786201f3c6d20308f23687003c976c",
+      "unchanged": true
+    },
+    {
+      "path": "docs/acceptance/4h-b/cleanup-inventory-20261215.json",
+      "sha256": "f68a577d152342ceea32c15ded39fcb1f4e8bb56b3e8b0d16b4135e8b1c10918",
+      "unchanged": true
+    },
+    {
+      "path": "docs/bee-world-batch-4g-backend.md",
+      "sha256": "88e8e3d2efaf0ad4b6086480ec94de528dcccdfff1cd48a736bb3ad9a81935f7",
+      "unchanged": true
+    },
+    {
+      "path": "docs/bee-world-test-environment-cleanup.md",
+      "sha256": "7fcf10cc48deb233999e4afe8debe755a275a4b19c83afb68e9ce575fbec7039",
+      "unchanged": true
+    },
+    {
+      "path": "docs/classroom-session-workflow.md",
+      "sha256": "948c3325d859226ea6bbec8a4aec8ecf2c21d92306a7bf38a71bb60dc0b44435",
+      "unchanged": true
+    },
+    {
+      "path": "docs/milestone-7-competitive-market.md",
+      "sha256": "d6d9ce55947126e11d3a98bad5f0a25566f36e598de5c8cecc8a3ee6c8b44a95",
+      "unchanged": true
+    },
+    {
+      "path": "src/SimulationPlatform.Application/Classrooms/WorkflowContracts.cs",
+      "sha256": "fbe72c556c9cc86e17666010c6d6b3e78c2c26e5c16bc7af011445bd089039a5",
+      "unchanged": true
+    },
+    {
+      "path": "src/SimulationPlatform.Infrastructure/Persistence/EfClassroomWorkflow.Lobby.cs",
+      "sha256": "cc16a32f553ca8a627b693963bb5cfb13bbe0ecebc269cd41792cdb5609f045d",
+      "unchanged": true
+    },
+    {
+      "path": "src/SimulationPlatform.Infrastructure/Persistence/EfClassroomWorkflow.cs",
+      "sha256": "39bb2dbf687d3f49937ea11d1874a1632206e9d0e8dfae9da76fbfb68b4eb2d2",
+      "unchanged": true
+    },
+    {
+      "path": "src/SimulationPlatform.Simulations.Economics/CompetitiveMarket/MarketWorkspace.cs",
+      "sha256": "4b83d25ab4845d68cc45760991d04bb8ea74fc1bfdec79525f080961a2fe1b68",
+      "unchanged": true
+    },
+    {
+      "path": "tests/Tests.Integration/ClassroomSessionLobbyTests.cs",
+      "sha256": "3c9ed4fa109e7e74f0b83032fcee18f5df2a4bb183651d93dad06216f9bd7721",
+      "unchanged": true
+    },
+    {
+      "path": "tests/Tests.Integration/PairedQuotationLabAcceptanceTests.cs",
+      "sha256": "09f3d0a8e61533570deb6534d0db55160f949f872bb1c9ee52e7822c08162304",
+      "unchanged": true
+    },
+    {
+      "path": "tests/Tests.Integration/RuntimeRoleIsolationTests.cs",
+      "sha256": "45581d25191296f7acfc7845deb481af58d6b0176f887af9dc9009181371f5ec",
+      "unchanged": true
+    }
+  ],
+  "committedReview": {
+    "base": "a792323fd1ad31724476a17de24ad826de8d96df",
+    "candidate": "62fb62be3d47680003d433cea8351384388e590b",
+    "commitCount": 8,
+    "uniqueHistoricalBlobsInspected": 117,
+    "parsedEvidenceJsonBlobs": 57,
+    "categories": {
+      "generated/sanitized evidence": 71,
+      "documentation": 4,
+      "acceptance tooling": 12,
+      "production runtime": 15,
+      "regression/integration tests": 6
+    },
+    "files": [
+      {
+        "path": "docs/acceptance/4f/actual-consumer-6-30.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 18807,
+        "sha256": "40cda3fb68a2dea6e398d4f90402c5595701f952e75a6273129f70749d3cc4af"
+      },
+      {
+        "path": "docs/acceptance/4f/environment.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 806,
+        "sha256": "e38eb56ca67f67003ff6abda390c742d2c4779c7ae851a9e6f7d6ee1e0ceecae"
+      },
+      {
+        "path": "docs/acceptance/4f/expiry.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 518,
+        "sha256": "c927999ccb3ee506c3b0c20b999c9815c5ec15bcfe7c838028952dc97ec0682c"
+      },
+      {
+        "path": "docs/acceptance/4f/final-resources.jsonl",
+        "category": "generated/sanitized evidence",
+        "bytes": 29490,
+        "sha256": "7ddbb5958e50bf89a692058233985b308da563e41e4add2569180c5f6b39d8b5"
+      },
+      {
+        "path": "docs/acceptance/4f/latency-jitter-6.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 20619,
+        "sha256": "5ab68cd2420412b5f3ed45dc11b6cf098c3ad5648d5f457c4d54cb87ab77e407"
+      },
+      {
+        "path": "docs/acceptance/4f/migration-verification.txt",
+        "category": "generated/sanitized evidence",
+        "bytes": 679,
+        "sha256": "ed1b06de54691e72d807ddf7f328443d61efd36ae3af6568dfc9b74ecb6e6467"
+      },
+      {
+        "path": "docs/acceptance/4f/paced-writes-30.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 20736,
+        "sha256": "fdc07db836026b2d1387e0ec1b2827a6ea54cdfa309d9bf939a832806ede5c4b"
+      },
+      {
+        "path": "docs/acceptance/4f/regression-validation.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 403,
+        "sha256": "d528f1daacff78a5122de4f8fc1483eebd1a8a080e1a39626cd589f1bbc3c9b6"
+      },
+      {
+        "path": "docs/acceptance/4f/repeat-six.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 20735,
+        "sha256": "e12388a1a9db7ce005bc47f5d2ac3b264ee20f6b4400189eca94b6af212d9e00"
+      },
+      {
+        "path": "docs/acceptance/4f/resources.jsonl",
+        "category": "generated/sanitized evidence",
+        "bytes": 12611,
+        "sha256": "e2390499acf6a50889915bb1f8801e496af7a6fa2db72983928739c4516da015"
+      },
+      {
+        "path": "docs/acceptance/4f/results.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 63184,
+        "sha256": "3b2fd3b09a6c9805714d0717a9d2bde355d89abb6905a04ad4a1afab3b5cdecb"
+      },
+      {
+        "path": "docs/acceptance/4f/security-restart-6-complete.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 25741,
+        "sha256": "0868c65cf9b0a0bcbabe70311c56f1c687a6b932fb1f13295136ce7e64d09da2"
+      },
+      {
+        "path": "docs/acceptance/4f/security-restart-6-final.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 20436,
+        "sha256": "a65657e68dd6e7cb4398ff4d64b6f1f820b5508aba25090758aa3213e8dc1084"
+      },
+      {
+        "path": "docs/acceptance/4f/security-restart-6-verified.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 20348,
+        "sha256": "28b33d6ab2083d0a380198e193a8c9609dfc0885f019e94ce8aa8d1e1b08f1cf"
+      },
+      {
+        "path": "docs/acceptance/4f/security-restart-6.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 14800,
+        "sha256": "baecc92dce90a3be05ca956293d9689ad2c22bb5c50d377ed2ceaa2d993510a8"
+      },
+      {
+        "path": "docs/acceptance/4f/soak-30-final.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 20736,
+        "sha256": "791394ba054c2ead34077e354041a80bf915c528a32aa3829e3fc6d069893c43"
+      },
+      {
+        "path": "docs/acceptance/4f/soak-uncontended-30.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 20879,
+        "sha256": "6bfaa1ba14c913d5961218702b9503b7c35999df796b9c99e69be89a13748923"
+      },
+      {
+        "path": "docs/acceptance/4f/sql-diagnostic-summary.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 16684,
+        "sha256": "89048d20bed4fcb149b7513eb1f926480aed1bfa7fd4a614d886993e2a985093"
+      },
+      {
+        "path": "docs/acceptance/4f/staged-admission.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 29803,
+        "sha256": "0f115c41da287d5d46e1460d24f067a5c287e9dde21a2c629f10c1d392c663f9"
+      },
+      {
+        "path": "docs/acceptance/4f/staged-confirmations-30.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 15151,
+        "sha256": "121f23f8b8530640fc52aa87bbe7fc3c310ab3fe8c2a5882c978b2bd47185553"
+      },
+      {
+        "path": "docs/acceptance/4f/staged-resources.jsonl",
+        "category": "generated/sanitized evidence",
+        "bytes": 119519,
+        "sha256": "8fb45773524184326cbbcac229122d4ddbcba51ea05d19d93cf4943faced5259"
+      },
+      {
+        "path": "docs/acceptance/4f/summary.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 162991,
+        "sha256": "e3cfc3b06ca0f257c3e76663614c157d04b7254dbe8a7bf57a1957601e63cec0"
+      },
+      {
+        "path": "docs/acceptance/4g/README.md",
+        "category": "generated/sanitized evidence",
+        "bytes": 7183,
+        "sha256": "674cea73f360a4c031f1f19373e9c3522bacf5f0976ba72ff94e96afd1a2751a"
+      },
+      {
+        "path": "docs/acceptance/4g/after/combined-resources.jsonl",
+        "category": "generated/sanitized evidence",
+        "bytes": 79536,
+        "sha256": "bb8eb99f680b08ad2ee374159a7c2dd23cd9d27b0d0d8472765d91a36dd81153"
+      },
+      {
+        "path": "docs/acceptance/4g/after/consumer-soak-resources.jsonl",
+        "category": "generated/sanitized evidence",
+        "bytes": 26203,
+        "sha256": "3ce4edf7b9251f6f523980f5c6d2733e4d2994c5b12441796695d1b2a93a0592"
+      },
+      {
+        "path": "docs/acceptance/4g/after/contention-summary.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 7860,
+        "sha256": "2366770a64447a5a10622212397d27a6082994e83fb6e6ecfc8a20654140b7c0"
+      },
+      {
+        "path": "docs/acceptance/4g/after/database-verification.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 821,
+        "sha256": "e45bea6f57427fd30b6318fadd1f120cb0e9bcfcf8ebb32ab80ede0b88b0b77e"
+      },
+      {
+        "path": "docs/acceptance/4g/after/environment.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 834,
+        "sha256": "132617bda4f338c1a4cf7be1a8351a0e8a03a9572e509a2035fe0cfca52e2442"
+      },
+      {
+        "path": "docs/acceptance/4g/after/final-combined.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 62641,
+        "sha256": "1b4dc03cc4a7bfd4a5c22e22cb7f90598be11f048a73013afd1f3566d6c4abff"
+      },
+      {
+        "path": "docs/acceptance/4g/after/final-consumer-resources.jsonl",
+        "category": "generated/sanitized evidence",
+        "bytes": 20309,
+        "sha256": "e59b8fa98106ed6bfb14a1f73fa724edadc61f93c259e6d33b8ec674702f059f"
+      },
+      {
+        "path": "docs/acceptance/4g/after/final-consumer-soak.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 9655,
+        "sha256": "e479a5bf0a54baad9578f7f41ca07a4d3393745e196086b19f398376e05b9cc5"
+      },
+      {
+        "path": "docs/acceptance/4g/after/final-consumer.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 36970,
+        "sha256": "4023acc3e6157ced053530bcb37d9f264236debe44a7ac05214ae63876dfe4d6"
+      },
+      {
+        "path": "docs/acceptance/4g/after/final-latency-jitter.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 20795,
+        "sha256": "76e6e9ba58b6b8ad58b2363aa0a92613301d5d80d4cb39fc9c06496dc5fcccaa"
+      },
+      {
+        "path": "docs/acceptance/4g/after/final-paced-controls.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 61410,
+        "sha256": "d55ec13552f4de9832d42d76d089725dfb016fda51ca6087175014545b73fe61"
+      },
+      {
+        "path": "docs/acceptance/4g/after/final-security-restart.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 25900,
+        "sha256": "a39fcab790bb6d5a3b3f28efa39637e347e5e458d66d079dbf067984ea472bf0"
+      },
+      {
+        "path": "docs/acceptance/4g/after/resources.jsonl",
+        "category": "generated/sanitized evidence",
+        "bytes": 11540,
+        "sha256": "3e9591a71f5407eaa3f9c718616292d5f4ff2805104472a9c061cbd703d55efb"
+      },
+      {
+        "path": "docs/acceptance/4g/after/results.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 80836,
+        "sha256": "19613ce819d8004b19d00d45061156103f16c1eaed204481a1b82d030844c3ad"
+      },
+      {
+        "path": "docs/acceptance/4g/after/summary.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 156836,
+        "sha256": "447a9ab5436282a29b2d34e8c0fb2197371a9add39c35855c99b39ad4f9ca840"
+      },
+      {
+        "path": "docs/acceptance/4g/before/baseline-actual-consumer.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 18785,
+        "sha256": "7f61ad82102a0c2715651e2366e23f353e66f6ce93511e6ad2dd779bccff59dc"
+      },
+      {
+        "path": "docs/acceptance/4g/before/baseline-paced-controls.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 61393,
+        "sha256": "aa88908ddf4d833d727a944ea2e977a1f32f9c74a33535c6626727f12fecb4e5"
+      },
+      {
+        "path": "docs/acceptance/4g/before/baseline-thirty-burst.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 9580,
+        "sha256": "f5f55ec29d9f9aef7f9007ee45d14c5bd9543f63966a6abb4c9081f0990cebdc"
+      },
+      {
+        "path": "docs/acceptance/4g/before/contention-summary.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 357,
+        "sha256": "d39b3057af1c9056c2a7adad9fff8ab2ef0e5cb853ff2425a1e328d07388a57b"
+      },
+      {
+        "path": "docs/acceptance/4g/before/contention-trace.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 84,
+        "sha256": "6862ec7e1be0781ba635c2bfae5e333b972534099fa9c0ab0e5fcf25f5dce7f3"
+      },
+      {
+        "path": "docs/acceptance/4g/before/environment.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 806,
+        "sha256": "2f669d827cace0d8e2460215ff067513b91fe5d6ba24196af92bf0058c43bae6"
+      },
+      {
+        "path": "docs/acceptance/4g/before/resources.jsonl",
+        "category": "generated/sanitized evidence",
+        "bytes": 3423,
+        "sha256": "cbf1ecc45691fce76c9d10aa6709fd46f086303817d331e9355db0e646481c55"
+      },
+      {
+        "path": "docs/acceptance/4g/before/results.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 26278,
+        "sha256": "f119ec6ea470b974be9b2d402708d3e11ab5b6b5621c09a8841de0cd0fbb2ed3"
+      },
+      {
+        "path": "docs/acceptance/4g/before/summary.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 62312,
+        "sha256": "d2b4cc24daeb2d739e5556fa4f47ec9e23f753fda74465a0e3938d1de84c4783"
+      },
+      {
+        "path": "docs/acceptance/4g/changed-files.txt",
+        "category": "generated/sanitized evidence",
+        "bytes": 3288,
+        "sha256": "4d1f55f0a595f219c399490e3a3b221a063364657aad9a81a6908e5d0c979f24"
+      },
+      {
+        "path": "docs/acceptance/4g/final/contention-summary.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 7707,
+        "sha256": "025697ede2f28b1cba8556d73451efef4d14f41baa3f0bb937b14bc79b9dc833"
+      },
+      {
+        "path": "docs/acceptance/4g/final/database-verification.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 821,
+        "sha256": "98aa3ea7de8c6f35db1bd9d9e2af18eae857e866b3dd8d7d782c7574ba0fd2d3"
+      },
+      {
+        "path": "docs/acceptance/4g/final/environment.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 833,
+        "sha256": "4392b7a00da026e6f40cf76d5c83538e39a46e4cd9a043f2fbeab7e83d9ff3c4"
+      },
+      {
+        "path": "docs/acceptance/4g/final/final-version-consumer.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 9615,
+        "sha256": "1cef1c283b5c66f8370324d95cd241bfd36e866085b3055778272b92f655b8ca"
+      },
+      {
+        "path": "docs/acceptance/4g/final/final-version-security.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 25873,
+        "sha256": "39e855db962a4655c2862bc9e14dcf6ae2d1b7c4f98816250de28aede526b4ef"
+      },
+      {
+        "path": "docs/acceptance/4g/final/resources.jsonl",
+        "category": "generated/sanitized evidence",
+        "bytes": 8975,
+        "sha256": "918dbc143ae0cf7a2dd708f0534f585859d2421acca1802d5db52130cd4e4f3c"
+      },
+      {
+        "path": "docs/acceptance/4g/final/results.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 61360,
+        "sha256": "ed4f3b1c5629ab944b06f33dbefc16d050bfa9397153a60f581f19629659a71b"
+      },
+      {
+        "path": "docs/acceptance/4g/final/summary.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 49900,
+        "sha256": "acb547937ac556c1e95cb17f8551e0c5c16f9ba07da6b25f0b91dbdb1b7841c4"
+      },
+      {
+        "path": "docs/acceptance/4g/gates.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 1185,
+        "sha256": "b198314d695c2e80bf6ea6aac83df025c44173e693858ecea375cbfcf9c0f9ba"
+      },
+      {
+        "path": "docs/acceptance/4g/intermediate/after-actual-consumer.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 36975,
+        "sha256": "ff82a09ee749053e5a59c4f6f85846549cd337c4d62afc8c545ca9bebef874a1"
+      },
+      {
+        "path": "docs/acceptance/4g/intermediate/consumer-resources.jsonl",
+        "category": "generated/sanitized evidence",
+        "bytes": 20077,
+        "sha256": "1f9f5dbcc96b1728b39e7c4b68e4c74f93bc2ed500b37b790c55e188b4606670"
+      },
+      {
+        "path": "docs/acceptance/4g/intermediate/environment.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 803,
+        "sha256": "2079088cc5ced86adde4c82e9e1053e2321757d93bc99a912e2b3b5fe5524bbd"
+      },
+      {
+        "path": "docs/acceptance/4g/intermediate/resources.jsonl",
+        "category": "generated/sanitized evidence",
+        "bytes": 8218,
+        "sha256": "8d4f72f2f8250bb272a8555f5007fbc8b45430664c7421d7d00ffc6d6e9a3fcf"
+      },
+      {
+        "path": "docs/acceptance/4g/intermediate/results.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 61160,
+        "sha256": "84a23d56da68f53903279fd2b7b4b376079100cf5cb6266fd092550f065b27e4"
+      },
+      {
+        "path": "docs/acceptance/4g/intermediate/summary.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 54283,
+        "sha256": "1996bb4e3775bb81025d93fb8404b8686cb8a8640daf2ae0a8163e560e4737a8"
+      },
+      {
+        "path": "docs/acceptance/4g/validation.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 1923,
+        "sha256": "3a399ea3e3fa519c52efac23605b1b627060b6336e03f2e9c6be61cde0f0651e"
+      },
+      {
+        "path": "docs/acceptance/bee-world-4e-h1-environment.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 709,
+        "sha256": "195be0f2f14c0e38f7b9139c69f9d7afc0dbb0432945f8dd3c282e7f6aa52a4b"
+      },
+      {
+        "path": "docs/acceptance/bee-world-4e-h1-live.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 11817,
+        "sha256": "3c72eeb8c30faf891f19602adc8bd9abf522bb03a0bf4a56624d9209c100fa4d"
+      },
+      {
+        "path": "docs/acceptance/bee-world-4e-h1-provisioning.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 2078,
+        "sha256": "78500a9966d962817ff327c2226d9de5d7e03ab592f03c9ab232067e4de29d04"
+      },
+      {
+        "path": "docs/acceptance/bee-world-4e-h1-renewed-session.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 342,
+        "sha256": "b5dae9356e5d54cb5cf52df93007c7d1e0c724337827b44a5abe1586abb53728"
+      },
+      {
+        "path": "docs/acceptance/bee-world-4e-h1-reverification.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 1329,
+        "sha256": "e6b8892bc86efe78904290dfa3b947dc63e5cf8a8d6ad3d0ba2243e8735822f3"
+      },
+      {
+        "path": "docs/acceptance/bee-world-4e-h1-verification.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 1329,
+        "sha256": "9e0869d8aafc5bda0b62eda0486b28e4195bc9ed93dc8aa53d04c8eea0095c04"
+      },
+      {
+        "path": "docs/acceptance/bee-world-4e-live.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 11671,
+        "sha256": "4202c7c68e21173a6b42126028cdafc21654d0ea7a94da67acf0f7db713901a5"
+      },
+      {
+        "path": "docs/bee-world-batch-4e-backend-acceptance.md",
+        "category": "documentation",
+        "bytes": 40326,
+        "sha256": "602e2cfdaba300e6d29c72060b2903173248c0a647a7743470d47da3b9d75b7e"
+      },
+      {
+        "path": "docs/bee-world-batch-4f-backend.md",
+        "category": "documentation",
+        "bytes": 39182,
+        "sha256": "ce6ca31edf7619e30b36303018b88ee26c802c662266d563a9646df2a93a5540"
+      },
+      {
+        "path": "docs/bee-world-batch-4g-backend.md",
+        "category": "documentation",
+        "bytes": 21814,
+        "sha256": "6b4d1a518891244f817ffe785f2ce04834d262651d4409ebef0436d5bcdd1b61"
+      },
+      {
+        "path": "docs/bee-world-presence-v1.md",
+        "category": "documentation",
+        "bytes": 13372,
+        "sha256": "85ecfdb082d9229057a4710c11b95ecb37eda5a6ff852687ff493792f5f5f17d"
+      },
+      {
+        "path": "scripts/check-classroom-token-expiry.cjs",
+        "category": "acceptance tooling",
+        "bytes": 2956,
+        "sha256": "bd09f77edae671907f41ecce53c524ba2154f50a10ac084e199e09296d46d6dd"
+      },
+      {
+        "path": "scripts/classroom-load.cjs",
+        "category": "acceptance tooling",
+        "bytes": 34479,
+        "sha256": "0016e247f234b67c5d7663afa9ea4ef4500b37eca6ae548d069995517c2f589c"
+      },
+      {
+        "path": "scripts/classroom-network-proxy.cjs",
+        "category": "acceptance tooling",
+        "bytes": 1323,
+        "sha256": "aaa41bf55a83ab19af924840e0b937b3e68165b675f82fb14b3a7302f5018f64"
+      },
+      {
+        "path": "scripts/live-honeyville-acceptance.py",
+        "category": "acceptance tooling",
+        "bytes": 24283,
+        "sha256": "cebcaf438e46e3f696dfb752f5260910feaae1e6669ca788c6a2b26d10585f1e"
+      },
+      {
+        "path": "scripts/live-honeyville-hubs.cjs",
+        "category": "acceptance tooling",
+        "bytes": 4087,
+        "sha256": "c4253289bc9e53830e3c2d9aefb61b10e0bf34835d7a3e31bc63d481b0d2c4a0"
+      },
+      {
+        "path": "scripts/load-existing-presence.cjs",
+        "category": "acceptance tooling",
+        "bytes": 1061,
+        "sha256": "1159b9753a9375ec4602559e8351e910569b9f5b1f549b1d9a8545d49070d99c"
+      },
+      {
+        "path": "scripts/restart-classroom-api.ps1",
+        "category": "acceptance tooling",
+        "bytes": 2043,
+        "sha256": "e18320c30946c3393086a5cfd91e22ed6bdfcf6ce654fc8bb4801f337d8c7a50"
+      },
+      {
+        "path": "scripts/run-classroom-load.ps1",
+        "category": "acceptance tooling",
+        "bytes": 5852,
+        "sha256": "f4ea0f6f5f1d416cca399bda8a50c2b560a54371bf9106740ce733e62dde1c2f"
+      },
+      {
+        "path": "scripts/sample-classroom-load.ps1",
+        "category": "acceptance tooling",
+        "bytes": 1600,
+        "sha256": "dac551e88da688fc254b55d67ff612832262a45a733073590c0c51d9d2029023"
+      },
+      {
+        "path": "scripts/summarize-classroom-contention.py",
+        "category": "acceptance tooling",
+        "bytes": 3264,
+        "sha256": "3a2f6e0b8a753adba26d8a98ea10e1266ee024f9f3fa187b4ba2a7dfd54b4d0c"
+      },
+      {
+        "path": "scripts/summarize-classroom-load.py",
+        "category": "acceptance tooling",
+        "bytes": 7170,
+        "sha256": "c96cc39e82a282589feb8bc5d967fd61834d895de7a11534c041777c632dd6ef"
+      },
+      {
+        "path": "scripts/verify-honeyville-handoff.py",
+        "category": "acceptance tooling",
+        "bytes": 5464,
+        "sha256": "f8cb710254f95f57539dd0c7e67345f696abba8d1c2f24a232c1fc01b0214ae4"
+      },
+      {
+        "path": "src/SimulationPlatform.Api/ClassroomEndpoints.cs",
+        "category": "production runtime",
+        "bytes": 41831,
+        "sha256": "e4d19b23c3a2f7fc4593fa06fa832e8b4fcd6446f8136e05d00e9e9b90857b60"
+      },
+      {
+        "path": "src/SimulationPlatform.Api/DatabaseReadinessHealthCheck.cs",
+        "category": "production runtime",
+        "bytes": 2316,
+        "sha256": "0d6b201d90782d4118ad2576cfb51d8daf3edcdf75730319bc8e8889c998523c"
+      },
+      {
+        "path": "src/SimulationPlatform.Api/Program.cs",
+        "category": "production runtime",
+        "bytes": 36517,
+        "sha256": "3b4b5c8970e4d0755d294dbde21f18b955be0bd9d1519f1a3b62627c7992b9f0"
+      },
+      {
+        "path": "src/SimulationPlatform.Api/WorldPresenceHub.cs",
+        "category": "production runtime",
+        "bytes": 9356,
+        "sha256": "e3bab532163f31c2a0eb0dda5bb47bb88169ee34d332062dc61112b449ae3c8b"
+      },
+      {
+        "path": "src/SimulationPlatform.Application/Abstractions/RuntimeAbstractions.cs",
+        "category": "production runtime",
+        "bytes": 2908,
+        "sha256": "f55cf50d4b7be5f8146be5e43502372f378071135b47767447dc33544220b279"
+      },
+      {
+        "path": "src/SimulationPlatform.Application/Actions/SubmitAction.cs",
+        "category": "production runtime",
+        "bytes": 5273,
+        "sha256": "fba3243c6d49140bc0618197f2bdc23f33956a5865da34c215129fe77f8e14fd"
+      },
+      {
+        "path": "src/SimulationPlatform.Application/Runtime/ExecuteRound.cs",
+        "category": "production runtime",
+        "bytes": 4066,
+        "sha256": "652b80bc46757bc728593799198394c900639c1a21e8b5d06f9bb59e8e41658a"
+      },
+      {
+        "path": "src/SimulationPlatform.Infrastructure/Persistence/EfClassroomWorkflow.Lobby.cs",
+        "category": "production runtime",
+        "bytes": 16055,
+        "sha256": "b41ceb37f78cff9c6c13e36506abc181ddf5402a7ef375a53181958d5a11046c"
+      },
+      {
+        "path": "src/SimulationPlatform.Infrastructure/Persistence/EfClassroomWorkflow.cs",
+        "category": "production runtime",
+        "bytes": 54286,
+        "sha256": "0df6a55a88a89546078477856fca13acaadae9c82a7dbe1d078afa4764594a23"
+      },
+      {
+        "path": "src/SimulationPlatform.Infrastructure/Persistence/EfDecisionSlotService.cs",
+        "category": "production runtime",
+        "bytes": 16914,
+        "sha256": "8141c58790c72fb41c839ddcf75280795e2cd6b0bbe5028dac49d90e86eab25c"
+      },
+      {
+        "path": "src/SimulationPlatform.Infrastructure/Persistence/EfRuntimeStore.cs",
+        "category": "production runtime",
+        "bytes": 9234,
+        "sha256": "ddbb736107c351929eba450829a89ed2355ef56e4522a607fae011a1544a2e17"
+      },
+      {
+        "path": "src/SimulationPlatform.Infrastructure/Persistence/EfTransactionRunner.cs",
+        "category": "production runtime",
+        "bytes": 1268,
+        "sha256": "a5fb2e4755f92f4fe645349a2f19c72ca6f0460463deb892d64619fbf2fe325d"
+      },
+      {
+        "path": "src/SimulationPlatform.Infrastructure/Persistence/SessionCommandLease.cs",
+        "category": "production runtime",
+        "bytes": 2216,
+        "sha256": "d30207c4239479264ffb35150fbcce44b0a773458de1768e14a976b5199c9a0a"
+      },
+      {
+        "path": "src/SimulationPlatform.Infrastructure/World/WorldPresenceBroadcastQueue.cs",
+        "category": "production runtime",
+        "bytes": 5271,
+        "sha256": "55d5cd7d0fb300a59d368bd2ce4c704efffd958beab638f2e1f9a5ea36496c00"
+      },
+      {
+        "path": "src/SimulationPlatform.Infrastructure/World/WorldPresenceStore.cs",
+        "category": "production runtime",
+        "bytes": 10484,
+        "sha256": "558be9ba3cec511e6aebbd0980fe7e85b54527156388bd8ee7e9ca3f7aae96df"
+      },
+      {
+        "path": "tests/Tests.Integration/ClassroomAdmissionBatch3Tests.cs",
+        "category": "regression/integration tests",
+        "bytes": 7012,
+        "sha256": "e4564e1f6d89a948034306a29493f4b88a72927d877ca51980dbcae9e9913b49"
+      },
+      {
+        "path": "tests/Tests.Integration/DatabaseReadinessTests.cs",
+        "category": "regression/integration tests",
+        "bytes": 3274,
+        "sha256": "b2fc6ad3bfd7c011e92b9a2a9bb2650eb8b1588b78a4136cd3c322a5da362ffe"
+      },
+      {
+        "path": "tests/Tests.Integration/RuntimeRealtimeIsolationTests.cs",
+        "category": "regression/integration tests",
+        "bytes": 5583,
+        "sha256": "aa32188268d51bfb5b5bf3697c938ba7d68ecf5ab78a286bb6a12ecc26eadb26"
+      },
+      {
+        "path": "tests/Tests.Integration/SessionCommandConcurrencyTests.cs",
+        "category": "regression/integration tests",
+        "bytes": 7740,
+        "sha256": "d7c3aab3d3eb0b6795f78cafa6d2dbf50d8c10f212d8f1de8a3ad2ceae1e5c25"
+      },
+      {
+        "path": "tests/Tests.Unit/WorldPresenceBroadcastQueueTests.cs",
+        "category": "regression/integration tests",
+        "bytes": 6646,
+        "sha256": "9f5f8aa9c5180ba6beae18da5e201160708a4e69177ecdb30240a93df2333859"
+      },
+      {
+        "path": "tests/Tests.Unit/WorldPresenceTests.cs",
+        "category": "regression/integration tests",
+        "bytes": 7904,
+        "sha256": "a26ff774ac8e4a8865fe49da68b9e4888dac4feb9ccfd21715b4854c50f26d58"
+      }
+    ],
+    "largestFiles": [
+      {
+        "path": "docs/acceptance/4f/summary.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 162991,
+        "sha256": "e3cfc3b06ca0f257c3e76663614c157d04b7254dbe8a7bf57a1957601e63cec0"
+      },
+      {
+        "path": "docs/acceptance/4g/after/summary.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 156836,
+        "sha256": "447a9ab5436282a29b2d34e8c0fb2197371a9add39c35855c99b39ad4f9ca840"
+      },
+      {
+        "path": "docs/acceptance/4f/staged-resources.jsonl",
+        "category": "generated/sanitized evidence",
+        "bytes": 119519,
+        "sha256": "8fb45773524184326cbbcac229122d4ddbcba51ea05d19d93cf4943faced5259"
+      },
+      {
+        "path": "docs/acceptance/4g/after/results.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 80836,
+        "sha256": "19613ce819d8004b19d00d45061156103f16c1eaed204481a1b82d030844c3ad"
+      },
+      {
+        "path": "docs/acceptance/4g/after/combined-resources.jsonl",
+        "category": "generated/sanitized evidence",
+        "bytes": 79536,
+        "sha256": "bb8eb99f680b08ad2ee374159a7c2dd23cd9d27b0d0d8472765d91a36dd81153"
+      },
+      {
+        "path": "docs/acceptance/4f/results.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 63184,
+        "sha256": "3b2fd3b09a6c9805714d0717a9d2bde355d89abb6905a04ad4a1afab3b5cdecb"
+      },
+      {
+        "path": "docs/acceptance/4g/after/final-combined.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 62641,
+        "sha256": "1b4dc03cc4a7bfd4a5c22e22cb7f90598be11f048a73013afd1f3566d6c4abff"
+      },
+      {
+        "path": "docs/acceptance/4g/before/summary.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 62312,
+        "sha256": "d2b4cc24daeb2d739e5556fa4f47ec9e23f753fda74465a0e3938d1de84c4783"
+      },
+      {
+        "path": "docs/acceptance/4g/after/final-paced-controls.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 61410,
+        "sha256": "d55ec13552f4de9832d42d76d089725dfb016fda51ca6087175014545b73fe61"
+      },
+      {
+        "path": "docs/acceptance/4g/before/baseline-paced-controls.json",
+        "category": "generated/sanitized evidence",
+        "bytes": 61393,
+        "sha256": "aa88908ddf4d833d727a944ea2e977a1f32f9c74a33535c6626727f12fecb4e5"
+      }
+    ],
+    "commits": [
+      {
+        "commit": "97cf58fdf35bdaa487f613f4ed7448e27f2c3ab4",
+        "subject": "Verify live Honeyville acceptance and enforce database readiness",
+        "categories": {
+          "generated/sanitized evidence": 1,
+          "documentation": 1,
+          "acceptance tooling": 2,
+          "production runtime": 2,
+          "regression/integration tests": 2
+        },
+        "files": [
+          "docs/acceptance/bee-world-4e-live.json",
+          "docs/bee-world-batch-4e-backend-acceptance.md",
+          "scripts/live-honeyville-acceptance.py",
+          "scripts/live-honeyville-hubs.cjs",
+          "src/SimulationPlatform.Api/DatabaseReadinessHealthCheck.cs",
+          "src/SimulationPlatform.Api/Program.cs",
+          "tests/Tests.Integration/DatabaseReadinessTests.cs",
+          "tests/Tests.Integration/RuntimeRealtimeIsolationTests.cs"
+        ]
+      },
+      {
+        "commit": "ab91c1e4d222a1d7c71da1fa55aaffd15a643279",
+        "subject": "Publish verified environment and private three-account frontend handoff",
+        "categories": {
+          "generated/sanitized evidence": 4,
+          "documentation": 1,
+          "acceptance tooling": 1
+        },
+        "files": [
+          "docs/acceptance/bee-world-4e-h1-environment.json",
+          "docs/acceptance/bee-world-4e-h1-live.json",
+          "docs/acceptance/bee-world-4e-h1-provisioning.json",
+          "docs/acceptance/bee-world-4e-h1-verification.json",
+          "docs/bee-world-batch-4e-backend-acceptance.md",
+          "scripts/verify-honeyville-handoff.py"
+        ]
+      },
+      {
+        "commit": "a28200ffce98c936f087c40d14a25c46311bea3a",
+        "subject": "Refresh verified frontend handoff after completed classroom test",
+        "categories": {
+          "generated/sanitized evidence": 2,
+          "documentation": 1
+        },
+        "files": [
+          "docs/acceptance/bee-world-4e-h1-renewed-session.json",
+          "docs/acceptance/bee-world-4e-h1-reverification.json",
+          "docs/bee-world-batch-4e-backend-acceptance.md"
+        ]
+      },
+      {
+        "commit": "37d00ddb4cf275a0826f49fffd302ef51107dc78",
+        "subject": "Preserve classroom-scale load baseline and sanitized evidence",
+        "categories": {
+          "generated/sanitized evidence": 22,
+          "documentation": 1,
+          "acceptance tooling": 8
+        },
+        "files": [
+          "docs/acceptance/4f/actual-consumer-6-30.json",
+          "docs/acceptance/4f/environment.json",
+          "docs/acceptance/4f/expiry.json",
+          "docs/acceptance/4f/final-resources.jsonl",
+          "docs/acceptance/4f/latency-jitter-6.json",
+          "docs/acceptance/4f/migration-verification.txt",
+          "docs/acceptance/4f/paced-writes-30.json",
+          "docs/acceptance/4f/regression-validation.json",
+          "docs/acceptance/4f/repeat-six.json",
+          "docs/acceptance/4f/resources.jsonl",
+          "docs/acceptance/4f/results.json",
+          "docs/acceptance/4f/security-restart-6-complete.json",
+          "docs/acceptance/4f/security-restart-6-final.json",
+          "docs/acceptance/4f/security-restart-6-verified.json",
+          "docs/acceptance/4f/security-restart-6.json",
+          "docs/acceptance/4f/soak-30-final.json",
+          "docs/acceptance/4f/soak-uncontended-30.json",
+          "docs/acceptance/4f/sql-diagnostic-summary.json",
+          "docs/acceptance/4f/staged-admission.json",
+          "docs/acceptance/4f/staged-confirmations-30.json",
+          "docs/acceptance/4f/staged-resources.jsonl",
+          "docs/acceptance/4f/summary.json",
+          "docs/bee-world-batch-4f-backend.md",
+          "scripts/check-classroom-token-expiry.cjs",
+          "scripts/classroom-load.cjs",
+          "scripts/classroom-network-proxy.cjs",
+          "scripts/load-existing-presence.cjs",
+          "scripts/restart-classroom-api.ps1",
+          "scripts/run-classroom-load.ps1",
+          "scripts/sample-classroom-load.ps1",
+          "scripts/summarize-classroom-load.py"
+        ]
+      },
+      {
+        "commit": "c694e15e0048a49f200238a648a9b1ef05becde7",
+        "subject": "Coordinate session commands before snapshots and order bounded presence delivery",
+        "categories": {
+          "production runtime": 13,
+          "regression/integration tests": 2
+        },
+        "files": [
+          "src/SimulationPlatform.Api/Program.cs",
+          "src/SimulationPlatform.Api/WorldPresenceHub.cs",
+          "src/SimulationPlatform.Application/Abstractions/RuntimeAbstractions.cs",
+          "src/SimulationPlatform.Application/Actions/SubmitAction.cs",
+          "src/SimulationPlatform.Application/Runtime/ExecuteRound.cs",
+          "src/SimulationPlatform.Infrastructure/Persistence/EfClassroomWorkflow.Lobby.cs",
+          "src/SimulationPlatform.Infrastructure/Persistence/EfClassroomWorkflow.cs",
+          "src/SimulationPlatform.Infrastructure/Persistence/EfDecisionSlotService.cs",
+          "src/SimulationPlatform.Infrastructure/Persistence/EfRuntimeStore.cs",
+          "src/SimulationPlatform.Infrastructure/Persistence/EfTransactionRunner.cs",
+          "src/SimulationPlatform.Infrastructure/Persistence/SessionCommandLease.cs",
+          "src/SimulationPlatform.Infrastructure/World/WorldPresenceBroadcastQueue.cs",
+          "src/SimulationPlatform.Infrastructure/World/WorldPresenceStore.cs",
+          "tests/Tests.Integration/SessionCommandConcurrencyTests.cs",
+          "tests/Tests.Unit/WorldPresenceBroadcastQueueTests.cs"
+        ]
+      },
+      {
+        "commit": "76b8ffa82ead6e4d47fa3613b815e7a88229ca05",
+        "subject": "Absorb bounded movement timing jitter without relaxing validation",
+        "categories": {
+          "production runtime": 2,
+          "regression/integration tests": 1
+        },
+        "files": [
+          "src/SimulationPlatform.Api/WorldPresenceHub.cs",
+          "src/SimulationPlatform.Infrastructure/World/WorldPresenceStore.cs",
+          "tests/Tests.Unit/WorldPresenceTests.cs"
+        ]
+      },
+      {
+        "commit": "a47e22cfa24a63f9100e5a77325da42c15c585d9",
+        "subject": "Fence concurrent classroom review with its existing version token",
+        "categories": {
+          "production runtime": 1,
+          "regression/integration tests": 1
+        },
+        "files": [
+          "src/SimulationPlatform.Api/ClassroomEndpoints.cs",
+          "tests/Tests.Integration/ClassroomAdmissionBatch3Tests.cs"
+        ]
+      },
+      {
+        "commit": "62fb62be3d47680003d433cea8351384388e590b",
+        "subject": "Document measured classroom remediation and reproducible acceptance evidence",
+        "categories": {
+          "generated/sanitized evidence": 42,
+          "documentation": 2,
+          "acceptance tooling": 5
+        },
+        "files": [
+          "docs/acceptance/4g/README.md",
+          "docs/acceptance/4g/after/combined-resources.jsonl",
+          "docs/acceptance/4g/after/consumer-soak-resources.jsonl",
+          "docs/acceptance/4g/after/contention-summary.json",
+          "docs/acceptance/4g/after/database-verification.json",
+          "docs/acceptance/4g/after/environment.json",
+          "docs/acceptance/4g/after/final-combined.json",
+          "docs/acceptance/4g/after/final-consumer-resources.jsonl",
+          "docs/acceptance/4g/after/final-consumer-soak.json",
+          "docs/acceptance/4g/after/final-consumer.json",
+          "docs/acceptance/4g/after/final-latency-jitter.json",
+          "docs/acceptance/4g/after/final-paced-controls.json",
+          "docs/acceptance/4g/after/final-security-restart.json",
+          "docs/acceptance/4g/after/resources.jsonl",
+          "docs/acceptance/4g/after/results.json",
+          "docs/acceptance/4g/after/summary.json",
+          "docs/acceptance/4g/before/baseline-actual-consumer.json",
+          "docs/acceptance/4g/before/baseline-paced-controls.json",
+          "docs/acceptance/4g/before/baseline-thirty-burst.json",
+          "docs/acceptance/4g/before/contention-summary.json",
+          "docs/acceptance/4g/before/contention-trace.json",
+          "docs/acceptance/4g/before/environment.json",
+          "docs/acceptance/4g/before/resources.jsonl",
+          "docs/acceptance/4g/before/results.json",
+          "docs/acceptance/4g/before/summary.json",
+          "docs/acceptance/4g/changed-files.txt",
+          "docs/acceptance/4g/final/contention-summary.json",
+          "docs/acceptance/4g/final/database-verification.json",
+          "docs/acceptance/4g/final/environment.json",
+          "docs/acceptance/4g/final/final-version-consumer.json",
+          "docs/acceptance/4g/final/final-version-security.json",
+          "docs/acceptance/4g/final/resources.jsonl",
+          "docs/acceptance/4g/final/results.json",
+          "docs/acceptance/4g/final/summary.json",
+          "docs/acceptance/4g/gates.json",
+          "docs/acceptance/4g/intermediate/after-actual-consumer.json",
+          "docs/acceptance/4g/intermediate/consumer-resources.jsonl",
+          "docs/acceptance/4g/intermediate/environment.json",
+          "docs/acceptance/4g/intermediate/resources.jsonl",
+          "docs/acceptance/4g/intermediate/results.json",
+          "docs/acceptance/4g/intermediate/summary.json",
+          "docs/acceptance/4g/validation.json",
+          "docs/bee-world-batch-4g-backend.md",
+          "docs/bee-world-presence-v1.md",
+          "scripts/classroom-load.cjs",
+          "scripts/run-classroom-load.ps1",
+          "scripts/sample-classroom-load.ps1",
+          "scripts/summarize-classroom-contention.py",
+          "scripts/summarize-classroom-load.py"
+        ]
+      }
+    ],
+    "sensitiveFindings": [],
+    "nonSyntheticEvidenceEmails": [],
+    "limitations": "Pattern/structured-data review is scoped, not universal secret detection; synthetic IDs and private-machine paths are retained."
+  },
+  "releaseBuild": {
+    "errors": 0,
+    "warnings": 91,
+    "passed": true,
+    "newDependencyChanges": false
+  },
+  "regressionSuites": [
+    {
+      "suite": "Tests.Unit",
+      "total": 146,
+      "passed": 146,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    {
+      "suite": "Tests.Architecture",
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    {
+      "suite": "Tests.Integration",
+      "total": 151,
+      "passed": 151,
+      "failed": 0,
+      "notExecuted": 0
+    }
+  ],
+  "relevantIncludedTests": [
+    {
+      "name": "Tests.Unit.WorldPresenceTests.Rooms_are_isolated_and_paused_movement_rejected",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Unit.WorldPresenceBroadcastQueueTests.Concurrent_mutations_are_dispatched_in_revision_order_and_snapshots_remain_authoritative",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Unit.WorldPresenceBroadcastQueueTests.Slow_session_does_not_block_another_and_queue_overflow_exposes_a_revision_gap",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Unit.WorldPresenceTests.Idle_expiry_is_bounded_and_team_changes_invalidate_old_admission",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Unit.WorldPresenceTests.Swept_collision_spawn_and_boundaries_match_navigation_resource",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Unit.WorldPresenceTests.Invalid_coordinates_rejected(x: 0, y: 980)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Unit.WorldPresenceBroadcastQueueTests.Old_backlog_is_skipped_without_hiding_missing_revisions",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Unit.WorldPresenceBroadcastQueueTests.Failed_send_and_shutdown_complete_receipts_and_release_all_streams",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Unit.WorldPresenceTests.Jitter_delay_preserves_strict_store_throttle_and_does_not_defer_stale_leases",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Unit.WorldPresenceTests.Invalid_coordinates_rejected(x: 2048, y: 980)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Unit.WorldPresenceTests.Sequence_rate_epoch_and_speed_are_validated_without_state_corruption",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Unit.WorldPresenceTests.Account_has_one_player_with_multiple_tabs_and_exclusive_control",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Unit.WorldPresenceTests.Invalid_coordinates_rejected(x: NaN, y: 980)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Unit.WorldPresenceTests.Recovery_is_fenced_and_expiry_or_last_disconnect_changes_epoch",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Unit.WorldPresenceTests.Invalid_coordinates_rejected(x: \u221e, y: 980)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Unit.WorldPresenceTests.Concurrent_players_produce_unique_contiguous_revisions_and_bounded_connections",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomAdmissionBatch3Tests.Reject_AfterApproval_DoesNotChangeTerminalState",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomSessionLobbyTests.Team_and_role_selection_enforces_capacity_and_resets_readiness_on_change",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomAdmissionAcceptanceTests.StudentAndOtherInstructor_CannotManagePendingQueue",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.DatabaseReadinessTests.Unreachable_API_database_is_unhealthy_without_leaking_configuration",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomSessionLobbyTests.Student_joins_open_session_without_a_code_only_when_enrolled_and_open",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomSessionLobbyTests.Opening_requires_a_team_and_classroom_session_list_hides_closed_drafts",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomAdmissionAcceptanceTests.EnrolledStudent_SubmittingCode_DoesNotCreateDuplicateRequest",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomSessionLobbyTests.Deleting_a_classroom_hides_it_invalidates_its_code_and_preserves_data",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.DatabaseReadinessTests.Readiness_requires_roles_current_migrations_and_real_slot_tables_in_the_API_database",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomAdmissionAcceptanceTests.Instructor_CanRetrieveAndRotateSecureJoinCode",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomSessionLobbyTests.Classroom_detail_reports_member_and_session_summary_counts",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomAdmissionAcceptanceTests.Instructor_CanListAndApprovePendingRequest_CreatingEnrollment",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.V2_correction_isolated_from_other_sessions_and_revoked_designations",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.Presence_disconnect_reconnect_and_explicit_exit_preserve_session_membership",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomSessionLobbyTests.Session_codes_and_session_join_requests_are_retired",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.V2_concurrent_reopens_have_one_audit_and_do_not_reopen_a_later_generation(sameKey: False)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomSessionLobbyTests.Deleting_a_classroom_with_an_active_session_is_rejected",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomAdmissionBatch3Tests.CrossInstructor_AndStudent_CannotApproveOrReject",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomAdmissionAcceptanceTests.InvalidAndRevokedCodes_AreRejected_AndDuplicatePendingIsSafe",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomAdmissionBatch3Tests.ConcurrentApproval_CreatesOneEnrollment",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.V2_concurrent_confirmations_occupy_one_slot_and_recover_the_committed_receipt(sameKey: True)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomAdmissionClosureTests.Reject_Retry_DoesNotDuplicateStateOrSideEffects",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.Session_lease_cancellation_rolls_back_releases_and_does_not_block_another_session",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomAdmissionBatch3Tests.Approve_AfterRejection_DoesNotChangeTerminalState",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomAdmissionAcceptanceTests.Student_CanRequestClassroomAdmission_WithValidCode_AndReadOwnRequest",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.V2_confirmation_constraints_and_designation_are_authoritative",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomSessionLobbyTests.Deleting_a_classroom_with_an_active_session_is_blocked",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomAdmissionClosureTests.ConcurrentJoinRequests_CreateExactlyOnePendingRequest",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomAdmissionBatch3Tests.Instructor_Rejection_DoesNotCreateEnrollment",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.Presence_wire_protocol_authorizes_isolates_recovers_and_tracks_lifecycle",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.Thirty_independent_students_join_confirm_and_become_ready_without_client_retries",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.V2_racing_period_close_and_reopen_cannot_both_commit",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomAdmissionClosureTests.ClassroomRequestMismatch_CannotApproveOrReject",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.V2_retry_racing_a_reopen_never_restores_the_historical_quotation",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.Presence_requires_explicit_supported_binding_and_current_identity_roles",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomSessionLobbyTests.Completed_session_is_read_only_but_stays_visible_to_participants",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.V2_concurrent_confirmations_occupy_one_slot_and_recover_the_committed_receipt(sameKey: False)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.V2_instructor_correction_preserves_history_fences_retries_and_executes_only_reconfirmation",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.ClassroomAdmissionBatch3Tests.ApproveAndReject_Concurrent_ProducesOneTerminalOutcome",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.V2_concurrent_reopens_have_one_audit_and_do_not_reopen_a_later_generation(sameKey: True)",
+      "outcome": "Passed"
+    }
+  ],
+  "runtime": {
+    "commit": "62fb62be3d47680003d433cea8351384388e590b",
+    "branch": "main",
+    "apiUrl": "http://localhost:5070",
+    "environment": "Development",
+    "apiPid": 31740,
+    "apiDirectory": "C:\\Users\\ennxk\\COMSCI\\ModelSimulator\\ModelSimulator-backend\\.artifacts\\main-integration\\worktree\\src\\SimulationPlatform.Api",
+    "assemblySha256": "9C4E3A1963D7678C9B94055ABE89FDB53A02976484B7DB622D8FB35A3D894DA0",
+    "assemblyProductVersion": "1.0.0+62fb62be3d47680003d433cea8351384388e590b",
+    "database": "simulation_platform",
+    "databaseHost": "localhost",
+    "databasePort": 5432,
+    "startedUtc": "2026-12-15T23:05:57.1905057Z"
+  },
+  "liveChecks": {
+    "verifiedUtc": "2026-12-15T23:06:58.412788+00:00",
+    "checks": [
+      {
+        "case": "Integrated API database readiness",
+        "status": "PASS"
+      },
+      {
+        "case": "INSTRUCTOR ordinary Identity login",
+        "status": "PASS"
+      },
+      {
+        "case": "BUYER ordinary Identity login",
+        "status": "PASS"
+      },
+      {
+        "case": "SELLER ordinary Identity login",
+        "status": "PASS"
+      },
+      {
+        "case": "BUYER actual policy-v2 workspace",
+        "status": "PASS",
+        "http": 200
+      },
+      {
+        "case": "SELLER actual policy-v2 workspace",
+        "status": "PASS",
+        "http": 200
+      },
+      {
+        "case": "Instructor policy-v2 readiness",
+        "status": "PASS"
+      },
+      {
+        "case": "Authorized Honeyville projection",
+        "status": "PASS"
+      },
+      {
+        "case": "Student cannot use instructor readiness",
+        "status": "PASS",
+        "http": 403
+      },
+      {
+        "case": "Anonymous workspace rejected",
+        "status": "PASS",
+        "http": 401
+      },
+      {
+        "case": "Generic student recovery remains available",
+        "status": "PASS"
+      },
+      {
+        "case": "Actual legacy session remains isolated from unrelated handoff account",
+        "status": "PASS",
+        "http": 404
+      },
+      {
+        "case": "Running Vite proxy forwards authenticated workspace",
+        "status": "PASS",
+        "http": 200
+      },
+      {
+        "case": "Real session/world WebSockets: join, move, snapshot, cleanup",
+        "status": "PASS"
+      }
+    ],
+    "recoveryGameplayFieldPresent": false,
+    "authorizedLegacyMemberRequest": {
+      "status": "BLOCKED",
+      "reason": "Existing private handoff identities are not members/owner; no authorized legacy credentials configured. No impersonation or membership changes performed."
+    },
+    "frontendProxy": {
+      "origin": "http://localhost:5173",
+      "target": "http://localhost:5070",
+      "verified": "authenticated HTTP request plus existing Vite configuration; not browser acceptance"
+    },
+    "signalR": {
+      "sessionHub": "PASS: three authenticated WebSockets joined/left",
+      "worldHub": "PASS: two identities, accepted idle pose, snapshot and departure",
+      "rosterCount": 2
+    },
+    "policyV2Session": "fc1dd9f5-658d-4451-b6bf-ab21ac400346"
+  },
+  "legacySession": {
+    "id": "59ca34c1-0160-4578-a1d4-7c478f55a83e",
+    "model": "Economics.CompetitiveMarket",
+    "modelVersion": "1.0.0",
+    "gameplay": null,
+    "world": null,
+    "frozenHashMatchesPublication": true,
+    "classification": "Legacy native model; neither Paired Quotation v1 nor v2",
+    "authorizedMemberHttp": "BLOCKED: no configured authorized legacy-member credentials",
+    "expectedLabWorkspace": "422 market.lab_required according to unchanged committed gate"
+  },
+  "schemaChanges": false,
+  "newModelsOrEquations": false,
+  "frontendBrowserAcceptance": "NOT RUN",
+  "workingTreeCompatibilityChangesIncluded": false
+}
