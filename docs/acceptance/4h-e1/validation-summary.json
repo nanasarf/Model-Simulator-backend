@@ -37,5 +37,12 @@
   "schemaMigrationsAdded": 0,
   "consumerTypeScriptCheck": "PASS",
   "browserAcceptance": "NOT RUN",
-  "sharedDatabaseClosure": "NOT RUN - prohibited; isolated fixtures only"
+  "sharedDatabaseClosure": "NOT RUN - prohibited; isolated fixtures only",
+  "handoff": {
+    "runtimeBuild": "dabd4a060cf8a22e941ecb232fbd1dd7a199e1db",
+    "freshLiveChecksPassed": 34,
+    "reconnectionVerified": true,
+    "runtimeSourceUnchanged": true,
+    "freshFrontendSessionHubsVerified": true
+  }
 }

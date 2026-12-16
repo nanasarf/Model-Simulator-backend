@@ -1,0 +1,654 @@
+{
+  "instructorWorkflowBriefing": {
+    "protocolVersion": 1,
+    "sessionId": "738bd9cf-54ae-4b0e-bfa0-3d576f70ee53",
+    "status": "Running",
+    "roundNumber": 1,
+    "phase": "Briefing",
+    "version": 9,
+    "gameplay": {
+      "identifier": "Honeyville.PairedQuotation",
+      "version": 2
+    },
+    "nextTransitions": [
+      {
+        "targetPhase": "Decision",
+        "command": "advance-phase",
+        "advancesRound": false,
+        "permission": {
+          "canInvoke": true,
+          "blockers": []
+        }
+      }
+    ],
+    "participant": null,
+    "instructor": {
+      "start": {
+        "canInvoke": false,
+        "blockers": [
+          {
+            "code": "session.frozen",
+            "message": "Only a draft session may start."
+          }
+        ]
+      },
+      "pause": {
+        "canInvoke": true,
+        "blockers": []
+      },
+      "resume": {
+        "canInvoke": false,
+        "blockers": [
+          {
+            "code": "session.status_conflict",
+            "message": "Only a paused session may resume."
+          }
+        ]
+      },
+      "teamExecutions": [
+        {
+          "teamId": "fe5766c3-a121-4d71-a11b-7b3fba400e27",
+          "executed": false,
+          "execute": {
+            "canInvoke": false,
+            "blockers": [
+              {
+                "code": "round.not_locked",
+                "message": "Only a locked or executing period can execute."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "progress": {
+      "isTerminal": false,
+      "activeParticipants": 2,
+      "readyParticipants": 0,
+      "teams": 1,
+      "executedTeams": 0
+    }
+  },
+  "buyerWorkflowBriefing": {
+    "protocolVersion": 1,
+    "sessionId": "738bd9cf-54ae-4b0e-bfa0-3d576f70ee53",
+    "status": "Running",
+    "roundNumber": 1,
+    "phase": "Briefing",
+    "version": 9,
+    "gameplay": {
+      "identifier": "Honeyville.PairedQuotation",
+      "version": 2
+    },
+    "nextTransitions": [
+      {
+        "targetPhase": "Decision",
+        "command": "advance-phase",
+        "advancesRound": false,
+        "permission": {
+          "canInvoke": false,
+          "blockers": [
+            {
+              "code": "authorization.instructor_required",
+              "message": "An owning instructor controls progression."
+            }
+          ]
+        }
+      }
+    ],
+    "participant": {
+      "lobbyReady": true,
+      "changeLobbyReadiness": {
+        "canInvoke": false,
+        "blockers": [
+          {
+            "code": "session.frozen",
+            "message": "Lobby readiness is available only before start."
+          }
+        ]
+      },
+      "roundReadinessRequired": false,
+      "roundReadinessAccepted": false,
+      "currentRoundReady": null,
+      "hasSubmittedCurrentPhase": false,
+      "requiresCurrentConfirmation": true,
+      "hasCurrentConfirmation": false,
+      "mustSubmitBeforeReady": false,
+      "setReady": {
+        "canInvoke": false,
+        "blockers": [
+          {
+            "code": "readiness.phase_not_required",
+            "message": "This phase does not accept round readiness."
+          }
+        ]
+      },
+      "setNotReady": {
+        "canInvoke": false,
+        "blockers": [
+          {
+            "code": "readiness.phase_not_required",
+            "message": "This phase does not accept round readiness."
+          }
+        ]
+      }
+    },
+    "instructor": null,
+    "progress": {
+      "isTerminal": false,
+      "activeParticipants": null,
+      "readyParticipants": null,
+      "teams": null,
+      "executedTeams": null
+    }
+  },
+  "sellerWorkflowBriefing": {
+    "protocolVersion": 1,
+    "sessionId": "738bd9cf-54ae-4b0e-bfa0-3d576f70ee53",
+    "status": "Running",
+    "roundNumber": 1,
+    "phase": "Briefing",
+    "version": 9,
+    "gameplay": {
+      "identifier": "Honeyville.PairedQuotation",
+      "version": 2
+    },
+    "nextTransitions": [
+      {
+        "targetPhase": "Decision",
+        "command": "advance-phase",
+        "advancesRound": false,
+        "permission": {
+          "canInvoke": false,
+          "blockers": [
+            {
+              "code": "authorization.instructor_required",
+              "message": "An owning instructor controls progression."
+            }
+          ]
+        }
+      }
+    ],
+    "participant": {
+      "lobbyReady": true,
+      "changeLobbyReadiness": {
+        "canInvoke": false,
+        "blockers": [
+          {
+            "code": "session.frozen",
+            "message": "Lobby readiness is available only before start."
+          }
+        ]
+      },
+      "roundReadinessRequired": false,
+      "roundReadinessAccepted": false,
+      "currentRoundReady": null,
+      "hasSubmittedCurrentPhase": false,
+      "requiresCurrentConfirmation": true,
+      "hasCurrentConfirmation": false,
+      "mustSubmitBeforeReady": false,
+      "setReady": {
+        "canInvoke": false,
+        "blockers": [
+          {
+            "code": "readiness.phase_not_required",
+            "message": "This phase does not accept round readiness."
+          }
+        ]
+      },
+      "setNotReady": {
+        "canInvoke": false,
+        "blockers": [
+          {
+            "code": "readiness.phase_not_required",
+            "message": "This phase does not accept round readiness."
+          }
+        ]
+      }
+    },
+    "instructor": null,
+    "progress": {
+      "isTerminal": false,
+      "activeParticipants": null,
+      "readyParticipants": null,
+      "teams": null,
+      "executedTeams": null
+    }
+  },
+  "closureImpact": {
+    "classroomId": "492756e2-0550-4045-b0cd-2e76d0907e34",
+    "impactToken": "D912C5CD190313E4AD82292D4440197DBDAC6E367E94EE382588E1012703D462",
+    "sessions": [
+      {
+        "sessionId": "738bd9cf-54ae-4b0e-bfa0-3d576f70ee53",
+        "previousStatus": "Running",
+        "status": "Cancelled",
+        "roundNumber": 1,
+        "phase": "Briefing"
+      }
+    ],
+    "activeSessions": 1,
+    "activeParticipations": 2,
+    "activeStudents": 2,
+    "enrollments": 2,
+    "activeRoles": 2,
+    "readyFlags": 0,
+    "activeJoinCodes": 1,
+    "pendingAdmissions": 0,
+    "preservedSubmissions": 0,
+    "preservedCorrections": 0,
+    "preservedSnapshots": 1,
+    "closure": {
+      "canInvoke": true,
+      "blockers": []
+    }
+  },
+  "instructorWorkflowDraft": {
+    "protocolVersion": 1,
+    "sessionId": "7613960e-dfac-4ff4-8ae1-2e56bbbb8d55",
+    "status": "Draft",
+    "roundNumber": 1,
+    "phase": "Briefing",
+    "version": 8,
+    "gameplay": {
+      "identifier": "Honeyville.PairedQuotation",
+      "version": 2
+    },
+    "nextTransitions": [
+      {
+        "targetPhase": "Decision",
+        "command": "advance-phase",
+        "advancesRound": false,
+        "permission": {
+          "canInvoke": false,
+          "blockers": [
+            {
+              "code": "session.not_running",
+              "message": "The session must be running."
+            }
+          ]
+        }
+      }
+    ],
+    "participant": null,
+    "instructor": {
+      "start": {
+        "canInvoke": true,
+        "blockers": []
+      },
+      "pause": {
+        "canInvoke": false,
+        "blockers": [
+          {
+            "code": "session.status_conflict",
+            "message": "Only a running session may pause."
+          }
+        ]
+      },
+      "resume": {
+        "canInvoke": false,
+        "blockers": [
+          {
+            "code": "session.status_conflict",
+            "message": "Only a paused session may resume."
+          }
+        ]
+      },
+      "teamExecutions": [
+        {
+          "teamId": "8a0274f2-d50a-4912-9558-b726a396f055",
+          "executed": false,
+          "execute": {
+            "canInvoke": false,
+            "blockers": [
+              {
+                "code": "session.not_running",
+                "message": "The session must be running."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "progress": {
+      "isTerminal": false,
+      "activeParticipants": 2,
+      "readyParticipants": 0,
+      "teams": 1,
+      "executedTeams": 0
+    }
+  },
+  "buyerWorkflowDecisionBeforeSubmission": {
+    "protocolVersion": 1,
+    "sessionId": "7613960e-dfac-4ff4-8ae1-2e56bbbb8d55",
+    "status": "Running",
+    "roundNumber": 1,
+    "phase": "Decision",
+    "version": 10,
+    "gameplay": {
+      "identifier": "Honeyville.PairedQuotation",
+      "version": 2
+    },
+    "nextTransitions": [
+      {
+        "targetPhase": "Locked",
+        "command": "advance-phase",
+        "advancesRound": false,
+        "permission": {
+          "canInvoke": false,
+          "blockers": [
+            {
+              "code": "authorization.instructor_required",
+              "message": "An owning instructor controls progression."
+            }
+          ]
+        }
+      }
+    ],
+    "participant": {
+      "lobbyReady": true,
+      "changeLobbyReadiness": {
+        "canInvoke": false,
+        "blockers": [
+          {
+            "code": "session.frozen",
+            "message": "Lobby readiness is available only before start."
+          }
+        ]
+      },
+      "roundReadinessRequired": true,
+      "roundReadinessAccepted": true,
+      "currentRoundReady": null,
+      "hasSubmittedCurrentPhase": false,
+      "requiresCurrentConfirmation": true,
+      "hasCurrentConfirmation": false,
+      "mustSubmitBeforeReady": true,
+      "setReady": {
+        "canInvoke": false,
+        "blockers": [
+          {
+            "code": "readiness.submission_required",
+            "message": "Submit work for this phase before becoming ready."
+          }
+        ]
+      },
+      "setNotReady": {
+        "canInvoke": true,
+        "blockers": []
+      }
+    },
+    "instructor": null,
+    "progress": {
+      "isTerminal": false,
+      "activeParticipants": null,
+      "readyParticipants": null,
+      "teams": null,
+      "executedTeams": null
+    }
+  },
+  "buyerWorkflowConfirmedBeforeReadiness": {
+    "protocolVersion": 1,
+    "sessionId": "7613960e-dfac-4ff4-8ae1-2e56bbbb8d55",
+    "status": "Running",
+    "roundNumber": 1,
+    "phase": "Decision",
+    "version": 10,
+    "gameplay": {
+      "identifier": "Honeyville.PairedQuotation",
+      "version": 2
+    },
+    "nextTransitions": [
+      {
+        "targetPhase": "Locked",
+        "command": "advance-phase",
+        "advancesRound": false,
+        "permission": {
+          "canInvoke": false,
+          "blockers": [
+            {
+              "code": "authorization.instructor_required",
+              "message": "An owning instructor controls progression."
+            }
+          ]
+        }
+      }
+    ],
+    "participant": {
+      "lobbyReady": true,
+      "changeLobbyReadiness": {
+        "canInvoke": false,
+        "blockers": [
+          {
+            "code": "session.frozen",
+            "message": "Lobby readiness is available only before start."
+          }
+        ]
+      },
+      "roundReadinessRequired": true,
+      "roundReadinessAccepted": true,
+      "currentRoundReady": null,
+      "hasSubmittedCurrentPhase": true,
+      "requiresCurrentConfirmation": true,
+      "hasCurrentConfirmation": true,
+      "mustSubmitBeforeReady": false,
+      "setReady": {
+        "canInvoke": true,
+        "blockers": []
+      },
+      "setNotReady": {
+        "canInvoke": true,
+        "blockers": []
+      }
+    },
+    "instructor": null,
+    "progress": {
+      "isTerminal": false,
+      "activeParticipants": null,
+      "readyParticipants": null,
+      "teams": null,
+      "executedTeams": null
+    }
+  },
+  "buyerWorkflowReady": {
+    "protocolVersion": 1,
+    "sessionId": "7613960e-dfac-4ff4-8ae1-2e56bbbb8d55",
+    "status": "Running",
+    "roundNumber": 1,
+    "phase": "Decision",
+    "version": 10,
+    "gameplay": {
+      "identifier": "Honeyville.PairedQuotation",
+      "version": 2
+    },
+    "nextTransitions": [
+      {
+        "targetPhase": "Locked",
+        "command": "advance-phase",
+        "advancesRound": false,
+        "permission": {
+          "canInvoke": false,
+          "blockers": [
+            {
+              "code": "authorization.instructor_required",
+              "message": "An owning instructor controls progression."
+            }
+          ]
+        }
+      }
+    ],
+    "participant": {
+      "lobbyReady": true,
+      "changeLobbyReadiness": {
+        "canInvoke": false,
+        "blockers": [
+          {
+            "code": "session.frozen",
+            "message": "Lobby readiness is available only before start."
+          }
+        ]
+      },
+      "roundReadinessRequired": true,
+      "roundReadinessAccepted": true,
+      "currentRoundReady": true,
+      "hasSubmittedCurrentPhase": true,
+      "requiresCurrentConfirmation": true,
+      "hasCurrentConfirmation": true,
+      "mustSubmitBeforeReady": false,
+      "setReady": {
+        "canInvoke": true,
+        "blockers": []
+      },
+      "setNotReady": {
+        "canInvoke": true,
+        "blockers": []
+      }
+    },
+    "instructor": null,
+    "progress": {
+      "isTerminal": false,
+      "activeParticipants": null,
+      "readyParticipants": null,
+      "teams": null,
+      "executedTeams": null
+    }
+  },
+  "instructorWorkflowPaused": {
+    "protocolVersion": 1,
+    "sessionId": "7613960e-dfac-4ff4-8ae1-2e56bbbb8d55",
+    "status": "Paused",
+    "roundNumber": 1,
+    "phase": "Decision",
+    "version": 11,
+    "gameplay": {
+      "identifier": "Honeyville.PairedQuotation",
+      "version": 2
+    },
+    "nextTransitions": [
+      {
+        "targetPhase": "Locked",
+        "command": "advance-phase",
+        "advancesRound": false,
+        "permission": {
+          "canInvoke": false,
+          "blockers": [
+            {
+              "code": "session.not_running",
+              "message": "The session must be running."
+            }
+          ]
+        }
+      }
+    ],
+    "participant": null,
+    "instructor": {
+      "start": {
+        "canInvoke": false,
+        "blockers": [
+          {
+            "code": "session.frozen",
+            "message": "Only a draft session may start."
+          }
+        ]
+      },
+      "pause": {
+        "canInvoke": false,
+        "blockers": [
+          {
+            "code": "session.status_conflict",
+            "message": "Only a running session may pause."
+          }
+        ]
+      },
+      "resume": {
+        "canInvoke": true,
+        "blockers": []
+      },
+      "teamExecutions": [
+        {
+          "teamId": "8a0274f2-d50a-4912-9558-b726a396f055",
+          "executed": false,
+          "execute": {
+            "canInvoke": false,
+            "blockers": [
+              {
+                "code": "session.not_running",
+                "message": "The session must be running."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "progress": {
+      "isTerminal": false,
+      "activeParticipants": 2,
+      "readyParticipants": 1,
+      "teams": 1,
+      "executedTeams": 0
+    }
+  },
+  "disposableClosureImpact": {
+    "classroomId": "75af21a0-e457-45de-b9de-fb3d08c1639b",
+    "impactToken": "0E22EABC6A807BCB1DDC3739F7A28C148E91F3C2EB4896CFA06424D7214F6147",
+    "sessions": [
+      {
+        "sessionId": "7613960e-dfac-4ff4-8ae1-2e56bbbb8d55",
+        "previousStatus": "Paused",
+        "status": "Cancelled",
+        "roundNumber": 1,
+        "phase": "Decision"
+      }
+    ],
+    "activeSessions": 1,
+    "activeParticipations": 2,
+    "activeStudents": 2,
+    "enrollments": 2,
+    "activeRoles": 2,
+    "readyFlags": 1,
+    "activeJoinCodes": 1,
+    "pendingAdmissions": 0,
+    "preservedSubmissions": 1,
+    "preservedCorrections": 0,
+    "preservedSnapshots": 1,
+    "closure": {
+      "canInvoke": true,
+      "blockers": []
+    }
+  },
+  "disposableClosureReceipt": {
+    "operationId": "d788a368-4aa6-4008-9c03-f85bdd6f73ba",
+    "classroomId": "75af21a0-e457-45de-b9de-fb3d08c1639b",
+    "actorUserId": "7fa25fd6-ebc8-4cd5-a497-a8ed0742a5b7",
+    "reason": "Isolated response-contract validation",
+    "completionStatus": "Committed",
+    "closedAt": "2026-12-16T06:11:57.0371611+00:00",
+    "impact": {
+      "classroomId": "75af21a0-e457-45de-b9de-fb3d08c1639b",
+      "impactToken": "0E22EABC6A807BCB1DDC3739F7A28C148E91F3C2EB4896CFA06424D7214F6147",
+      "sessions": [
+        {
+          "sessionId": "7613960e-dfac-4ff4-8ae1-2e56bbbb8d55",
+          "previousStatus": "Paused",
+          "status": "Cancelled",
+          "roundNumber": 1,
+          "phase": "Decision"
+        }
+      ],
+      "activeSessions": 1,
+      "activeParticipations": 2,
+      "activeStudents": 2,
+      "enrollments": 2,
+      "activeRoles": 2,
+      "readyFlags": 1,
+      "activeJoinCodes": 1,
+      "pendingAdmissions": 0,
+      "preservedSubmissions": 1,
+      "preservedCorrections": 0,
+      "preservedSnapshots": 1,
+      "closure": {
+        "canInvoke": true,
+        "blockers": []
+      }
+    }
+  }
+}

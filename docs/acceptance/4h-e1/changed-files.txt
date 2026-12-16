@@ -1,4 +1,7 @@
 docs/acceptance/4h-e1/changed-files.txt
+docs/acceptance/4h-e1/frontend-environment-handoff.json
+docs/acceptance/4h-e1/frontend-response-examples.json
+docs/acceptance/4h-e1/handoff-reconnection-acceptance.json
 docs/acceptance/4h-e1/live-environment.json
 docs/acceptance/4h-e1/live-repetition-1.json
 docs/acceptance/4h-e1/live-repetition-2.json
@@ -9,6 +12,7 @@ docs/acceptance/4h-e1/notification-race-before-fix.json
 docs/acceptance/4h-e1/runtime-source-sha256.json
 docs/acceptance/4h-e1/validation-summary.json
 docs/bee-world-batch-4h-e1-backend.md
+docs/bee-world-e1-frontend-handoff.md
 docs/contracts/session-workflow-v1.ts
 scripts/live-classroom-closure-hubs.cjs
 scripts/live-classroom-closure.py

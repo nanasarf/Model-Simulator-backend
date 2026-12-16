@@ -1,4 +1,4 @@
-# Batch 4H-E1 — Session workflow visibility and confirmed classroom closure
+# Batch 4H-E1 â€” Session workflow visibility and confirmed classroom closure
 
 Implemented on isolated branch `backend/bee-world-4h-e1`, implementation commit `2c648c0217cc24a8fbf9da03baf6c291c54f2047`, based on main `4dc611979533b9a44f38db7fc9251b8c0fe49210`. Main and the original reliability checkout were not changed. The original thirteen modified/untracked files were copied privately and verified byte-for-byte with SHA-256. The previously excluded native-workspace and deletion patches were not imported.
 
@@ -61,7 +61,7 @@ Content-Type: application/json
 {"impactToken":"<from fresh preview>","confirm":true,"reason":"Instructor-approved end of test classroom"}
 ```
 
-`confirm:true`, a nonblank reason of at most 2,000 characters, and an explicit key of 1–200 characters are required. The reason is trimmed. The preview token fingerprints affected state, including session versions, participation, role/readiness state, admissions/enrollments and economic evidence counts. It is an optimistic confirmation fingerprint, not authorization, a presence revision, or an academic outcome hash.
+`confirm:true`, a nonblank reason of at most 2,000 characters, and an explicit key of 1â€“200 characters are required. The reason is trimmed. The preview token fingerprints affected state, including session versions, participation, role/readiness state, admissions/enrollments and economic evidence counts. It is an optimistic confirmation fingerprint, not authorization, a presence revision, or an academic outcome hash.
 
 If activity changes after preview, HTTP 409 `classroom.impact_changed` requires a new preview and explicit reconfirmation. An identical committed key/body recovers HTTP 200 with the original receipt; a reused key with different content returns 409 `idempotency.conflict`. A new closure request for an already closed classroom returns 409 `classroom.closed`; the receipt GET remains available to its owner. Missing confirmation/reason/key yields a specific 422 validation error. A successful receipt contains `operationId`, classroom/actor IDs, reason, `completionStatus:"Committed"`, `closedAt`, and the confirmed `impact` with affected sessions.
 
@@ -98,7 +98,7 @@ Presence v1 epoch/revision/message schemas and quotation policy-v1/v2 semantics 
 
 Final Release build: PASS, 0 errors. Existing dependency-advisory, local MSVC LIB-path and test-analyzer warnings remain; no unrelated package changes were made.
 
-Final regression results on commit `2c648c0`: **332 passed, 0 failed, 0 skipped** — 151 unit, 6 architecture, and 175 PostgreSQL integration tests. The published TypeScript contract also passes strict `tsc --noEmit`; Python/Node acceptance scripts pass syntax checks. The completed-history variant runs the actual quotations/execution/reflection/completion flow before closure and compares stored results unchanged.
+Final regression results on commit `2c648c0`: **332 passed, 0 failed, 0 skipped** â€” 151 unit, 6 architecture, and 175 PostgreSQL integration tests. The published TypeScript contract also passes strict `tsc --noEmit`; Python/Node acceptance scripts pass syntax checks. The completed-history variant runs the actual quotations/execution/reflection/completion flow before closure and compares stored results unchanged.
 
 Coverage includes real PostgreSQL transactions and actual SignalR JSON/WebSocket calls through TestServer: Running/Paused/Draft/Completed closure; multiple sessions; owner versus student/unrelated instructor; buyer/seller participation and role revocation; retained completed economic results and timestamp; native/v1/v2 behavior; direct access/listing/code invalidation; pending admission; unchanged Identity/other classrooms; rollback after SaveChanges but before commit; identical concurrent closure receipts; join/confirmation/correction/execution races; stale preview and replay handling; frozen nonstandard graphs; unknown policies; per-team partial execution; connected session/world revocation. Fifteen E1 integration cases were added; existing policy, privacy, session and ordered presence regressions remain enabled.
 
@@ -135,3 +135,7 @@ See [changed-files.txt](acceptance/4h-e1/changed-files.txt) for the complete fil
 - The shared historical session has not been exercised as its owner here. Its native frozen transition graph can be retrieved by its authorized owner through the new endpoint once this branch is deployed; unsupported laboratory endpoints remain correctly rejected.
 
 Next action: review and integrate the additive backend contract, then implement frontend workflow/confirmed-closure UI and run an authorized manual acceptance against disposable classroom data. No real/shared classroom should be closed implicitly as part of that handoff.
+
+## Published E2 handoff
+
+The feature branch is now published without merging main. See [the verified frontend handoff](bee-world-e1-frontend-handoff.md) for the separate running port-5072 API, private test-account setup, exact session IDs, complete real response examples, and fresh 34-case cancellation/reconnection evidence. The earlier stopped temporary API describes original E1 validation; the new isolated E2 API is intentionally left available. No shared classroom or shared main API was changed.

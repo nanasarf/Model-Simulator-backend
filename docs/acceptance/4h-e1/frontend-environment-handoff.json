@@ -1,0 +1,27 @@
+{
+  "database": "simulation_4he1_20261216060901_5185c8",
+  "apiUrl": "http://localhost:5072",
+  "apiPid": 44712,
+  "branch": "backend/bee-world-4h-e1",
+  "baseCommit": "dabd4a060cf8a22e941ecb232fbd1dd7a199e1db",
+  "sourceDiffSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+  "assemblySha256": "1312153A64FFE7681998FC9485DC63D6CF34B0A2FAF337520C3CE1EB0DE1EB9B",
+  "schema": "Existing migrations applied by Development startup",
+  "network": "localhost",
+  "instanceCount": 1,
+  "resources": {
+    "classroomId": "492756e2-0550-4045-b0cd-2e76d0907e34",
+    "sessionId": "738bd9cf-54ae-4b0e-bfa0-3d576f70ee53",
+    "scenarioVersionId": "26a55868-4a4a-4f52-8c42-00a29a003123",
+    "teamId": "fe5766c3-a121-4d71-a11b-7b3fba400e27"
+  },
+  "threeIndependentAccountsVerified": true,
+  "buyerSellerSameTeamVerified": true,
+  "gameplayPolicyVersion": 2,
+  "sessionPhase": "Briefing",
+  "runtimeSourceMatchesReviewedE1": true,
+  "privateCredentialPrefix": "MODEL_SIMULATOR_E1_",
+  "healthReady": "Healthy",
+  "freshSessionHubsVerified": true,
+  "freshWorldPlayersVerified": 2
+}
