@@ -1,0 +1,78 @@
+{
+  "startedUtc": "2026-12-16T05:18:36.456559+00:00",
+  "url": "http://localhost:5072",
+  "database": "simulation_4he1_20261216051828_f19d2f",
+  "cases": [
+    {
+      "case": "Exact isolated database identity",
+      "status": "PASS"
+    },
+    {
+      "case": "Database readiness",
+      "status": "PASS"
+    },
+    {
+      "case": "Required migration",
+      "status": "PASS"
+    },
+    {
+      "case": "Draft start permission",
+      "status": "PASS"
+    },
+    {
+      "case": "Briefing rejects round readiness",
+      "status": "PASS"
+    },
+    {
+      "case": "No instructor/private participant data for student",
+      "status": "PASS"
+    },
+    {
+      "case": "Decision requires submission before readiness",
+      "status": "PASS"
+    },
+    {
+      "case": "Confirmed work permits readiness",
+      "status": "PASS"
+    },
+    {
+      "case": "Impact includes preserved confirmation",
+      "status": "PASS"
+    },
+    {
+      "case": "Student cannot preview closure",
+      "status": "PASS"
+    },
+    {
+      "case": "Unrelated instructor cannot preview",
+      "status": "PASS"
+    },
+    {
+      "case": "Paused resume permission",
+      "status": "PASS"
+    },
+    {
+      "case": "Stale impact rejected",
+      "status": "PASS"
+    },
+    {
+      "case": "Live WebSocket session and world entry",
+      "status": "PASS"
+    },
+    {
+      "case": "Live closure committed while sockets connected",
+      "status": "PASS"
+    },
+    {
+      "case": "Instructor and both students receive session revocation",
+      "status": "PASS"
+    }
+  ],
+  "errorType": "RuntimeError",
+  "classification": {
+    "status": "FAIL",
+    "failedCase": "Both world clients receive access revocation",
+    "subsequentCases": "NOT RUN",
+    "cause": "Presence cleanup could remove world connection targets before closure outbox dispatch; economic access denial and session notification succeeded."
+  }
+}

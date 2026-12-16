@@ -1,0 +1,41 @@
+{
+  "implementationCommit": "2c648c0217cc24a8fbf9da03baf6c291c54f2047",
+  "branch": "backend/bee-world-4h-e1",
+  "releaseBuild": {
+    "status": "PASS",
+    "warnings": 57,
+    "errors": 0
+  },
+  "suites": {
+    "unit": {
+      "total": 151,
+      "passed": 151,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    "architecture": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    "integration": {
+      "total": 175,
+      "passed": 175,
+      "failed": 0,
+      "notExecuted": 0
+    }
+  },
+  "regressionTotal": 332,
+  "newIntegrationCases": 15,
+  "liveDistinctCases": 32,
+  "liveRepetitions": 3,
+  "livePassingAssertions": 96,
+  "liveFailuresAfterFix": 0,
+  "earlierNotificationFailure": "Preserved in notification-race-before-fix.json; fixed and reproduced deterministically in regression",
+  "originalDirtyFilesPreserved": 13,
+  "schemaMigrationsAdded": 0,
+  "consumerTypeScriptCheck": "PASS",
+  "browserAcceptance": "NOT RUN",
+  "sharedDatabaseClosure": "NOT RUN - prohibited; isolated fixtures only"
+}

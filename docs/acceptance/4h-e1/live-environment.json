@@ -1,0 +1,12 @@
+{
+  "database": "simulation_4he1_20261216052306_e9f3b6",
+  "apiUrl": "http://localhost:5072",
+  "apiPid": 47248,
+  "branch": "backend/bee-world-4h-e1",
+  "baseCommit": "2c648c0217cc24a8fbf9da03baf6c291c54f2047",
+  "sourceDiffSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+  "assemblySha256": "D5D57BF1FCB7E5859614286D5DA8E945D0236E0023EB2B209D9032B441FE07A0",
+  "schema": "Existing migrations applied by Development startup",
+  "network": "localhost",
+  "instanceCount": 1
+}

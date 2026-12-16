@@ -1,0 +1,20 @@
+[
+  {
+    "iteration": 1,
+    "database": "simulation_4he1_20261216052231_89015f",
+    "passed": 32,
+    "failed": 0
+  },
+  {
+    "iteration": 2,
+    "database": "simulation_4he1_20261216052251_ff80ba",
+    "passed": 32,
+    "failed": 0
+  },
+  {
+    "iteration": 3,
+    "database": "simulation_4he1_20261216052306_e9f3b6",
+    "passed": 32,
+    "failed": 0
+  }
+]
