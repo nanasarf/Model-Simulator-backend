@@ -1,0 +1,417 @@
+{
+  "baseMain": "295afb083a19cb979a39c5e61e097c06e7f0348f",
+  "integratedProductionCommit": "160ee5b57b56f56b7e3137123fd6c97e19ca8469",
+  "strategy": "clean candidate validation then non-force fast-forward",
+  "remoteDivergenceAtStart": false,
+  "requiredRepositoryApprovals": {
+    "protected": false,
+    "requiredStatusContexts": []
+  },
+  "scope": {
+    "base": "295afb083a19cb979a39c5e61e097c06e7f0348f",
+    "candidate": "160ee5b57b56f56b7e3137123fd6c97e19ca8469",
+    "commits": [
+      "22655191a91be7fe72c66ac3a562da14f839f988",
+      "160ee5b57b56f56b7e3137123fd6c97e19ca8469"
+    ],
+    "files": [
+      {
+        "path": "docs/acceptance/4h-c1/validation.json",
+        "bytes": 5961,
+        "sha256": "abbb145c54b45c38be6c1df69a6072b58e0703f91a560dbc9379c1e15a370e20"
+      },
+      {
+        "path": "docs/bee-world-batch-4h-c-backend.md",
+        "bytes": 11513,
+        "sha256": "fde051a4f7d91871696636cfe8eb4bec022de32adb89a5b4adc58a638723a0d5"
+      },
+      {
+        "path": "docs/contracts/session-recovery-gameplay-v1.ts",
+        "bytes": 851,
+        "sha256": "d818a8d44c1f20bc7b5b804c59bbeedbb238bf0130c58e2aa14ea0bbf489c975"
+      },
+      {
+        "path": "src/SimulationPlatform.Application/Classrooms/WorkflowContracts.cs",
+        "bytes": 9025,
+        "sha256": "fbe72c556c9cc86e17666010c6d6b3e78c2c26e5c16bc7af011445bd089039a5"
+      },
+      {
+        "path": "src/SimulationPlatform.Infrastructure/Persistence/EfClassroomWorkflow.cs",
+        "bytes": 54834,
+        "sha256": "24817c9d2d2a0e5661b19c323fda794c22671637c59c0bc7401fb4c295c6f851"
+      },
+      {
+        "path": "tests/Tests.Integration/FrozenGameplayRecoveryTests.cs",
+        "bytes": 10632,
+        "sha256": "494584568ef5ab3001dd5001d740fcd1171d30a072f38dfebb2db429a59d54d9"
+      },
+      {
+        "path": "tests/Tests.Unit/FrozenGameplayRecoveryContractTests.cs",
+        "bytes": 2721,
+        "sha256": "f618c9cc60b6dbba3e4fd7c0fb28fa44c87c0b9e57b691e5b2669558dcda89f6"
+      }
+    ],
+    "sensitiveFindings": [],
+    "excludedBehaviorFilesUnchanged": true
+  },
+  "preservedOriginalFiles": [
+    {
+      "path": "docs/acceptance/4g/live-environment-handoff-20261215.json",
+      "sha256": "7600909ce71cc820634ed937820be92474786201f3c6d20308f23687003c976c"
+    },
+    {
+      "path": "docs/acceptance/4h-b/cleanup-inventory-20261215.json",
+      "sha256": "f68a577d152342ceea32c15ded39fcb1f4e8bb56b3e8b0d16b4135e8b1c10918"
+    },
+    {
+      "path": "docs/bee-world-batch-4g-backend.md",
+      "sha256": "88e8e3d2efaf0ad4b6086480ec94de528dcccdfff1cd48a736bb3ad9a81935f7"
+    },
+    {
+      "path": "docs/bee-world-test-environment-cleanup.md",
+      "sha256": "7fcf10cc48deb233999e4afe8debe755a275a4b19c83afb68e9ce575fbec7039"
+    },
+    {
+      "path": "docs/classroom-session-workflow.md",
+      "sha256": "948c3325d859226ea6bbec8a4aec8ecf2c21d92306a7bf38a71bb60dc0b44435"
+    },
+    {
+      "path": "docs/milestone-7-competitive-market.md",
+      "sha256": "d6d9ce55947126e11d3a98bad5f0a25566f36e598de5c8cecc8a3ee6c8b44a95"
+    },
+    {
+      "path": "src/SimulationPlatform.Application/Classrooms/WorkflowContracts.cs",
+      "sha256": "fbe72c556c9cc86e17666010c6d6b3e78c2c26e5c16bc7af011445bd089039a5"
+    },
+    {
+      "path": "src/SimulationPlatform.Infrastructure/Persistence/EfClassroomWorkflow.Lobby.cs",
+      "sha256": "cc16a32f553ca8a627b693963bb5cfb13bbe0ecebc269cd41792cdb5609f045d"
+    },
+    {
+      "path": "src/SimulationPlatform.Infrastructure/Persistence/EfClassroomWorkflow.cs",
+      "sha256": "39bb2dbf687d3f49937ea11d1874a1632206e9d0e8dfae9da76fbfb68b4eb2d2"
+    },
+    {
+      "path": "src/SimulationPlatform.Simulations.Economics/CompetitiveMarket/MarketWorkspace.cs",
+      "sha256": "4b83d25ab4845d68cc45760991d04bb8ea74fc1bfdec79525f080961a2fe1b68"
+    },
+    {
+      "path": "tests/Tests.Integration/ClassroomSessionLobbyTests.cs",
+      "sha256": "3c9ed4fa109e7e74f0b83032fcee18f5df2a4bb183651d93dad06216f9bd7721"
+    },
+    {
+      "path": "tests/Tests.Integration/PairedQuotationLabAcceptanceTests.cs",
+      "sha256": "09f3d0a8e61533570deb6534d0db55160f949f872bb1c9ee52e7822c08162304"
+    },
+    {
+      "path": "tests/Tests.Integration/RuntimeRoleIsolationTests.cs",
+      "sha256": "45581d25191296f7acfc7845deb481af58d6b0176f887af9dc9009181371f5ec"
+    }
+  ],
+  "releaseBuild": {
+    "passed": true,
+    "errors": 0,
+    "warnings": 91
+  },
+  "integratedMainApiBuild": {
+    "passed": true,
+    "errors": 0,
+    "warnings": 28
+  },
+  "suites": [
+    {
+      "suite": "Tests.Unit",
+      "total": 151,
+      "passed": 151,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    {
+      "suite": "Tests.Architecture",
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    {
+      "suite": "Tests.Integration",
+      "total": 160,
+      "passed": 160,
+      "failed": 0,
+      "notExecuted": 0
+    }
+  ],
+  "frozenMetadataCases": [
+    {
+      "name": "Tests.Unit.FrozenGameplayRecoveryContractTests.Gameplay_is_explicitly_null_or_an_opaque_identifier_and_version(version: 2)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Unit.FrozenGameplayRecoveryContractTests.Additive_field_preserves_older_json_consumers_and_pre_C1_constructor_payloads",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Unit.FrozenGameplayRecoveryContractTests.Gameplay_is_explicitly_null_or_an_opaque_identifier_and_version(version: 99)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Unit.FrozenGameplayRecoveryContractTests.Gameplay_is_explicitly_null_or_an_opaque_identifier_and_version(version: 1)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Unit.FrozenGameplayRecoveryContractTests.Gameplay_is_explicitly_null_or_an_opaque_identifier_and_version(version: 0)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.Metadata_recovery_keeps_existing_authentication_owner_and_session_boundaries",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.New_publication_does_not_change_existing_session_frozen_gameplay",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.Frozen_lab_binding_recovers_for_student_and_instructor_after_host_restart(policyVersion: 2)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.Native_competitive_market_recovery_returns_null_regardless_of_world_binding(bound: False)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.Other_registered_model_recovery_reports_its_actual_null_binding",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.Unavailable_policy_is_opaque_metadata_with_disclosure_and_actions_withheld(identifier: \"Future.UnregisteredLaboratory\", version: 7)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.Frozen_lab_binding_recovers_for_student_and_instructor_after_host_restart(policyVersion: 1)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.Unavailable_policy_is_opaque_metadata_with_disclosure_and_actions_withheld(identifier: \"Honeyville.PairedQuotation\", version: 99)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Tests.Integration.WorldFoundationAcceptanceTests.Native_competitive_market_recovery_returns_null_regardless_of_world_binding(bound: True)",
+      "outcome": "Passed"
+    }
+  ],
+  "typescriptContract": "PASS",
+  "runtime": {
+    "sourceCommit": "160ee5b57b56f56b7e3137123fd6c97e19ca8469",
+    "branch": "main",
+    "apiUrl": "http://localhost:5070",
+    "environment": "Development",
+    "apiPid": 48036,
+    "apiDirectory": "C:\\Users\\ennxk\\COMSCI\\ModelSimulator\\ModelSimulator-backend\\.artifacts\\main-integration\\worktree\\src\\SimulationPlatform.Api",
+    "assemblySha256": "1EF2E1DAE2BC4A7AEAD3744B881659671E59CA459AD679D2953E4EF9AC27415D",
+    "productVersion": "1.0.0+160ee5b57b56f56b7e3137123fd6c97e19ca8469",
+    "database": "simulation_platform",
+    "schemaChanges": false,
+    "startedUtc": "2026-12-16T03:29:05.1734359Z",
+    "apiUrls": [
+      "http://localhost:5070",
+      "http://localhost:5071"
+    ],
+    "instanceCount": 1,
+    "frontendProxy": {
+      "target": "http://localhost:5071",
+      "origin": "http://127.0.0.1:5174"
+    }
+  },
+  "finalLiveChecks": {
+    "verifiedUtc": "2026-12-16T03:30:13.119540+00:00",
+    "cases": [
+      {
+        "case": "C1 API readiness",
+        "status": "PASS"
+      },
+      {
+        "case": "INSTRUCTOR ordinary authenticated login",
+        "status": "PASS"
+      },
+      {
+        "case": "INSTRUCTOR authoritative frozen v2 metadata",
+        "status": "PASS"
+      },
+      {
+        "case": "INSTRUCTOR no raw manifest/config disclosure",
+        "status": "PASS"
+      },
+      {
+        "case": "BUYER ordinary authenticated login",
+        "status": "PASS"
+      },
+      {
+        "case": "BUYER authoritative frozen v2 metadata",
+        "status": "PASS"
+      },
+      {
+        "case": "BUYER no raw manifest/config disclosure",
+        "status": "PASS"
+      },
+      {
+        "case": "SELLER ordinary authenticated login",
+        "status": "PASS"
+      },
+      {
+        "case": "SELLER authoritative frozen v2 metadata",
+        "status": "PASS"
+      },
+      {
+        "case": "SELLER no raw manifest/config disclosure",
+        "status": "PASS"
+      },
+      {
+        "case": "BUYER existing v2 workspace unchanged",
+        "status": "PASS"
+      },
+      {
+        "case": "SELLER existing v2 workspace unchanged",
+        "status": "PASS"
+      },
+      {
+        "case": "Actual Vite proxy returns new field",
+        "status": "PASS"
+      },
+      {
+        "case": "Anonymous recovery rejected",
+        "status": "PASS"
+      },
+      {
+        "case": "Student instructor-view escalation rejected",
+        "status": "PASS"
+      },
+      {
+        "case": "Foreign legacy session stays inaccessible",
+        "status": "PASS"
+      },
+      {
+        "case": "BUYER completed C2 result preserved on main",
+        "status": "PASS"
+      },
+      {
+        "case": "SELLER completed C2 result preserved on main",
+        "status": "PASS"
+      }
+    ],
+    "sourceCommit": "160ee5b57b56f56b7e3137123fd6c97e19ca8469",
+    "actualLegacyMemberHttp": "NOT RUN: configured handoff accounts are not authorized members",
+    "frontendBrowserAcceptance": "NOT RUN"
+  },
+  "initialWrongPortAttempt": {
+    "verifiedUtc": "2026-12-16T03:24:36.655431+00:00",
+    "cases": [
+      {
+        "case": "C1 API readiness",
+        "status": "PASS"
+      },
+      {
+        "case": "INSTRUCTOR ordinary authenticated login",
+        "status": "PASS"
+      },
+      {
+        "case": "INSTRUCTOR authoritative frozen v2 metadata",
+        "status": "PASS"
+      },
+      {
+        "case": "INSTRUCTOR no raw manifest/config disclosure",
+        "status": "PASS"
+      },
+      {
+        "case": "BUYER ordinary authenticated login",
+        "status": "PASS"
+      },
+      {
+        "case": "BUYER authoritative frozen v2 metadata",
+        "status": "PASS"
+      },
+      {
+        "case": "BUYER no raw manifest/config disclosure",
+        "status": "PASS"
+      },
+      {
+        "case": "SELLER ordinary authenticated login",
+        "status": "PASS"
+      },
+      {
+        "case": "SELLER authoritative frozen v2 metadata",
+        "status": "PASS"
+      },
+      {
+        "case": "SELLER no raw manifest/config disclosure",
+        "status": "PASS"
+      },
+      {
+        "case": "BUYER existing v2 workspace unchanged",
+        "status": "PASS"
+      },
+      {
+        "case": "SELLER existing v2 workspace unchanged",
+        "status": "PASS"
+      },
+      {
+        "case": "Actual Vite proxy returns new field",
+        "status": "FAIL"
+      }
+    ],
+    "sourceCommit": "160ee5b57b56f56b7e3137123fd6c97e19ca8469"
+  },
+  "proxyDiagnostics": [
+    {
+      "origin": "http://localhost:5070",
+      "route": "/api/v1/auth/me",
+      "http": 200,
+      "contentType": "application/json; charset=utf-8",
+      "problemTitle": null,
+      "gameplay": null
+    },
+    {
+      "origin": "http://localhost:5070",
+      "route": "/api/v1/sessions/fc1dd9f5-658d-4451-b6bf-ab21ac400346/state",
+      "http": 200,
+      "contentType": "application/json; charset=utf-8",
+      "problemTitle": null,
+      "gameplay": {
+        "identifier": "Honeyville.PairedQuotation",
+        "version": 2
+      }
+    },
+    {
+      "origin": "http://localhost:5173",
+      "route": "/api/v1/auth/me",
+      "http": 404,
+      "contentType": null,
+      "problemTitle": null,
+      "gameplay": null
+    },
+    {
+      "origin": "http://localhost:5173",
+      "route": "/api/v1/sessions/fc1dd9f5-658d-4451-b6bf-ab21ac400346/state",
+      "http": 404,
+      "contentType": null,
+      "problemTitle": null,
+      "gameplay": null
+    }
+  ],
+  "database": {
+    "name": "simulation_platform",
+    "version": "17.11",
+    "appliedMigrations": 16,
+    "requiredMigration": "20261126062348_DecisionSlotsAndCorrections",
+    "bindingCounts": {
+      "native": 22,
+      "v1": 10,
+      "v2": 37,
+      "unknown": 0
+    },
+    "historicalBindingsModified": false
+  },
+  "schemaChanges": false,
+  "frontendCodeChanges": false,
+  "frontendBrowserAcceptance": "NOT RUN by D1",
+  "newEconomicSubmissionsOrLifecycleChanges": false
+}
