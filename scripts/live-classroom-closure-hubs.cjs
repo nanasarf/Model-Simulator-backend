@@ -42,6 +42,10 @@ async function http(method, path, body, key) {
     check('Closed session rejects socket reentry', await denied(classroomSockets[1], 'JoinSession', session));
     check('Closed world rejects snapshot recovery', await denied(worldSockets[0], 'RecoverWorld', { protocolVersion: 1, sessionId: session }));
     check('Closed world rejects entry', await denied(worldSockets[1], 'EnterWorld', session));
+    await classroomSockets[1].stop(); await worldSockets[0].stop();
+    await classroomSockets[1].start(); await worldSockets[0].start();
+    check('Reconnected session transport cannot rejoin cancelled session', await denied(classroomSockets[1], 'JoinSession', session));
+    check('Reconnected world transport cannot reenter cancelled session', await denied(worldSockets[0], 'EnterWorld', session));
     process.stdout.write(JSON.stringify({ cases: checks, receipt }));
   } catch (error) { process.stdout.write(JSON.stringify({ cases: checks, errorType: error.constructor.name })); process.exitCode = 1; }
   finally { await Promise.allSettled(sockets.map(s => s.stop())); }

@@ -1,5 +1,6 @@
-param([switch]$AllowIsolatedTestData, [string]$SignalRModule)
+param([switch]$AllowIsolatedTestData, [string]$SignalRModule, [switch]$KeepApi, [switch]$PrepareFrontend)
 $ErrorActionPreference = 'Stop'
+if ($PrepareFrontend -and -not $KeepApi) { throw 'Frontend preparation requires -KeepApi' }
 if (-not $AllowIsolatedTestData) { throw 'Explicit -AllowIsolatedTestData required' }
 if (Get-NetTCPConnection -LocalPort 5072 -State Listen -ErrorAction SilentlyContinue) { throw 'Port 5072 is occupied; existing API will not be replaced' }
 $workspace = (Get-Location).Path
@@ -17,6 +18,7 @@ $names = @('ASPNETCORE_ENVIRONMENT','AiGeneration__Enabled','ConnectionStrings__
 $saved = @{}
 foreach ($name in $names) { $saved[$name] = [Environment]::GetEnvironmentVariable($name,'Process') }
 $api = $null
+$handoffSucceeded = $false
 try {
     [Environment]::SetEnvironmentVariable('ASPNETCORE_ENVIRONMENT','Development','Process')
     [Environment]::SetEnvironmentVariable('AiGeneration__Enabled','false','Process')
@@ -38,12 +40,14 @@ try {
         ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $artifactRoot 'environment.json')
     $arguments = @('scripts/live-classroom-closure.py','--database',$database,'--output',(Join-Path $artifactRoot 'results.json'),'--allow-isolated-test-data')
     if ($SignalRModule) { $arguments += @('--signalr-module',(Resolve-Path -LiteralPath $SignalRModule).Path) }
+    if ($PrepareFrontend) { $arguments += @('--prepare-only','--store-user-environment') }
     python @arguments
     if ($LASTEXITCODE -ne 0) { throw 'Live E1 acceptance failed; inspect sanitized results' }
+    $handoffSucceeded = $true
     Write-Output "E1_ARTIFACTS=$artifactRoot"
 }
 finally {
     foreach ($name in $names) { [Environment]::SetEnvironmentVariable($name,$saved[$name],'Process') }
-    if ($api -and -not $api.HasExited) { Stop-Process -Id $api.Id }
+    if ($api -and (-not $KeepApi -or -not $handoffSucceeded) -and -not $api.HasExited) { Stop-Process -Id $api.Id }
     # Retain the isolated database and its audit records. No DROP, reset, or shared-data closure.
 }

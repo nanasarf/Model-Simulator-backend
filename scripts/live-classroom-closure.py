@@ -19,10 +19,14 @@ def main():
     parser.add_argument('--database', required=True)
     parser.add_argument('--output', required=True)
     parser.add_argument('--signalr-module')
+    parser.add_argument('--prepare-only', action='store_true')
+    parser.add_argument('--store-user-environment', action='store_true')
     parser.add_argument('--allow-isolated-test-data', action='store_true')
     args = parser.parse_args()
     if not args.allow_isolated_test_data or not args.database.startswith('simulation_4he1_') or not args.database.replace('_', '').isalnum():
         parser.error('Explicit isolated E1 database and test-data authorization required')
+    if args.store_user_environment and (os.name != 'nt' or not args.prepare_only):
+        parser.error('Private user-environment provisioning requires Windows prepare-only mode')
     base = 'http://localhost:5072'
     run = uuid.uuid4().hex[:12]
     evidence = {'startedUtc': datetime.datetime.now(datetime.UTC).isoformat(), 'url': base, 'database': args.database, 'cases': []}
@@ -60,7 +64,7 @@ def main():
             sql('INSERT INTO identity.user_roles ("UserId","RoleId") SELECT u."Id",r."Id" FROM identity.users u CROSS JOIN identity.roles r '
                 + f'WHERE u."Id"=\'{uuid.UUID(user["id"])}\' AND r."Name"=\'Instructor\' ON CONFLICT DO NOTHING')
         token = ok(None, 'POST', '/api/v1/auth/login', {'email': email, 'password': password})['accessToken']
-        return {'token': token}
+        return {'token': token, 'email': email, 'password': password}
 
     try:
         check('Exact isolated database identity', sql('SELECT current_database()') == args.database)
@@ -92,6 +96,24 @@ def main():
         workflow = ok(buyer, 'GET', root + '/workflow')
         check('Briefing rejects round readiness', not workflow['participant']['roundReadinessAccepted'])
         check('No instructor/private participant data for student', workflow['instructor'] is None and workflow['progress']['activeParticipants'] is None)
+        if args.prepare_only:
+            if not args.store_user_environment:
+                raise RuntimeError('Frontend preparation requires private credential configuration')
+            import winreg
+            values = {}
+            for role, actor in [('INSTRUCTOR', owner), ('BUYER', buyer), ('SELLER', seller)]:
+                values[f'MODEL_SIMULATOR_E1_{role}_EMAIL'] = actor['email']
+                values[f'MODEL_SIMULATOR_E1_{role}_PASSWORD'] = actor['password']
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, 'Environment', 0, winreg.KEY_READ | winreg.KEY_SET_VALUE) as store:
+                for name in values:
+                    try: winreg.QueryValueEx(store, name)
+                    except FileNotFoundError: continue
+                    raise RuntimeError('Existing E1 private account configuration will not be overwritten')
+                for name, value in values.items(): winreg.SetValueEx(store, name, 0, winreg.REG_SZ, value)
+            evidence['resources'] = {'classroomId': classroom, 'sessionId': session, 'scenarioVersionId': scenario, 'teamId': team}
+            check('Three independent E1 accounts configured privately', True)
+            check('Fresh v2 Briefing session ready for frontend acceptance', True)
+            return
         ok(owner, 'POST', root + '/commands/advance-phase', {'targetPhase': 'Decision'})
         check('Decision requires submission before readiness', ok(buyer, 'GET', root + '/workflow')['participant']['mustSubmitBeforeReady'])
         workspace = ok(buyer, 'GET', f'/api/v1/economics/competitive-market/sessions/{session}/workspace')
