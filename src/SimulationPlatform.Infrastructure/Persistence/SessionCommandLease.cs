@@ -10,6 +10,7 @@ namespace SimulationPlatform.Infrastructure.Persistence;
 internal sealed class SessionCommandLease(PlatformDbContext db, NpgsqlConnection connection, long key) : IAsyncDisposable
 {
     private bool disposed;
+    private ClassroomCommandLease? classroomLease;
 
     public static async Task<SessionCommandLease> Acquire(PlatformDbContext db, Guid sessionId, CancellationToken ct)
     {
@@ -17,8 +18,10 @@ internal sealed class SessionCommandLease(PlatformDbContext db, NpgsqlConnection
             throw new InvalidOperationException("Acquire the session lease before starting a transaction.");
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes("ModelSimulator:session-command:" + sessionId.ToString("N")));
         var key = System.Buffers.Binary.BinaryPrimitives.ReadInt64BigEndian(bytes);
-        await db.Database.OpenConnectionAsync(ct);
-        var lease = new SessionCommandLease(db, (NpgsqlConnection)db.Database.GetDbConnection(), key);
+        var classroom = await ClassroomCommandLease.ForSessionAsync(db, sessionId, ct);
+        try { await db.Database.OpenConnectionAsync(ct); }
+        catch { if (classroom is not null) await classroom.DisposeAsync(); throw; }
+        var lease = new SessionCommandLease(db, (NpgsqlConnection)db.Database.GetDbConnection(), key) { classroomLease = classroom };
         try
         {
             await using var command = new NpgsqlCommand("SELECT pg_advisory_lock(@key)", connection: (NpgsqlConnection)db.Database.GetDbConnection());
@@ -45,6 +48,6 @@ internal sealed class SessionCommandLease(PlatformDbContext db, NpgsqlConnection
             // the pool; this connector will be physically discarded on close.
             NpgsqlConnection.ClearPool(connection);
         }
-        finally { await db.Database.CloseConnectionAsync(); }
+        finally { try { await db.Database.CloseConnectionAsync(); } finally { if (classroomLease is not null) await classroomLease.DisposeAsync(); } }
     }
 }

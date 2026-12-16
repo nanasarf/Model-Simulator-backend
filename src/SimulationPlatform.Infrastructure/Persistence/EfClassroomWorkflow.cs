@@ -52,7 +52,7 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
         if (!await db.Enrollments.AnyAsync(x => x.ClassroomId == classroomId && x.UserId == studentId, ct))
             db.Enrollments.Add(new EnrollmentRow { Id = Guid.NewGuid(), ClassroomId = classroomId, UserId = studentId, EnrolledAt = clock.UtcNow });
         Audit(actor, "Enrollment.Created", "Classroom", classroomId); await db.SaveChangesAsync(ct); return true;
-    }, ct).AsVoid();
+    }, ct, classroomId: classroomId).AsVoid();
 
     public ValueTask<Guid> CreateDefinitionAsync(Guid actor, string name, CancellationToken ct) => Tx(async () =>
     {
@@ -138,7 +138,7 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
         Event(session.Id, 1, actor, "SessionCreated", new { classroomId, scenarioVersionId = scenario.Id, scenario.Version });
         Message("SessionStateChanged", session.Id, new { sessionId = session.Id, status = session.Status, phase = session.Phase });
         Audit(actor, "Session.Created", "Session", session.Id); await db.SaveChangesAsync(ct); return session.Id;
-    }, ct);
+    }, ct, classroomId: classroomId);
 
     public ValueTask LeaveSessionAsync(Guid studentId, Guid sessionId, CancellationToken ct) => Tx(async () =>
     {
@@ -552,12 +552,16 @@ public sealed partial class EfClassroomWorkflow(PlatformDbContext db, IdentityDa
     private void Audit(Guid actor, string action, string type, Guid id) => db.AuditRecords.Add(new AuditRow { Id = Guid.NewGuid(), ActorUserId = actor, Action = action, ResourceType = type, ResourceId = id.ToString(), TraceId = "workflow", MetadataJson = "{}", OccurredAt = clock.UtcNow });
     private void Event(Guid sessionId, int round, Guid? actor, string type, object data) => db.Events.Add(new EventRow { Id = Guid.NewGuid(), SessionId = sessionId, RoundNumber = round, ActorId = actor, Type = type, DataJson = JsonSerializer.Serialize(data, JsonOptions), OccurredAt = clock.UtcNow });
     private OutboxMessage Message(string type, Guid aggregate, object payload) { var row = new OutboxMessage { Id = Guid.NewGuid(), Type = type, AggregateId = aggregate, PayloadJson = JsonSerializer.Serialize(payload, JsonOptions), OccurredAt = clock.UtcNow, NextAttemptAt = clock.UtcNow }; db.Outbox.Add(row); return row; }
-    private async ValueTask<T> Tx<T>(Func<Task<T>> operation, CancellationToken ct, Guid? sessionId = null)
+    private async ValueTask<T> Tx<T>(Func<Task<T>> operation, CancellationToken ct, Guid? sessionId = null, Guid? classroomId = null, bool exclusiveClassroom = false)
     {
         var strategy = db.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync(async () => {
+            await using var classroomLease = classroomId is Guid room ? await ClassroomCommandLease.AcquireAsync(db, room, exclusiveClassroom, ct) : null;
             await using var lease = sessionId is Guid id ? await SessionCommandLease.Acquire(db, id, ct) : null;
             await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, ct);
+            // Check the filtered session before even an idempotent workflow replay.
+            if (sessionId is Guid visibleSession && !await db.Sessions.AnyAsync(x => x.Id == visibleSession, ct))
+                throw Error("session.not_found", "Session was not found.");
             var result = await operation(); await transaction.CommitAsync(ct); return result;
         });
     }

@@ -1,3 +1,4 @@
+using SimulationPlatform.Application.Classrooms;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -152,7 +153,11 @@ public sealed class ClassroomSessionLobbyTests(ClassroomDatabase database) : ICl
         var code = (await instructor.GetFromJsonAsync<JsonElement>($"/api/v1/classrooms/{classroom}/join-code")).GetProperty("joinCode").GetString();
         Assert.Equal(HttpStatusCode.OK, (await student.GetAsync($"/api/v1/classrooms/{classroom}/sessions")).StatusCode);
 
-        Assert.True((await instructor.DeleteAsync($"/api/v1/classrooms/{classroom}")).IsSuccessStatusCode);
+        var impact = await instructor.GetFromJsonAsync<ClassroomClosureImpact>($"/api/v1/classrooms/{classroom}/closure-impact");
+        using var close = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/classrooms/{classroom}/closure");
+        close.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString());
+        close.Content = JsonContent.Create(new CloseClassroomRequest(impact!.ImpactToken, true, "Fixture classroom closure"));
+        Assert.True((await instructor.SendAsync(close)).IsSuccessStatusCode);
 
         var mine = await student.GetFromJsonAsync<JsonElement>("/api/v1/me/classrooms");
         Assert.DoesNotContain(mine.EnumerateArray(), x => x.GetProperty("classroomId").GetGuid() == classroom);
@@ -187,7 +192,8 @@ public sealed class ClassroomSessionLobbyTests(ClassroomDatabase database) : ICl
         session.CompletedAt = DateTimeOffset.UtcNow;
         await scope.Platform.SaveChangesAsync();
 
-        await scope.Workflow.DeleteClassroomAsync(ids.Instructor, classroom, "trace", default);
+        var impact = await scope.Workflow.PreviewClosureAsync(ids.Instructor, classroom, default);
+        await scope.Workflow.CloseClassroomAsync(ids.Instructor, classroom, new(impact.ImpactToken, true, "Fixture closure"), Guid.NewGuid().ToString(), "trace", default);
         Assert.True(await scope.Platform.Classrooms.IgnoreQueryFilters().AnyAsync(x => x.Id == classroom && x.DeletedAt != null));
     }
 

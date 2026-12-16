@@ -36,7 +36,7 @@ public sealed class WorldPresenceAccess(SessionReadAccess access, PlatformDbCont
 
 [Authorize]
 public sealed class WorldPresenceHub(WorldPresenceStore store, WorldPresenceAccess access, WorldPresenceDelivery delivery,
-    WorldPresenceLimiter limiter) : Hub
+    WorldPresenceLimiter limiter, PlatformDbContext db) : Hub
 {
     public override Task OnConnectedAsync()
     {
@@ -87,6 +87,7 @@ public sealed class WorldPresenceHub(WorldPresenceStore store, WorldPresenceAcce
         limiter.Check(Context.ConnectionId);
         try
         {
+            await using var fence = await ClassroomCommandLease.ForSessionAsync(db, session, Context.ConnectionAborted);
             return await action(await access.Require(UserId, session, Context.ConnectionAborted));
         }
         catch (SimulationPlatform.Domain.Common.DomainException)

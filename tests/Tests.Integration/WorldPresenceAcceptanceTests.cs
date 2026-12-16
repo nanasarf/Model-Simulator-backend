@@ -110,11 +110,11 @@ public sealed partial class WorldFoundationAcceptanceTests
         private readonly Queue<JsonElement> frames = [];
         private string pending = "";
         private int sequence;
-        public static async Task<PresenceWire> Connect(RealJwtApiFactory factory, HttpClient authenticated)
+        public static async Task<PresenceWire> Connect(RealJwtApiFactory factory, HttpClient authenticated, string route = "/hubs/world")
         {
             var client = factory.Server.CreateWebSocketClient();
             client.ConfigureRequest = request => request.Headers.Authorization = authenticated.DefaultRequestHeaders.Authorization!.ToString();
-            var socket = await client.ConnectAsync(new Uri("ws://localhost/hubs/world"), default);
+            var socket = await client.ConnectAsync(new Uri("ws://localhost" + route), default);
             var wire = new PresenceWire(socket);
             await wire.Send(new { protocol = "json", version = 1 });
             var handshake = await wire.Read(); Assert.False(handshake.TryGetProperty("error", out _));
@@ -150,6 +150,15 @@ public sealed partial class WorldFoundationAcceptanceTests
                 if (frame.TryGetProperty("type", out var type) && type.GetInt32() == 3 && frame.GetProperty("invocationId").GetString() == id) return frame;
             }
             throw new InvalidOperationException("Completion missing");
+        }
+        public async Task<JsonElement> Event(string target)
+        {
+            for (var i = 0; i < 100; i++)
+            {
+                var frame = await Read();
+                if (frame.TryGetProperty("target", out var name) && name.GetString() == target) return frame.GetProperty("arguments")[0];
+            }
+            throw new InvalidOperationException("Expected event missing: " + target);
         }
         public async Task<JsonElement> Call(string target, object argument)
         {

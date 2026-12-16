@@ -56,6 +56,10 @@ public sealed record ClassroomSessionItem(Guid SessionId, Guid ClassroomId, stri
 
 public interface IClassroomWorkflow
 {
+    ValueTask<SessionWorkflowView> GetWorkflowAsync(Guid userId, bool instructor, Guid sessionId, CancellationToken ct);
+    ValueTask<ClassroomClosureImpact> PreviewClosureAsync(Guid instructorId, Guid classroomId, CancellationToken ct);
+    ValueTask<ClassroomClosureReceipt> CloseClassroomAsync(Guid instructorId, Guid classroomId, CloseClassroomRequest request, string idempotencyKey, string traceId, CancellationToken ct);
+    ValueTask<ClassroomClosureReceipt> GetClosureAsync(Guid instructorId, Guid classroomId, CancellationToken ct);
     ValueTask DeleteClassroomAsync(Guid instructorId, Guid classroomId, string traceId, CancellationToken ct);
     ValueTask SetSessionOpenAsync(Guid instructorId, Guid sessionId, bool open, CancellationToken ct);
     ValueTask<IReadOnlyList<ClassroomSessionItem>> ListClassroomSessionsForMemberAsync(Guid memberId, Guid classroomId, CancellationToken ct);

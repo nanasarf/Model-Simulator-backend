@@ -307,7 +307,7 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
             "decision.slot_not_confirmed" or "decision.correction_closed" or "decision.correction_pending" or
             "decision.designation_invalid" or
             "session.status_conflict" or "session.frozen" or "session.participation_change_not_allowed" or
-            "session.admission_closed" or "role.capacity_reached" or "classroom.active_session" =>
+            "session.admission_closed" or "role.capacity_reached" or "classroom.active_session" or "classroom.impact_changed" or "classroom.closed" or "classroom.closure_confirmation_required" =>
             (StatusCodes.Status409Conflict, domain.Code, domain.Message),
         DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "concurrency.conflict", "The resource changed; reload and retry."),
         DbUpdateException dbUpdate when dbUpdate.InnerException is Npgsql.PostgresException { SqlState: "40001" } =>
@@ -440,6 +440,7 @@ public sealed class SessionHub(PlatformDbContext db, SessionConnectionRegistry c
     {
         var subject = Context.User?.FindFirstValue(ClaimTypes.NameIdentifier) ?? Context.User?.FindFirstValue("sub");
         if (!Guid.TryParse(subject, out var userId)) throw new HubException("authentication.required");
+        await using var fence = await ClassroomCommandLease.ForSessionAsync(db, sessionId, Context.ConnectionAborted);
         var student = Context.User!.IsInRole(PlatformRoles.Student);
         var instructor = Context.User.IsInRole(PlatformRoles.Instructor) || Context.User.IsInRole(PlatformRoles.Administrator);
         var participant = student ? await db.Participants.AsNoTracking().SingleOrDefaultAsync(x => x.SessionId == sessionId && x.UserId == userId && x.Status == ParticipationStatuses.Active && db.Sessions.Any(s => s.Id == x.SessionId)) : null;
@@ -484,6 +485,12 @@ public sealed class SessionConnectionRegistry
         return values.Keys.ToArray();
     }
 
+    public string[] ForSession(Guid sessionId) => connections.Where(x => x.Key.SessionId == sessionId).SelectMany(x => x.Value.Keys).Distinct().ToArray();
+    public void ForgetSession(Guid sessionId)
+    {
+        foreach (var key in connections.Keys.Where(x => x.SessionId == sessionId)) connections.TryRemove(key, out _);
+    }
+
     public void RemoveConnection(string connectionId)
     {
         foreach (var pair in connections.ToArray())
@@ -494,7 +501,9 @@ public sealed class SessionConnectionRegistry
     }
 }
 
-public sealed class SignalRIntegrationEventPublisher(Microsoft.AspNetCore.SignalR.IHubContext<SessionHub> hub, SessionConnectionRegistry connections)
+public sealed class SignalRIntegrationEventPublisher(Microsoft.AspNetCore.SignalR.IHubContext<SessionHub> hub, SessionConnectionRegistry connections,
+    SimulationPlatform.Infrastructure.World.WorldPresenceStore? presence = null,
+    Microsoft.AspNetCore.SignalR.IHubContext<WorldPresenceHub>? worldHub = null, WorldPresenceDelivery? presenceDelivery = null)
     : IIntegrationEventPublisher
 {
     public SignalRIntegrationEventPublisher(Microsoft.AspNetCore.SignalR.IHubContext<SessionHub> hub)
@@ -507,6 +516,21 @@ public sealed class SignalRIntegrationEventPublisher(Microsoft.AspNetCore.Signal
         var hasId = root.TryGetProperty("sessionId", out var id) || root.TryGetProperty("SessionId", out id);
         var sessionId = hasId && id.ValueKind == JsonValueKind.String && id.TryGetGuid(out var parsed) ? parsed : Guid.Empty;
         if (sessionId == Guid.Empty) return;
+        if (type == "SessionAccessClosed")
+        {
+            var affected = connections.ForSession(sessionId);
+            // Retain the registry until every send/removal succeeds so outbox retries remain effective.
+            await hub.Clients.Clients(affected).SendAsync("SessionAccessRevoked", new { messageId, sessionId, status = "Closed" }, ct);
+            foreach (var connectionId in affected) await hub.Groups.RemoveFromGroupAsync(connectionId, $"session:{sessionId}", ct);
+            connections.ForgetSession(sessionId);
+            if (presence is not null && worldHub is not null && presenceDelivery is not null)
+            {
+                var worldConnections = presence.Members().Where(x => x.Session == sessionId).Select(x => x.Connection).ToArray();
+                await worldHub.Clients.Clients(worldConnections).SendAsync("WorldAccessRevoked", new { messageId, sessionId, status = "Closed" }, ct);
+                foreach (var connectionId in worldConnections)
+                    foreach (var change in presence.Remove(connectionId, sessionId)) await presenceDelivery.Send(change);
+            }
+        }
         if (type is "SessionParticipantLeft" or "SessionParticipantRemoved" &&
             (root.TryGetProperty("userId", out var userElement) || root.TryGetProperty("UserId", out userElement)) &&
             userElement.ValueKind == JsonValueKind.String && userElement.TryGetGuid(out var userId))

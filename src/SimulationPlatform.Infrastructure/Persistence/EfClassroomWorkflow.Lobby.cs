@@ -16,6 +16,8 @@ public sealed partial class EfClassroomWorkflow
         var classroom = await OwnedClassroom(instructorId, classroomId, ct);
         if (await db.Sessions.AnyAsync(x => x.ClassroomId == classroomId && (x.Status == "Running" || x.Status == "Paused"), ct))
             throw Error("classroom.active_session", "This classroom has an active simulation. Complete or cancel the session before deleting the classroom.");
+        if (await db.Sessions.AnyAsync(x => x.ClassroomId == classroomId, ct))
+            throw Error("classroom.closure_confirmation_required", "Preview and explicitly confirm classroom closure to preserve and close its sessions.");
         var now = clock.UtcNow;
         classroom.DeletedAt = now;
         classroom.DeletedBy = instructorId;
@@ -29,7 +31,7 @@ public sealed partial class EfClassroomWorkflow
         Message("ClassroomDeleted", classroomId, new { classroomId });
         await db.SaveChangesAsync(ct);
         return true;
-    }, ct).AsVoid();
+    }, ct, classroomId: classroomId, exclusiveClassroom: true).AsVoid();
 
     public ValueTask SetSessionOpenAsync(Guid instructorId, Guid sessionId, bool open, CancellationToken ct) => Tx(async () =>
     {
