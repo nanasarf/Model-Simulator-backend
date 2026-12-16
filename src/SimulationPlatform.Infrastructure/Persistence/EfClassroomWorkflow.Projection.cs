@@ -99,6 +99,14 @@ public sealed partial class EfClassroomWorkflow
                     ? Block("round.not_locked", "Only a locked or executing period can execute.")
                     : !known ? Block("scenario.gameplay_unavailable", "The frozen gameplay policy is unavailable.")
                     : completed ? Block("round.already_executed", "This team period has already executed.") : Permit();
+                if (permission.CanInvoke && session.Phase == SessionPhases.Locked &&
+                    !manifest.AllowedTransitions.GetValueOrDefault(SessionPhases.Locked, []).Contains(SessionPhases.Simulation))
+                    permission = Block("round.invalid_transition", "The frozen manifest does not permit entering Simulation.");
+                if (permission.CanInvoke && executed == teams.Count - 1 &&
+                    !manifest.AllowedTransitions.GetValueOrDefault(SessionPhases.Simulation, []).Contains(SessionPhases.Results))
+                    permission = Block("round.invalid_transition", "The frozen manifest does not permit automatic result release.");
+                if (permission.CanInvoke && !await db.Snapshots.AnyAsync(x => x.SessionId == sessionId && x.TeamId == team, ct))
+                    permission = Block("state.not_initialized", "This team has no initialized model state.");
                 if (permission.CanInvoke && policy is not null)
                 {
                     try

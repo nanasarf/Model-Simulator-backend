@@ -312,6 +312,31 @@ public sealed partial class WorldFoundationAcceptanceTests
         Assert.Equal(HttpStatusCode.NoContent, (await owner.DeleteAsync($"/api/v1/classrooms/{empty}")).StatusCode);
     }
 
+    [Fact]
+    public async Task Execution_projection_respects_frozen_graph_and_initialized_team_state()
+    {
+        await using var seed = await database.CreateScope(); using var factory = new RealJwtApiFactory(database.ConnectionString);
+        var native = await Market(seed, factory, false);
+        using var owner = await Client(factory, native.Instructor);
+        await seed.Platform.Sessions.Where(x => x.Id == native.Session).ExecuteUpdateAsync(x => x.SetProperty(s => s.Phase, "Locked"));
+        var row = await seed.Platform.SessionManifests.SingleAsync(x => x.SessionId == native.Session);
+        var manifest = JsonSerializer.Deserialize<ScenarioManifest>(row.ManifestJson, JsonOptions)!;
+        manifest = manifest with { AllowedTransitions = new() };
+        row.ManifestJson = JsonSerializer.Serialize(manifest, JsonOptions); await seed.Platform.SaveChangesAsync();
+        var view = (await owner.GetFromJsonAsync<SessionWorkflowView>($"/api/v1/sessions/{native.Session}/workflow"))!;
+        Assert.Empty(view.NextTransitions);
+        Assert.All(view.Instructor!.TeamExecutions, x => Assert.Equal("round.invalid_transition", Assert.Single(x.Execute.Blockers).Code));
+        manifest = manifest with { AllowedTransitions = new() { ["Locked"] = ["Simulation"], ["Simulation"] = ["Results"] } };
+        row.ManifestJson = JsonSerializer.Serialize(manifest, JsonOptions); await seed.Platform.SaveChangesAsync();
+        view = (await owner.GetFromJsonAsync<SessionWorkflowView>($"/api/v1/sessions/{native.Session}/workflow"))!;
+        Assert.All(view.Instructor!.TeamExecutions, x => Assert.True(x.Execute.CanInvoke));
+        var missingStateTeam = Guid.NewGuid();
+        seed.Platform.Teams.Add(new TeamRow { Id = missingStateTeam, SessionId = native.Session, Name = "Uninitialized isolated fixture", CreatedAt = DateTimeOffset.UtcNow });
+        await seed.Platform.SaveChangesAsync();
+        view = (await owner.GetFromJsonAsync<SessionWorkflowView>($"/api/v1/sessions/{native.Session}/workflow"))!;
+        Assert.Equal("state.not_initialized", Assert.Single(view.Instructor!.TeamExecutions.Single(x => x.TeamId == missingStateTeam).Execute.Blockers).Code);
+    }
+
     private sealed class ClosureFailure : SaveChangesInterceptor
     {
         public override ValueTask<int> SavedChangesAsync(SaveChangesCompletedEventData data, int result, CancellationToken ct = default)
