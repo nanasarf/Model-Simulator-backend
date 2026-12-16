@@ -522,14 +522,16 @@ public sealed class SignalRIntegrationEventPublisher(Microsoft.AspNetCore.Signal
             // Retain the registry until every send/removal succeeds so outbox retries remain effective.
             await hub.Clients.Clients(affected).SendAsync("SessionAccessRevoked", new { messageId, sessionId, status = "Closed" }, ct);
             foreach (var connectionId in affected) await hub.Groups.RemoveFromGroupAsync(connectionId, $"session:{sessionId}", ct);
-            connections.ForgetSession(sessionId);
             if (presence is not null && worldHub is not null && presenceDelivery is not null)
             {
-                var worldConnections = presence.Members().Where(x => x.Session == sessionId).Select(x => x.Connection).ToArray();
+                // Cleanup may already have removed presence. Retain the transport targets
+                // independently until both hub notifications have succeeded.
+                var worldConnections = affected;
                 await worldHub.Clients.Clients(worldConnections).SendAsync("WorldAccessRevoked", new { messageId, sessionId, status = "Closed" }, ct);
                 foreach (var connectionId in worldConnections)
                     foreach (var change in presence.Remove(connectionId, sessionId)) await presenceDelivery.Send(change);
             }
+            connections.ForgetSession(sessionId);
         }
         if (type is "SessionParticipantLeft" or "SessionParticipantRemoved" &&
             (root.TryGetProperty("userId", out var userElement) || root.TryGetProperty("UserId", out userElement)) &&

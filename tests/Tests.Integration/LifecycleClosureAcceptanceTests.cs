@@ -359,6 +359,15 @@ public sealed partial class WorldFoundationAcceptanceTests
         var classroom = await seed.Platform.Sessions.Where(x => x.Id == market.Session).Select(x => x.ClassroomId).SingleAsync();
         var impact = (await owner.GetFromJsonAsync<ClassroomClosureImpact>($"/api/v1/classrooms/{classroom}/closure-impact"))!;
         Assert.Equal(HttpStatusCode.OK, (await Close(owner, classroom, impact, Guid.NewGuid().ToString())).StatusCode);
+        // Reproduce the real race: authorization cleanup runs before outbox dispatch.
+        using (var services = factory.Services.CreateScope())
+        {
+            var cleanup = new WorldPresenceCleanup(factory.Services.GetRequiredService<IServiceScopeFactory>(), factory.Services.GetRequiredService<WorldPresenceStore>(),
+                factory.Services.GetRequiredService<WorldPresenceDelivery>(), services.ServiceProvider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<WorldPresenceCleanup>>());
+            await cleanup.Sweep(default);
+        }
+        Assert.Empty(factory.Services.GetRequiredService<WorldPresenceStore>().Members());
+        Assert.NotEmpty(factory.Services.GetRequiredService<SessionConnectionRegistry>().ForSession(market.Session));
         using (var services = factory.Services.CreateScope())
         {
             var db = services.ServiceProvider.GetRequiredService<PlatformDbContext>();

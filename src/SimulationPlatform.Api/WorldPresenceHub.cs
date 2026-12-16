@@ -36,7 +36,7 @@ public sealed class WorldPresenceAccess(SessionReadAccess access, PlatformDbCont
 
 [Authorize]
 public sealed class WorldPresenceHub(WorldPresenceStore store, WorldPresenceAccess access, WorldPresenceDelivery delivery,
-    WorldPresenceLimiter limiter, PlatformDbContext db) : Hub
+    WorldPresenceLimiter limiter, PlatformDbContext db, SessionConnectionRegistry connections) : Hub
 {
     public override Task OnConnectedAsync()
     {
@@ -51,6 +51,9 @@ public sealed class WorldPresenceHub(WorldPresenceStore store, WorldPresenceAcce
         if (store.Members().Any(m => m.Connection == Context.ConnectionId && m.Session != sessionId))
             throw new HubException("world.leave_required");
         var result = store.Enter(admission, Context.ConnectionId);
+        // One world target per transport, including after expired/cleaned presence.
+        connections.RemoveConnection(Context.ConnectionId);
+        connections.Add(UserId, sessionId, Context.ConnectionId);
         if (result.Change is not null) await delivery.Send(result.Change);
         return result.Snapshot;
     });
@@ -74,11 +77,13 @@ public sealed class WorldPresenceHub(WorldPresenceStore store, WorldPresenceAcce
     public async Task LeaveWorld(Guid sessionId)
     {
         limiter.Check(Context.ConnectionId);
+        connections.Remove(UserId, sessionId, Context.ConnectionId);
         foreach (var change in store.Remove(Context.ConnectionId, sessionId)) await delivery.Send(change);
     }
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
         limiter.Disconnect(Context.ConnectionId);
+        connections.RemoveConnection(Context.ConnectionId);
         foreach (var change in store.Remove(Context.ConnectionId)) await delivery.Send(change);
         await base.OnDisconnectedAsync(exception);
     }
