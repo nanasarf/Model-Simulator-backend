@@ -18,6 +18,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--database', required=True)
     parser.add_argument('--output', required=True)
+    parser.add_argument('--url', choices=['http://localhost:5072','http://localhost:5073'], default='http://localhost:5072')
+    parser.add_argument('--credential-profile', choices=['E1','F2'], default='E1')
     parser.add_argument('--signalr-module')
     parser.add_argument('--prepare-only', action='store_true')
     parser.add_argument('--store-user-environment', action='store_true')
@@ -27,7 +29,7 @@ def main():
         parser.error('Explicit isolated E1 database and test-data authorization required')
     if args.store_user_environment and (os.name != 'nt' or not args.prepare_only):
         parser.error('Private user-environment provisioning requires Windows prepare-only mode')
-    base = 'http://localhost:5072'
+    base = args.url
     run = uuid.uuid4().hex[:12]
     evidence = {'startedUtc': datetime.datetime.now(datetime.UTC).isoformat(), 'url': base, 'database': args.database, 'cases': []}
 
@@ -102,8 +104,8 @@ def main():
             import winreg
             values = {}
             for role, actor in [('INSTRUCTOR', owner), ('BUYER', buyer), ('SELLER', seller)]:
-                values[f'MODEL_SIMULATOR_E1_{role}_EMAIL'] = actor['email']
-                values[f'MODEL_SIMULATOR_E1_{role}_PASSWORD'] = actor['password']
+                values[f'MODEL_SIMULATOR_{args.credential_profile}_{role}_EMAIL'] = actor['email']
+                values[f'MODEL_SIMULATOR_{args.credential_profile}_{role}_PASSWORD'] = actor['password']
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, 'Environment', 0, winreg.KEY_READ | winreg.KEY_SET_VALUE) as store:
                 for name in values:
                     try: winreg.QueryValueEx(store, name)
@@ -132,7 +134,7 @@ def main():
         impact = ok(owner, 'GET', f'/api/v1/classrooms/{classroom}/closure-impact')
         closure['impactToken'] = impact['impactToken']
         if args.signalr_module:
-            environment = dict(os.environ, E1_SESSION=session, E1_CLASSROOM=classroom, E1_OWNER_TOKEN=owner['token'], E1_BUYER_TOKEN=buyer['token'], E1_SELLER_TOKEN=seller['token'])
+            environment = dict(os.environ, E1_API_URL=base, E1_SESSION=session, E1_CLASSROOM=classroom, E1_OWNER_TOKEN=owner['token'], E1_BUYER_TOKEN=buyer['token'], E1_SELLER_TOKEN=seller['token'])
             result = subprocess.run(['node', 'scripts/live-classroom-closure-hubs.cjs', args.signalr_module], env=environment, capture_output=True, text=True, timeout=45)
             hub = json.loads(result.stdout)
             evidence['cases'].extend(hub['cases'])

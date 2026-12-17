@@ -1,8 +1,9 @@
-param([switch]$AllowIsolatedTestData, [string]$SignalRModule, [switch]$KeepApi, [switch]$PrepareFrontend)
+param([switch]$AllowIsolatedTestData, [string]$SignalRModule, [switch]$KeepApi, [switch]$PrepareFrontend, [ValidateSet(5072,5073)][int]$ApiPort = 5072, [ValidateSet('E1','F2')][string]$CredentialProfile = 'E1')
 $ErrorActionPreference = 'Stop'
+$apiUrl = "http://localhost:$ApiPort"
 if ($PrepareFrontend -and -not $KeepApi) { throw 'Frontend preparation requires -KeepApi' }
 if (-not $AllowIsolatedTestData) { throw 'Explicit -AllowIsolatedTestData required' }
-if (Get-NetTCPConnection -LocalPort 5072 -State Listen -ErrorAction SilentlyContinue) { throw 'Port 5072 is occupied; existing API will not be replaced' }
+if (Get-NetTCPConnection -LocalPort $ApiPort -State Listen -ErrorAction SilentlyContinue) { throw "Port $ApiPort is occupied; existing API will not be replaced" }
 $workspace = (Get-Location).Path
 $apiRoot = Join-Path $workspace 'src/SimulationPlatform.Api'
 $apiDll = Join-Path $apiRoot 'bin/Release/net10.0/SimulationPlatform.Api.dll'
@@ -24,21 +25,21 @@ try {
     [Environment]::SetEnvironmentVariable('AiGeneration__Enabled','false','Process')
     [Environment]::SetEnvironmentVariable('Logging__LogLevel__Default','Warning','Process')
     [Environment]::SetEnvironmentVariable('ConnectionStrings__Platform',($config.ConnectionStrings.Platform -replace 'Database=[^;]+', "Database=$database"),'Process')
-    $api = Start-Process dotnet -ArgumentList @($apiDll,'--urls','http://localhost:5072') -WorkingDirectory $apiRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $artifactRoot 'api.jsonl') -RedirectStandardError (Join-Path $artifactRoot 'api-error.log')
+    $api = Start-Process dotnet -ArgumentList @($apiDll,'--urls',$apiUrl) -WorkingDirectory $apiRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $artifactRoot 'api.jsonl') -RedirectStandardError (Join-Path $artifactRoot 'api-error.log')
     foreach ($name in $names) { [Environment]::SetEnvironmentVariable($name,$saved[$name],'Process') }
     $ready = $false
     for ($i=0; $i -lt 30; $i++) {
-        try { $ready = (Invoke-RestMethod http://localhost:5072/health/ready -TimeoutSec 2) -eq 'Healthy' } catch {}
+        try { $ready = (Invoke-RestMethod "$apiUrl/health/ready" -TimeoutSec 2) -eq 'Healthy' } catch {}
         if ($ready) { break }
         if ($api.HasExited) { throw 'Isolated API exited before readiness' }
         Start-Sleep -Milliseconds 500
     }
     if (-not $ready) { throw 'Isolated API did not become ready' }
-    [ordered]@{ database=$database; apiUrl='http://localhost:5072'; apiPid=$api.Id; branch=(git branch --show-current); baseCommit=(git rev-parse HEAD);
+    [ordered]@{ database=$database; apiUrl=$apiUrl; apiPid=$api.Id; branch=(git branch --show-current); baseCommit=(git rev-parse HEAD);
         sourceDiffSha256=([System.Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData([System.Text.Encoding]::UTF8.GetBytes((git diff -- src | Out-String)))));
         assemblySha256=(Get-FileHash -LiteralPath $apiDll -Algorithm SHA256).Hash; schema='Existing migrations applied by Development startup'; network='localhost'; instanceCount=1 } |
         ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $artifactRoot 'environment.json')
-    $arguments = @('scripts/live-classroom-closure.py','--database',$database,'--output',(Join-Path $artifactRoot 'results.json'),'--allow-isolated-test-data')
+    $arguments = @('scripts/live-classroom-closure.py','--database',$database,'--url',$apiUrl,'--credential-profile',$CredentialProfile,'--output',(Join-Path $artifactRoot 'results.json'),'--allow-isolated-test-data')
     if ($SignalRModule) { $arguments += @('--signalr-module',(Resolve-Path -LiteralPath $SignalRModule).Path) }
     if ($PrepareFrontend) { $arguments += @('--prepare-only','--store-user-environment') }
     python @arguments

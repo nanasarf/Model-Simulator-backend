@@ -1,6 +1,7 @@
 // Existing frontend SignalR dependency only. Tokens arrive privately through process environment.
 const { HubConnectionBuilder, HttpTransportType, LogLevel } = require(require('node:path').resolve(process.argv[2]));
-const base = 'http://localhost:5072';
+const base = process.env.E1_API_URL || 'http://localhost:5072';
+if (!['http://localhost:5072','http://localhost:5073'].includes(base)) throw new Error('Only isolated local test API targets are supported');
 const session = process.env.E1_SESSION, classroom = process.env.E1_CLASSROOM;
 const owner = process.env.E1_OWNER_TOKEN;
 const sockets = [];
