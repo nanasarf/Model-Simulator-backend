@@ -1,3 +1,5 @@
+> Integration update: E1 is integrated into main. See [Batch 4H-F2](bee-world-batch-4h-f2-backend.md) for the verified integrated API on port 5073. The staging details below describe the earlier E1 handoff.
+
 # E1 to E2 — Published contract and verified live environment
 
 Branch: `backend/bee-world-4h-e1`. Original reviewed delivery: `2a4c825142c57365c48aab4a61b95c34920aa6c1`. Running API build: `dabd4a060cf8a22e941ecb232fbd1dd7a199e1db`, ProductVersion `1.0.0+dabd4a060cf8a22e941ecb232fbd1dd7a199e1db`. This adds handoff/provisioning/reconnection test tooling only; all 167 recorded runtime source/configuration hashes match reviewed E1. Subsequent handoff documentation does not change runtime C#.

@@ -1,0 +1,10 @@
+{
+  "session-workflow-live-e1.spec.ts": {
+    "originalFrontendSha256": "061acbef3a5653873501f56e86d1957552144003d991532c57de78ff9f6a807f",
+    "adaptedBackendCopySha256": "f5fcf7250bf758bdcae0d4d1d10afd15dc2743cc5f946e60fefb8d8e61a444ac"
+  },
+  "classroom-closure-live-e1.spec.ts": {
+    "originalFrontendSha256": "80e29a7fb102e5ebb335be593e4ddddf321044dd4c5a016fbdec9e7570b04e1b",
+    "adaptedBackendCopySha256": "65ced938f2d22c24a70a9aef09e8a405b507627a7d251e54ca567fa9db18fba6"
+  }
+}

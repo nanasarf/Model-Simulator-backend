@@ -1,3 +1,5 @@
+> Integration update: E1 is integrated into main. See [Batch 4H-F2](bee-world-batch-4h-f2-backend.md) for the verified integrated API on port 5073. The staging details below describe the earlier E1 handoff.
+
 # Batch 4H-E1 — Session workflow visibility and confirmed classroom closure
 
 Implemented on isolated branch `backend/bee-world-4h-e1`, implementation commit `2c648c0217cc24a8fbf9da03baf6c291c54f2047`, based on main `4dc611979533b9a44f38db7fc9251b8c0fe49210`. Main and the original reliability checkout were not changed. The original thirteen modified/untracked files were copied privately and verified byte-for-byte with SHA-256. The previously excluded native-workspace and deletion patches were not imported.

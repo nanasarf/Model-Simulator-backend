@@ -1,0 +1,72 @@
+{
+  "result": "PASS",
+  "backendBranch": "main",
+  "backendHead": "0d9817a3db29b0195354d1e5d4495a89d8b4dd41",
+  "databaseMigrationsApplied": 16,
+  "classroomId": "18e908e2-371f-4f20-9670-85cf04ac06ab",
+  "sessions": [
+    {
+      "sessionId": "af57e456-50e3-434c-b6f8-ca582fa293bd",
+      "previousStatus": "Running",
+      "previewStatus": "Cancelled"
+    },
+    {
+      "sessionId": "4c38a071-49da-4005-9d6d-9fc0a446ed53",
+      "previousStatus": "Paused",
+      "previewStatus": "Cancelled"
+    }
+  ],
+  "preview": {
+    "activeSessions": 2,
+    "activeParticipations": 4,
+    "activeStudents": 2
+  },
+  "receiptStatus": "Committed",
+  "formerStudentDirectAccessStatuses": [
+    404,
+    404
+  ],
+  "studentRevokedToHome": true,
+  "workflowResponses": [
+    {
+      "path": "/api/v1/sessions/af57e456-50e3-434c-b6f8-ca582fa293bd/state",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/sessions/af57e456-50e3-434c-b6f8-ca582fa293bd/state",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/sessions/af57e456-50e3-434c-b6f8-ca582fa293bd/workflow",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/sessions/af57e456-50e3-434c-b6f8-ca582fa293bd/workflow",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/sessions/af57e456-50e3-434c-b6f8-ca582fa293bd/state",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/sessions/af57e456-50e3-434c-b6f8-ca582fa293bd/state",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/sessions/af57e456-50e3-434c-b6f8-ca582fa293bd/workflow",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/sessions/af57e456-50e3-434c-b6f8-ca582fa293bd/workflow",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/sessions/af57e456-50e3-434c-b6f8-ca582fa293bd/state",
+      "status": 404
+    },
+    {
+      "path": "/api/v1/sessions/4c38a071-49da-4005-9d6d-9fc0a446ed53/state",
+      "status": 404
+    }
+  ]
+}

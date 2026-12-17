@@ -1,0 +1,46 @@
+{
+  "integrationCommit": "0d9817a3db29b0195354d1e5d4495a89d8b4dd41",
+  "releaseBuild": {
+    "errors": 0,
+    "warnings": 91
+  },
+  "postIntegrationBuild": {
+    "errors": 0,
+    "warnings": 34
+  },
+  "suites": {
+    "unit": {
+      "total": 151,
+      "passed": 151,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    "architecture": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    "integration": {
+      "total": 175,
+      "passed": 175,
+      "failed": 0,
+      "notExecuted": 0
+    }
+  },
+  "liveHttpSignalrPassed": 34,
+  "liveBrowser": {
+    "startTime": "2026-12-17T05:36:05.317Z",
+    "duration": 19010.835,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "backendOriginalFilesPreserved": 13,
+  "frontendFilesPreserved": 92,
+  "sharedClassroomSessionFingerprintsUnchanged": true,
+  "applicationSourceMatchesApprovedE1": true,
+  "frontendGitHead": "8ff00946c626a565b62cbb9dca8fa27b01340468",
+  "frontendSourceState": "E2 uncommitted working tree; preserved; not merged or committed by backend"
+}

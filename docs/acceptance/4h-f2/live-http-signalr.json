@@ -1,0 +1,162 @@
+{
+  "environment": {
+    "database": "simulation_4he1_20261217053056_c96317",
+    "apiUrl": "http://localhost:5073",
+    "apiPid": 6792,
+    "branch": "integration/bee-world-4h-f2",
+    "baseCommit": "0d9817a3db29b0195354d1e5d4495a89d8b4dd41",
+    "sourceDiffSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "assemblySha256": "DBE498CBF04480E49D776F6D5952DC718BBF8D69B8ED1C801CF991C074902CAB",
+    "schema": "Existing migrations applied by Development startup",
+    "network": "localhost",
+    "instanceCount": 1
+  },
+  "results": {
+    "startedUtc": "2026-12-17T05:31:03.170171+00:00",
+    "url": "http://localhost:5073",
+    "database": "simulation_4he1_20261217053056_c96317",
+    "cases": [
+      {
+        "case": "Exact isolated database identity",
+        "status": "PASS"
+      },
+      {
+        "case": "Database readiness",
+        "status": "PASS"
+      },
+      {
+        "case": "Required migration",
+        "status": "PASS"
+      },
+      {
+        "case": "Draft start permission",
+        "status": "PASS"
+      },
+      {
+        "case": "Briefing rejects round readiness",
+        "status": "PASS"
+      },
+      {
+        "case": "No instructor/private participant data for student",
+        "status": "PASS"
+      },
+      {
+        "case": "Decision requires submission before readiness",
+        "status": "PASS"
+      },
+      {
+        "case": "Confirmed work permits readiness",
+        "status": "PASS"
+      },
+      {
+        "case": "Impact includes preserved confirmation",
+        "status": "PASS"
+      },
+      {
+        "case": "Student cannot preview closure",
+        "status": "PASS"
+      },
+      {
+        "case": "Unrelated instructor cannot preview",
+        "status": "PASS"
+      },
+      {
+        "case": "Paused resume permission",
+        "status": "PASS"
+      },
+      {
+        "case": "Stale impact rejected",
+        "status": "PASS"
+      },
+      {
+        "case": "Live WebSocket session and world entry",
+        "status": "PASS"
+      },
+      {
+        "case": "Live closure committed while sockets connected",
+        "status": "PASS"
+      },
+      {
+        "case": "Instructor and both students receive session revocation",
+        "status": "PASS"
+      },
+      {
+        "case": "Both world clients receive access revocation",
+        "status": "PASS"
+      },
+      {
+        "case": "Closed session rejects socket reentry",
+        "status": "PASS"
+      },
+      {
+        "case": "Closed world rejects snapshot recovery",
+        "status": "PASS"
+      },
+      {
+        "case": "Closed world rejects entry",
+        "status": "PASS"
+      },
+      {
+        "case": "Reconnected session transport cannot rejoin cancelled session",
+        "status": "PASS"
+      },
+      {
+        "case": "Reconnected world transport cannot reenter cancelled session",
+        "status": "PASS"
+      },
+      {
+        "case": "Closure committed",
+        "status": "PASS"
+      },
+      {
+        "case": "Identical retry recovers receipt",
+        "status": "PASS"
+      },
+      {
+        "case": "Owner receipt recovery",
+        "status": "PASS"
+      },
+      {
+        "case": "Session workflow access revoked",
+        "status": "PASS"
+      },
+      {
+        "case": "Instructor session access revoked",
+        "status": "PASS"
+      },
+      {
+        "case": "Old confirmation replay denied after closure",
+        "status": "PASS"
+      },
+      {
+        "case": "Old code invalid",
+        "status": "PASS"
+      },
+      {
+        "case": "Unrelated classroom remains accessible",
+        "status": "PASS"
+      },
+      {
+        "case": "Student classroom list excludes closed classroom",
+        "status": "PASS"
+      },
+      {
+        "case": "Session cancelled retaining relationship",
+        "status": "PASS"
+      },
+      {
+        "case": "Submission history preserved",
+        "status": "PASS"
+      },
+      {
+        "case": "Committed closure audit preserved",
+        "status": "PASS"
+      }
+    ],
+    "resources": {
+      "classroomId": "c8b52ed8-d8a6-441e-a683-9de528d1b23b",
+      "sessionId": "c2f4af70-1bd5-4836-b818-340d1acfe2e1",
+      "untouchedClassroomId": "32101657-da04-4c2c-80a8-e9b664e5a15c"
+    }
+  }
+}

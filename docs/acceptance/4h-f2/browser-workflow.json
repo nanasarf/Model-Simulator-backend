@@ -1,0 +1,54 @@
+{
+  "result": "PASS",
+  "backendBranch": "main",
+  "backendHead": "0d9817a3db29b0195354d1e5d4495a89d8b4dd41",
+  "runtimeBuild": "0d9817a3db29b0195354d1e5d4495a89d8b4dd41",
+  "databaseMigrationsApplied": 16,
+  "sessionId": "a1074ae9-dc69-4dec-a806-d8a365397fd5",
+  "phase": "Briefing",
+  "independentContexts": 3,
+  "workflowResponses": [
+    {
+      "role": "INSTRUCTOR",
+      "path": "/api/v1/sessions/a1074ae9-dc69-4dec-a806-d8a365397fd5/workflow",
+      "status": 200
+    },
+    {
+      "role": "SELLER",
+      "path": "/api/v1/sessions/a1074ae9-dc69-4dec-a806-d8a365397fd5/workflow",
+      "status": 200
+    },
+    {
+      "role": "BUYER",
+      "path": "/api/v1/sessions/a1074ae9-dc69-4dec-a806-d8a365397fd5/workflow",
+      "status": 200
+    },
+    {
+      "role": "SELLER",
+      "path": "/api/v1/sessions/a1074ae9-dc69-4dec-a806-d8a365397fd5/workflow",
+      "status": 200
+    },
+    {
+      "role": "INSTRUCTOR",
+      "path": "/api/v1/sessions/a1074ae9-dc69-4dec-a806-d8a365397fd5/workflow",
+      "status": 200
+    }
+  ],
+  "authorizedStudentWorkspaceResponses": [
+    {
+      "role": "BUYER",
+      "path": "/api/v1/economics/competitive-market/sessions/a1074ae9-dc69-4dec-a806-d8a365397fd5/workspace",
+      "status": 200
+    },
+    {
+      "role": "SELLER",
+      "path": "/api/v1/economics/competitive-market/sessions/a1074ae9-dc69-4dec-a806-d8a365397fd5/workspace",
+      "status": 200
+    },
+    {
+      "role": "SELLER",
+      "path": "/api/v1/economics/competitive-market/sessions/a1074ae9-dc69-4dec-a806-d8a365397fd5/workspace",
+      "status": 200
+    }
+  ]
+}

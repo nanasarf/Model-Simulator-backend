@@ -1,0 +1,22 @@
+{
+  "database": "simulation_4he1_20261217053454_56bfcc",
+  "apiUrl": "http://localhost:5073",
+  "apiPid": 46912,
+  "branch": "integration/bee-world-4h-f2",
+  "baseCommit": "0d9817a3db29b0195354d1e5d4495a89d8b4dd41",
+  "sourceDiffSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+  "assemblySha256": "DBE498CBF04480E49D776F6D5952DC718BBF8D69B8ED1C801CF991C074902CAB",
+  "schema": "Existing migrations applied by Development startup",
+  "network": "localhost",
+  "instanceCount": 1,
+  "resources": {
+    "classroomId": "0a6f8028-36ec-47cf-b7c7-11f1905c1103",
+    "sessionId": "a1074ae9-dc69-4dec-a806-d8a365397fd5",
+    "scenarioVersionId": "5f029402-c4e0-4e08-8efa-513c22a27eba",
+    "teamId": "dbaf4577-7043-483f-904a-22e43a209d0e"
+  },
+  "privateCredentialPrefix": "MODEL_SIMULATOR_F2_",
+  "frontendUrl": "http://127.0.0.1:5176",
+  "frontendPid": 8924,
+  "sourceCommitEqualsIntegrationPoint": true
+}

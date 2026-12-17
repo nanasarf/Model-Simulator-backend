@@ -1,0 +1,40 @@
+{
+  "originalMain": "4dc611979533b9a44f38db7fc9251b8c0fe49210",
+  "approvedE1": "110c87a84e56c8e5aab95e4eb28c63638c7154ea",
+  "integrationPoint": "0d9817a3db29b0195354d1e5d4495a89d8b4dd41",
+  "strategy": "fast-forward, ordinary push; no rewrite",
+  "githubMainProtected": false,
+  "requiredStatusChecks": [],
+  "e1Commits": [
+    "b628bd915ec15c967be4de9c0be23242c4bf2ae5 feat: project session workflow and close classrooms with audited cancellation",
+    "fd11915cee1ec9522373278af7bfd76dff81cb01 fix: derive execution availability from frozen transitions and initialized state",
+    "2c648c0217cc24a8fbf9da03baf6c291c54f2047 fix: retain closure notification targets across presence cleanup",
+    "2a4c825142c57365c48aab4a61b95c34920aa6c1 docs: record verified E1 workflow and safe classroom closure handoff",
+    "dabd4a060cf8a22e941ecb232fbd1dd7a199e1db test: prepare private E2 environment and verify cancelled-session reconnection",
+    "110c87a84e56c8e5aab95e4eb28c63638c7154ea docs: publish verified E2 API environment and complete workflow examples"
+  ],
+  "additionalIntegrationChange": "Test-only localhost:5073 target and separate F2 credential profile; existing defaults retained",
+  "sourceTrees": {
+    "src": {
+      "approvedE1": "6f7c79508d86f47a6ec43b7d22335b2908ae6804",
+      "integratedMain": "6f7c79508d86f47a6ec43b7d22335b2908ae6804",
+      "equal": true
+    },
+    "tests": {
+      "approvedE1": "763a08ca14702274f456d43209f3699be246e09f",
+      "integratedMain": "763a08ca14702274f456d43209f3699be246e09f",
+      "equal": true
+    },
+    "docs/contracts": {
+      "approvedE1": "0cd098a59dcf3783fb4c91142a76b888bcf647fe",
+      "integratedMain": "0cd098a59dcf3783fb4c91142a76b888bcf647fe",
+      "equal": true
+    }
+  },
+  "testSourceAdaptations": [
+    "Absolute Playwright import location",
+    "Evidence output path redirected to backend artifacts",
+    "Backend branch/commit labels updated to actual integrated build"
+  ],
+  "sourceBranchesPreserved": true
+}

@@ -1,0 +1,9 @@
+{
+  "database": "simulation_4he1_20261217053454_56bfcc",
+  "migrationCount": 16,
+  "decisionSlotMigrationApplied": true,
+  "cancelledSessions": 2,
+  "preservedManifests": 2,
+  "activeParticipants": 0,
+  "liveRoleAssignments": 0
+}
