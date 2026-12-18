@@ -1,0 +1,11 @@
+{
+  "textFilesScanned": 10269,
+  "matches": [],
+  "exclusions": [
+    "Git object storage",
+    "compiled binaries",
+    "dependency directories",
+    "files over 100MB",
+    "managed remote history"
+  ]
+}

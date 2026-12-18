@@ -1,0 +1,53 @@
+{
+  "apiUrl": "http://localhost:5073",
+  "frontendUrl": "http://127.0.0.1:5176",
+  "frontendProxyVerifiedAgainstFreshSession": true,
+  "apiProcessId": 46912,
+  "runtimeCommit": "0d9817a3db29b0195354d1e5d4495a89d8b4dd41",
+  "assemblySha256": "dbe498cbf04480e49d776f6d5952dc718bbf8d69b8ed1c801cf991c074902cab",
+  "database": {
+    "database": "simulation_4he1_20261217053454_56bfcc",
+    "migrationCount": 16,
+    "requiredMigrationApplied": true,
+    "sessionStatus": "Running",
+    "phase": "Briefing",
+    "activeStudents": 2,
+    "liveRoles": 2,
+    "economicSubmissions": 0,
+    "executions": 0
+  },
+  "worldAdmission": {
+    "sessionId": "e8df12fa-a0c7-4a1d-b081-11ed941e91bb",
+    "checks": [
+      {
+        "role": "BUYER",
+        "worldEntry": "PASS",
+        "leaseIssued": true,
+        "protocolVersion": 1,
+        "geometryVersion": "d9e984756b42489ee9fc7abb97c026d26c2187fd6ce20762b66effe4009dd5b9"
+      },
+      {
+        "role": "SELLER",
+        "worldEntry": "PASS",
+        "leaseIssued": true,
+        "protocolVersion": 1,
+        "geometryVersion": "d9e984756b42489ee9fc7abb97c026d26c2187fd6ce20762b66effe4009dd5b9"
+      }
+    ],
+    "visiblePlayers": 2,
+    "invokedMethods": [
+      "EnterWorld",
+      "RecoverWorld",
+      "LeaveWorld"
+    ],
+    "movementAcceptance": "NOT RUN",
+    "testConnectionsReleased": true
+  },
+  "liveMovementTest": "NOT RUN",
+  "applicationChanges": false,
+  "unrelatedApiRestarted": false,
+  "verifiedAtUtc": "2026-12-18T06:32:43.952575+00:00",
+  "privateCredentialsProfile": "MODEL_SIMULATOR_F2_",
+  "freshSessionEnvironmentVariable": "MODEL_SIMULATOR_G2A_SESSION_ID",
+  "runtimeSourceEqualsMain": true
+}

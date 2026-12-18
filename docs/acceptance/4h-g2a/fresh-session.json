@@ -1,0 +1,64 @@
+{
+  "apiUrl": "http://localhost:5073",
+  "classroomId": "1cea0dba-51a9-40c8-b550-c1e28426acea",
+  "sessionId": "e8df12fa-a0c7-4a1d-b081-11ed941e91bb",
+  "scenarioVersionId": "9f945403-1f94-463c-8d49-eaee7e410c2a",
+  "teamId": "543badbc-3ca3-4485-bcdc-f4ac9521b744",
+  "status": "Running",
+  "phase": "Briefing",
+  "gameplay": {
+    "identifier": "Honeyville.PairedQuotation",
+    "version": 2
+  },
+  "accounts": [
+    {
+      "role": "INSTRUCTOR",
+      "userId": "98f2f3b1-19f2-49cb-b189-4e455ff9e66c",
+      "authentication": "PASS",
+      "sessionRecovery": "PASS"
+    },
+    {
+      "role": "BUYER",
+      "userId": "6c3e76bc-00c6-438e-85f8-a0ba4740f1ae",
+      "authentication": "PASS",
+      "sessionRecovery": "PASS"
+    },
+    {
+      "role": "SELLER",
+      "userId": "10de0962-d271-4fbd-9699-a82f1f167a9d",
+      "authentication": "PASS",
+      "sessionRecovery": "PASS"
+    },
+    {
+      "role": "BUYER",
+      "roleAndTeam": "PASS",
+      "worldBootstrap": "PASS",
+      "bootstrapStatus": "ready",
+      "worldBinding": {
+        "templateId": "honeyville.market-foundation",
+        "templateVersion": "1.0.0",
+        "templateHash": "2a7c668ac2833226ad9631dec494a11847b3f04b78c6a3dbb14070c0dd906a79",
+        "projectorId": "Economics.CompetitiveMarket.World",
+        "projectorVersion": "1.0.0",
+        "schemaVersion": 1
+      }
+    },
+    {
+      "role": "SELLER",
+      "roleAndTeam": "PASS",
+      "worldBootstrap": "PASS",
+      "bootstrapStatus": "ready",
+      "worldBinding": {
+        "templateId": "honeyville.market-foundation",
+        "templateVersion": "1.0.0",
+        "templateHash": "2a7c668ac2833226ad9631dec494a11847b3f04b78c6a3dbb14070c0dd906a79",
+        "projectorId": "Economics.CompetitiveMarket.World",
+        "projectorVersion": "1.0.0",
+        "schemaVersion": 1
+      }
+    }
+  ],
+  "economicDecisionsSubmitted": 0,
+  "movementRequestsSubmitted": 0,
+  "classroomClosed": false
+}

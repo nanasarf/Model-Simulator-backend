@@ -1,0 +1,39 @@
+{
+  "affectedPrivateVariable": "MODEL_SIMULATOR_4E_BUYER_PASSWORD",
+  "environmentAliasesWithOldValue": [
+    "MODEL_SIMULATOR_4E_BUYER_PASSWORD"
+  ],
+  "rotations": [
+    {
+      "database": "simulation_platform",
+      "userId": "7468bc28-6890-43df-85ef-a6c15e0b5890",
+      "rotated": true,
+      "securityStampChanged": true,
+      "refreshTokensRevoked": 146,
+      "newPasswordVerified": true,
+      "oldPasswordRejected": true
+    },
+    {
+      "database": "simulation_cleanup_verify_20261215212931",
+      "userId": "7468bc28-6890-43df-85ef-a6c15e0b5890",
+      "rotated": true,
+      "securityStampChanged": true,
+      "refreshTokensRevoked": 111,
+      "newPasswordVerified": true,
+      "oldPasswordRejected": true
+    }
+  ],
+  "apiVerification": {
+    "oldPasswordLoginRejected": true,
+    "oldAccessTokenRejected": true,
+    "oldRefreshTokenRejected": true,
+    "newPrimaryCredentialLoginSucceeded": true
+  },
+  "classroomSessionRowsUnchanged": true,
+  "retainedTranscriptAcl": "local user, SYSTEM and Administrators only",
+  "archiveReplacementRetained": false,
+  "unavailableDatabases": {
+    "count": 5,
+    "state": "invalid fixture databases, datconnlimit=-2; no connections accepted"
+  }
+}

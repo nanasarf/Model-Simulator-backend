@@ -1,0 +1,27 @@
+{
+  "sessionId": "e8df12fa-a0c7-4a1d-b081-11ed941e91bb",
+  "checks": [
+    {
+      "role": "BUYER",
+      "worldEntry": "PASS",
+      "leaseIssued": true,
+      "protocolVersion": 1,
+      "geometryVersion": "d9e984756b42489ee9fc7abb97c026d26c2187fd6ce20762b66effe4009dd5b9"
+    },
+    {
+      "role": "SELLER",
+      "worldEntry": "PASS",
+      "leaseIssued": true,
+      "protocolVersion": 1,
+      "geometryVersion": "d9e984756b42489ee9fc7abb97c026d26c2187fd6ce20762b66effe4009dd5b9"
+    }
+  ],
+  "visiblePlayers": 2,
+  "invokedMethods": [
+    "EnterWorld",
+    "RecoverWorld",
+    "LeaveWorld"
+  ],
+  "movementAcceptance": "NOT RUN",
+  "testConnectionsReleased": true
+}
